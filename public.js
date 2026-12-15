@@ -143,6 +143,8 @@ function clearMemberRecords() {
     document.getElementById(id).replaceChildren();
   });
   document.getElementById("myParticipationEmpty").hidden = false;
+  document.getElementById("myUpcomingList").replaceChildren();
+  document.getElementById("myUpcomingEmpty").hidden = false;
   ["mySummaryHours", "mySummaryCertificates", "mySummaryAccepted"].forEach((id) => {
     document.getElementById(id).textContent = "0";
   });
@@ -507,6 +509,101 @@ async function renderMyParticipation() {
   });
   document.getElementById("mySummaryAccepted").textContent =
     String(requests.filter((request) => request.status === "accepted").length);
+  // Make sure accepted opportunities are loaded so their date and place are known.
+  await Promise.all(requests
+    .filter((request) => request.status === "accepted" && !findInitiative(request.initiativeId))
+    .map((request) => resolveInitiativeTitle(request.initiativeId)));
+  renderUpcoming(requests);
+}
+
+function initiativeStart(initiative) {
+  if (!initiative?.date) return null;
+  const [year, month, day] = String(initiative.date).split("-").map(Number);
+  if (!year || !month || !day) return null;
+  const [hour, minute] = /^\d{1,2}:\d{2}/.test(initiative.time || "")
+    ? initiative.time.split(":").map(Number)
+    : [9, 0];
+  return new Date(year, month - 1, day, hour, minute);
+}
+
+function renderUpcoming(requests) {
+  const list = document.getElementById("myUpcomingList");
+  const empty = document.getElementById("myUpcomingEmpty");
+  if (!list) return;
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  const upcoming = requests
+    .filter((request) => request.status === "accepted")
+    .map((request) => ({ request, initiative: findInitiative(request.initiativeId) }))
+    .map((entry) => ({ ...entry, start: initiativeStart(entry.initiative) }))
+    .filter((entry) => entry.start && entry.start >= today)
+    .sort((a, b) => a.start - b.start);
+  list.replaceChildren();
+  empty.hidden = upcoming.length > 0;
+  upcoming.forEach(({ request, initiative, start }) => {
+    const item = document.createElement("li");
+    const when = document.createElement("div");
+    when.className = "upcoming-date";
+    const day = document.createElement("strong");
+    day.textContent = String(start.getDate());
+    const month = document.createElement("span");
+    month.textContent = new Intl.DateTimeFormat("ar-SA-u-ca-gregory-nu-latn", { month: "short" }).format(start);
+    when.append(day, month);
+    const body = document.createElement("div");
+    body.className = "upcoming-body";
+    const title = document.createElement("strong");
+    title.textContent = initiative.title || request.initiativeName || "فرصة تطوعية";
+    const meta = document.createElement("span");
+    meta.textContent = [
+      formatInitiativeTime(initiative.time),
+      initiative.location,
+      initiative.teamName
+    ].filter(Boolean).join(" · ");
+    body.append(title, meta);
+    const calendar = document.createElement("button");
+    calendar.type = "button";
+    calendar.className = "upcoming-calendar";
+    calendar.textContent = "أضف للتقويم";
+    calendar.addEventListener("click", () => downloadCalendarEvent(initiative, start));
+    item.append(when, body, calendar);
+    list.append(item);
+  });
+}
+
+function downloadCalendarEvent(initiative, start) {
+  const pad = (value) => String(value).padStart(2, "0");
+  const stamp = (date) => `${date.getUTCFullYear()}${pad(date.getUTCMonth() + 1)}${pad(date.getUTCDate())}T${pad(date.getUTCHours())}${pad(date.getUTCMinutes())}00Z`;
+  const escape = (value) => String(value || "").replace(/[\\,;]/g, (match) => `\\${match}`).replace(/\r?\n/g, "\\n");
+  const durationHours = Math.min(Math.max(Number(initiative.hours) || 2, 1), 12);
+  const end = new Date(start.getTime() + durationHours * 3600000);
+  const lines = [
+    "BEGIN:VCALENDAR",
+    "VERSION:2.0",
+    "PRODID:-//Wahdat Altatawu//AR",
+    "BEGIN:VEVENT",
+    `UID:${initiative.id || Date.now()}@wahdat-altatawu`,
+    `DTSTAMP:${stamp(new Date())}`,
+    `DTSTART:${stamp(start)}`,
+    `DTEND:${stamp(end)}`,
+    `SUMMARY:${escape(initiative.title || "فرصة تطوعية")}`,
+    `LOCATION:${escape(initiative.location)}`,
+    `DESCRIPTION:${escape([initiative.teamName ? `الفريق: ${initiative.teamName}` : "", initiative.description].filter(Boolean).join("\n"))}`,
+    "BEGIN:VALARM",
+    "TRIGGER:-P1D",
+    "ACTION:DISPLAY",
+    "DESCRIPTION:تذكير بمشاركتك التطوعية غدًا",
+    "END:VALARM",
+    "END:VEVENT",
+    "END:VCALENDAR"
+  ];
+  const blob = new Blob([lines.join("\r\n")], { type: "text/calendar;charset=utf-8" });
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(blob);
+  link.download = `${(initiative.title || "مشاركة").replace(/[\\/:*?"<>|]/g, "-")}.ics`;
+  document.body.append(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(link.href), 1000);
 }
 
 async function cancelParticipationRequest(request, title, button) {
@@ -1153,7 +1250,8 @@ function renderPublishedInitiative(initiative, index) {
   const meta = document.createElement("div");
   meta.className = "card-meta";
   const date = document.createElement("span");
-  date.textContent = formatInitiativeDate(initiative.date);
+  date.textContent = [formatInitiativeDate(initiative.date), formatInitiativeTime(initiative.time)]
+    .filter(Boolean).join(" · ");
   const status = document.createElement("span");
   status.className = "available-status";
   status.innerHTML = "<i></i> التسجيل مفتوح";
@@ -1173,13 +1271,59 @@ function renderPublishedInitiative(initiative, index) {
     ? `◎ ${Number(initiative.requiredVolunteers)} متطوع`
     : "◎ مقاعد متاحة";
   details.append(location, hours, spots);
+  const more = document.createElement("details");
+  more.className = "card-more";
+  const summary = document.createElement("summary");
+  summary.textContent = "التفاصيل";
+  more.append(summary);
+  const facts = [
+    ["الفريق المنفّذ", initiative.teamName],
+    ["الموعد", [formatInitiativeDate(initiative.date), formatInitiativeTime(initiative.time)].filter(Boolean).join(" · ")],
+    ["المكان", initiative.location],
+    ["الساعات التطوعية", initiative.hours ? `${Number(initiative.hours)} ساعات` : ""],
+    ["العدد المطلوب", initiative.requiredVolunteers ? `${Number(initiative.requiredVolunteers)} متطوع` : ""]
+  ].filter(([, value]) => value);
+  const factList = document.createElement("dl");
+  facts.forEach(([label, value]) => {
+    const term = document.createElement("dt");
+    term.textContent = label;
+    const definition = document.createElement("dd");
+    definition.textContent = value;
+    factList.append(term, definition);
+  });
+  more.append(factList);
+  if (initiative.description) {
+    const fullDescription = document.createElement("p");
+    fullDescription.textContent = initiative.description;
+    more.append(fullDescription);
+  }
+  if (Array.isArray(initiative.tasks) && initiative.tasks.length) {
+    const tasksTitle = document.createElement("strong");
+    tasksTitle.textContent = "المهام التطوعية";
+    const tasks = document.createElement("ul");
+    initiative.tasks.forEach((task) => {
+      const item = document.createElement("li");
+      item.textContent = task;
+      tasks.append(item);
+    });
+    more.append(tasksTitle, tasks);
+  }
   const joinButton = document.createElement("button");
   joinButton.type = "button";
   joinButton.className = "initiative-join-button";
   joinButton.innerHTML = `سجّل للمشاركة ${ARROW_ICON}`;
-  content.append(meta, title, description, details, joinButton);
+  content.append(meta, title, description, details, more, joinButton);
   article.append(cover, content);
   return article;
+}
+
+function formatInitiativeTime(value) {
+  const match = /^(\d{1,2}):(\d{2})/.exec(String(value || ""));
+  if (!match) return "";
+  const hour = Number(match[1]);
+  const suffix = hour < 12 ? "ص" : "م";
+  const hour12 = hour % 12 || 12;
+  return `${hour12}:${match[2]} ${suffix}`;
 }
 
 function formatInitiativeDate(value) {

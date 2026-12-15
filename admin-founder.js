@@ -6,28 +6,32 @@
   let loadedFor = "";
   let busy = false;
 
-  function isFounder() {
+  function signedInAs(roles) {
     const dashboard = document.getElementById("adminDashboard");
-    return typeof currentRole === "string" && currentRole === "admin"
+    return typeof currentRole === "string" && roles.includes(currentRole)
       && dashboard && !dashboard.hidden
       && typeof signedInAdmin !== "undefined" && signedInAdmin;
   }
 
+  const isFounder = () => signedInAs(["admin"]);
+  const canAlert = () => signedInAs(["admin", "staff"]);
+
   async function loadFounderControls(force = false) {
-    if (!isFounder()) {
+    if (!canAlert()) {
       loadedFor = "";
       return;
     }
-    if (busy || (!force && loadedFor === signedInAdmin.uid)) return;
+    const key = `${signedInAdmin.uid}:${currentRole}`;
+    if (busy || (!force && loadedFor === key)) return;
     busy = true;
-    loadedFor = signedInAdmin.uid;
+    loadedFor = key;
     try {
       const [joinRequests, volunteers, teams] = await Promise.all([
-        db.collection("teamJoinRequests").get(),
+        isFounder() ? db.collection("teamJoinRequests").get() : Promise.resolve(null),
         db.collection("volunteers").get(),
         db.collection("teams").get()
       ]);
-      renderJoinRequests(joinRequests.docs, teams.docs);
+      if (joinRequests) renderJoinRequests(joinRequests.docs, teams.docs);
       renderRecipients(volunteers.docs, teams.docs);
     } catch (error) {
       loadedFor = "";
@@ -80,7 +84,7 @@
     const request = item.data();
     let reviewNote = "";
     if (status === "rejected") {
-      reviewNote = askRejectionReason(`طلب انضمام ${request.volunteerName || "المتطوع"}`);
+      reviewNote = await askRejectionReason(`طلب انضمام ${request.volunteerName || "المتطوع"}`);
       if (reviewNote === null) return;
     }
     buttons.forEach((button) => { button.disabled = true; });
@@ -134,7 +138,7 @@
     if (!form) return;
     form.addEventListener("submit", async (event) => {
       event.preventDefault();
-      if (!isFounder()) return;
+      if (!canAlert()) return;
       const data = new FormData(form);
       const recipientUid = String(data.get("recipientUid") || "");
       const message = String(data.get("message") || "").trim();

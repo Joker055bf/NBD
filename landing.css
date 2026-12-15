@@ -422,3 +422,82 @@ html { scroll-behavior: smooth; scroll-padding-top: 104px; }
   font-size: 12px;
   line-height: 1.6;
 }
+
+/* Opportunity details */
+.site .card-more {
+  margin: 2px 0 14px;
+  font-size: 13.5px;
+}
+
+.site .card-more summary {
+  width: fit-content;
+  color: oklch(0.42 0.1 155);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.site .card-more dl {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 6px 12px;
+  margin: 12px 0 8px;
+}
+
+.site .card-more dt { color: oklch(0.52 0.03 150); }
+.site .card-more dd { margin: 0; color: oklch(0.28 0.04 155); font-weight: 600; }
+.site .card-more p { margin: 8px 0; color: oklch(0.38 0.03 150); line-height: 1.85; white-space: pre-line; }
+.site .card-more strong { display: block; margin-top: 8px; color: oklch(0.3 0.05 155); }
+.site .card-more ul { margin: 6px 0 0; padding-inline-start: 18px; line-height: 1.85; color: oklch(0.38 0.03 150); }
+
+/* Upcoming participations */
+.site .member-upcoming { margin-bottom: 16px; }
+.site .upcoming-list { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+
+.site .upcoming-list li {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 14px;
+  border: 1px solid oklch(0.92 0.02 150);
+  border-radius: 14px;
+  background: oklch(0.985 0.008 150);
+}
+
+.site .upcoming-date {
+  display: grid;
+  place-items: center;
+  width: 54px;
+  height: 54px;
+  border-radius: 12px;
+  background: oklch(0.32 0.08 155);
+  color: #fff;
+  line-height: 1.1;
+}
+
+.site .upcoming-date strong { font-size: 20px; }
+.site .upcoming-date span { font-size: 11.5px; opacity: .85; }
+.site .upcoming-body { display: grid; gap: 3px; min-width: 0; }
+.site .upcoming-body strong { color: oklch(0.25 0.04 155); font-size: 15px; }
+.site .upcoming-body span { color: oklch(0.5 0.03 150); font-size: 13px; }
+
+.site .upcoming-calendar {
+  min-height: 34px;
+  padding: 0 12px;
+  border: 1px solid oklch(0.85 0.05 150);
+  border-radius: 999px;
+  background: #fff;
+  color: oklch(0.38 0.1 155);
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.site .upcoming-calendar:hover { background: oklch(0.96 0.03 150); }
+
+@media (max-width: 600px) {
+  .site .upcoming-list li { grid-template-columns: auto 1fr; }
+  .site .upcoming-calendar { grid-column: 1 / -1; }
+}

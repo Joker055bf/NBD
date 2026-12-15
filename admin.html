@@ -22,7 +22,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="styles.css?v=3" />
-    <link rel="stylesheet" href="admin-theme.css?v=10" />
+    <link rel="stylesheet" href="admin-theme.css?v=12" />
     <script defer src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
     <script defer src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
     <script defer src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
@@ -30,9 +30,9 @@
     <script defer src="https://www.gstatic.com/firebasejs/10.14.1/firebase-functions-compat.js"></script>
     <script defer src="firebase-config.js"></script>
     <script defer src="certificate-pdf.js?v=2"></script>
-    <script defer src="admin.js?v=10"></script>
-    <script defer src="admin-extras.js?v=5"></script>
-    <script defer src="admin-founder.js?v=2"></script>
+    <script defer src="admin.js?v=11"></script>
+    <script defer src="admin-extras.js?v=6"></script>
+    <script defer src="admin-founder.js?v=3"></script>
   </head>
   <body class="admin-body">
     <header class="admin-topbar">
@@ -135,6 +135,10 @@
                 <div><label class="field-label" for="initiativeDate">تاريخ التنفيذ</label><input class="dialog-input" id="initiativeDate" type="date" required /></div>
               </div>
               <div class="admin-form-row">
+                <div><label class="field-label" for="initiativeTime">الوقت</label><input class="dialog-input" id="initiativeTime" type="time" /></div>
+                <div><label class="field-label" for="initiativeRequired">عدد المتطوعين المطلوب</label><input class="dialog-input" id="initiativeRequired" type="number" min="1" max="10000" placeholder="اختياري" /></div>
+              </div>
+              <div class="admin-form-row">
                 <div><label class="field-label" for="initiativeLocation">الموقع</label><input class="dialog-input" id="initiativeLocation" required maxlength="200" /></div>
                 <div><label class="field-label" for="initiativeHours">الساعات</label><input class="dialog-input" id="initiativeHours" type="number" min="1" max="24" required /></div>
               </div>
@@ -170,6 +174,10 @@
             <div class="admin-panel-heading"><div><h2>طلبات الانضمام لكل الفرق</h2><p>اقبل أو ارفض طلبات الانضمام لأي فريق بدل قائده.</p></div></div>
             <div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>المتطوع</th><th>الفريق</th><th>الحالة</th><th>الإجراء</th></tr></thead><tbody id="founderJoinRequestRows"></tbody></table><p class="admin-empty" id="founderJoinRequestsEmpty">لا توجد طلبات انضمام.</p></div>
           </article>
+
+        </section>
+
+        <section class="role-dashboard-grid founder-control-grid" data-role-panel="admin staff">
           <article class="admin-panel" id="founderNotificationPanel">
             <div class="admin-panel-heading"><div><h2>تنبيه أو تحذير لأي متطوع</h2><p>يوصل للمتطوع في صفحته على الموقع العام.</p></div></div>
             <form id="founderNotificationForm" class="role-form-grid">
@@ -178,6 +186,10 @@
               <label class="field-label role-field-full">النص<textarea class="dialog-input" name="message" rows="3" maxlength="2000" required></textarea></label>
               <button class="primary-button auth-submit" type="submit">إرسال</button>
             </form>
+          </article>
+          <article class="admin-panel" id="staffOpportunitiesPanel">
+            <div class="admin-panel-heading"><div><h2>الفرص التطوعية</h2><p>أوقف نشر فرصة فيها مشكلة أو أعد نشرها.</p></div></div>
+            <div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>الفرصة</th><th>الفريق</th><th>الموعد</th><th>الحالة</th><th>الإجراء</th></tr></thead><tbody id="staffOpportunityRows"></tbody></table><p class="admin-empty" id="staffOpportunitiesEmpty">لا توجد فرص بعد.</p></div>
           </article>
         </section>
 
@@ -197,7 +209,7 @@
               <input class="dialog-input" id="leaderMemberUid" required />
               <button class="primary-button auth-submit" type="submit">إضافة للفريق</button>
             </form>
-            <div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>الاسم</th><th>البريد الإلكتروني</th><th>الإجراء</th></tr></thead><tbody id="leaderMemberRows"></tbody></table><p class="admin-empty" id="leaderMembersEmpty">لا يوجد أعضاء مسجلون في الفريق.</p></div>
+            <div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>الاسم</th><th>التواصل</th><th>المشاركات</th><th>الساعات</th><th>الإجراء</th></tr></thead><tbody id="leaderMemberRows"></tbody></table><p class="admin-empty" id="leaderMembersEmpty">لا يوجد أعضاء مسجلون في الفريق.</p></div>
           </article>
           <article class="admin-panel" id="leaderInitiativeRequestPanel">
             <div class="admin-panel-heading"><div><h2>طلب مبادرة تطوعية</h2><p>يرسل الطلب لإدارة العمل التطوعي للمراجعة.</p></div></div>
@@ -224,7 +236,7 @@
             <div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>المبادرة</th><th>التاريخ</th><th>الحالة</th><th>الإجراء</th></tr></thead><tbody id="leaderInitiativesRows"></tbody></table><p class="admin-empty" id="leaderInitiativesEmpty">لا توجد مبادرات مرتبطة بالفريق.</p></div>
           </article>
           <article class="admin-panel" id="leaderNotificationPanel">
-            <div class="admin-panel-heading"><div><h2>تنبيه أو تحذير</h2><p>يرسل إلى متطوع من أعضاء فريقك.</p></div></div>
+            <div class="admin-panel-heading"><div><h2>تنبيه أو تحذير</h2><p>يرسل إلى متطوع من أعضاء فريقك، أو لكل الفريق مرة وحدة.</p></div></div>
             <form id="leaderNotificationForm" class="role-form-grid">
               <label class="field-label">المتطوع<select class="dialog-input" name="recipientUid" id="leaderNotificationRecipient" required></select></label>
               <label class="field-label">النوع<select class="dialog-input" name="type" required><option value="alert">تنبيه</option><option value="warning">تحذير</option></select></label>
@@ -404,6 +416,10 @@
           <div class="admin-form-row">
             <div><label class="field-label" for="initiativeEditCategory">المجال<input class="dialog-input" id="initiativeEditCategory" name="category" required maxlength="80" /></label></div>
             <div><label class="field-label" for="initiativeEditDate">تاريخ التنفيذ<input class="dialog-input" id="initiativeEditDate" name="date" type="date" required /></label></div>
+          </div>
+          <div class="admin-form-row">
+            <div><label class="field-label" for="initiativeEditTime">الوقت<input class="dialog-input" id="initiativeEditTime" name="time" type="time" /></label></div>
+            <div><label class="field-label" for="initiativeEditRequired">عدد المتطوعين المطلوب<input class="dialog-input" id="initiativeEditRequired" name="requiredVolunteers" type="number" min="1" max="10000" placeholder="اختياري" /></label></div>
           </div>
           <div class="admin-form-row">
             <div><label class="field-label" for="initiativeEditLocation">الموقع<input class="dialog-input" id="initiativeEditLocation" name="location" required maxlength="200" /></label></div>

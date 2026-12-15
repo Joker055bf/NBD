@@ -2677,3 +2677,19 @@ html[data-theme="dark"] .hours-top li span { color: #d9e6dd; }
 html[data-theme="dark"] .request-more p,
 html[data-theme="dark"] .request-more ul { color: #c9d8ce; }
 html[data-theme="dark"] .request-more summary { color: #8fd1aa; }
+
+.hours-stats-controls { display: flex; align-items: flex-end; gap: 8px; }
+.hours-period { display: grid; gap: 4px; font-size: 11.5px; color: var(--admin-muted, #6b7a70); }
+.hours-period .dialog-input { min-height: 36px; padding: 0 10px; min-width: 140px; }
+.team-compare { margin-top: 20px; }
+.team-compare h3 { margin: 0 0 10px; color: #2b3d31; font-size: 13px; }
+html[data-theme="dark"] .team-compare h3 { color: #d9e6dd; }
+@media (max-width: 760px) { .hours-stats-panel .admin-panel-heading { flex-wrap: wrap; } }
+
+.reason-dialog { max-width: 440px; width: calc(100% - 32px); }
+.reason-dialog h2 { margin: 0 0 4px; font-size: 18px; }
+.reason-subject { margin: 0 0 12px; color: var(--admin-muted, #6b7a70); font-size: 12.5px; line-height: 1.7; }
+.reason-dialog textarea { width: 100%; resize: vertical; }
+.reason-error { margin: 6px 0 0; color: #a74d36; font-size: 12px; }
+.reason-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }
+.reason-actions .primary-button { width: auto; padding: 0 16px; background: #b4532a; }

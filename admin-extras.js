@@ -204,7 +204,15 @@
 
   const STATS_ROLES = ["admin", "staff", "executive"];
   const MONTHS_AR = ["يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو", "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"];
+  const PERIODS = {
+    month: { label: "هذا الشهر", months: 1 },
+    quarter: { label: "آخر ٣ أشهر", months: 3 },
+    half: { label: "آخر ٦ أشهر", months: 6 },
+    year: { label: "آخر ١٢ شهر", months: 12 },
+    all: { label: "كل الفترات", months: 0 }
+  };
   let statsLoadedFor = "";
+  let statsData = null;
 
   function statsPanel() {
     let panel = document.getElementById("hoursStatsPanel");
@@ -213,9 +221,14 @@
     panel.className = "admin-panel hours-stats-panel";
     panel.id = "hoursStatsPanel";
     panel.hidden = true;
+    const periodOptions = Object.entries(PERIODS)
+      .map(([key, period]) => `<option value="${key}"${key === "half" ? " selected" : ""}>${period.label}</option>`).join("");
     panel.innerHTML = `
-      <div class="admin-panel-heading"><div><h2>إحصائيات الساعات</h2><p>الساعات التطوعية المعتمدة في الشهادات الصادرة.</p></div>
-        <button type="button" class="secondary-button hours-stats-refresh">تحديث</button></div>
+      <div class="admin-panel-heading"><div><h2>إحصائيات الأداء</h2><p>الساعات المعتمدة في الشهادات الصادرة، ومقارنة الفرق.</p></div>
+        <div class="hours-stats-controls">
+          <label class="hours-period"><span>الفترة</span><select class="dialog-input hours-period-select">${periodOptions}</select></label>
+          <button type="button" class="secondary-button hours-stats-refresh">تحديث</button>
+        </div></div>
       <div class="hours-stats-kpis">
         <div><span>إجمالي الساعات</span><strong data-stat="hours">0</strong></div>
         <div><span>الشهادات الصادرة</span><strong data-stat="certs">0</strong></div>
@@ -223,24 +236,36 @@
         <div><span>متوسط الساعات للمتطوع</span><strong data-stat="avg">0</strong></div>
       </div>
       <div class="hours-stats-body">
-        <section><h3>الساعات آخر ٦ أشهر</h3><div class="hours-chart" data-stat="chart"></div></section>
+        <section><h3 data-stat="chart-title">الساعات حسب الشهر</h3><div class="hours-chart" data-stat="chart"></div></section>
         <section><h3>أكثر المتطوعين ساعات</h3><ol class="hours-top" data-stat="top"></ol></section>
       </div>
-      <p class="admin-empty hours-stats-empty" hidden>لا توجد شهادات صادرة بعد لعرض الإحصائيات.</p>`;
+      <p class="admin-empty hours-stats-empty" hidden>لا توجد شهادات صادرة في هذه الفترة.</p>
+      <section class="team-compare">
+        <h3>مقارنة الفرق</h3>
+        <div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>الفريق</th><th>الأعضاء</th><th>المبادرات</th><th>الساعات</th><th>نسبة الحضور</th></tr></thead><tbody data-stat="teams"></tbody></table>
+        <p class="admin-empty" data-stat="teams-empty" hidden>لا توجد فرق بعد.</p></div>
+      </section>`;
     const anchor = document.getElementById("accountTypeCard");
     anchor?.after(panel);
     panel.querySelector(".hours-stats-refresh").addEventListener("click", () => loadHoursStats(true));
+    panel.querySelector(".hours-period-select").addEventListener("change", () => {
+      if (statsData) renderHoursStats();
+    });
     return panel;
   }
 
-  function certificateDate(certificate) {
-    const value = certificate.issuedAt || certificate.updatedAt || certificate.createdAt;
+  function toDate(value) {
     if (value?.toDate) return value.toDate();
-    if (certificate.initiativeDate) {
-      const parsed = new Date(certificate.initiativeDate);
+    if (typeof value === "string" && value) {
+      const parsed = new Date(value);
       if (!Number.isNaN(parsed.getTime())) return parsed;
     }
     return null;
+  }
+
+  function certificateDate(certificate) {
+    return toDate(certificate.issuedAt) || toDate(certificate.updatedAt)
+      || toDate(certificate.createdAt) || toDate(certificate.initiativeDate);
   }
 
   async function loadHoursStats(force = false) {
@@ -258,29 +283,48 @@
     if (!force && statsLoadedFor === key) return;
     statsLoadedFor = key;
     try {
-      const snapshot = await db.collection("certificates").get();
-      renderHoursStats(snapshot.docs.map((doc) => doc.data())
-        .filter((certificate) => (certificate.status || "issued") === "issued"));
+      const [certificates, teams, volunteers, initiatives, reports] = await Promise.all(
+        ["certificates", "teams", "volunteers", "initiatives", "reports"].map((name) => db.collection(name).get())
+      );
+      const data = (snapshot) => snapshot.docs.map((doc) => ({ id: doc.id, ...doc.data() }));
+      statsData = {
+        certificates: data(certificates).filter((item) => (item.status || "issued") === "issued"),
+        teams: data(teams),
+        volunteers: data(volunteers),
+        initiatives: data(initiatives),
+        reports: data(reports)
+      };
+      renderHoursStats();
     } catch (error) {
-      console.warn("Hours statistics could not be loaded.", error);
+      console.warn("Statistics could not be loaded.", error);
       panel.hidden = true;
       statsLoadedFor = "";
     }
   }
 
-  function renderHoursStats(certificates) {
+  function periodStart(periodKey) {
+    const months = PERIODS[periodKey]?.months || 0;
+    if (!months) return null;
+    const now = new Date();
+    return new Date(now.getFullYear(), now.getMonth() - (months - 1), 1);
+  }
+
+  function renderHoursStats() {
     const panel = statsPanel();
+    const periodKey = panel.querySelector(".hours-period-select").value;
+    const from = periodStart(periodKey);
+    const inPeriod = (date) => !from || (date && date >= from);
+    const certificates = statsData.certificates.filter((item) => inPeriod(certificateDate(item)));
     const set = (name, value) => { panel.querySelector(`[data-stat="${name}"]`).textContent = value; };
+    const format = (value) => Number(value.toFixed(1)).toLocaleString("ar-SA");
     const totalHours = certificates.reduce((sum, item) => sum + (Number(item.hours) || 0), 0);
     const byVolunteer = new Map();
     certificates.forEach((item) => {
       const id = item.volunteerUid || item.volunteerName || "?";
-      const entry = byVolunteer.get(id) || { name: item.volunteerName || "متطوع", hours: 0, count: 0 };
+      const entry = byVolunteer.get(id) || { name: item.volunteerName || "متطوع", hours: 0 };
       entry.hours += Number(item.hours) || 0;
-      entry.count += 1;
       byVolunteer.set(id, entry);
     });
-    const format = (value) => Number(value.toFixed(1)).toLocaleString("ar-SA");
     set("hours", format(totalHours));
     set("certs", certificates.length.toLocaleString("ar-SA"));
     set("volunteers", byVolunteer.size.toLocaleString("ar-SA"));
@@ -289,11 +333,13 @@
     panel.querySelector(".hours-stats-body").hidden = certificates.length === 0;
 
     const now = new Date();
+    const monthCount = Math.min(PERIODS[periodKey]?.months || 12, 12);
     const months = [];
-    for (let back = 5; back >= 0; back -= 1) {
+    for (let back = monthCount - 1; back >= 0; back -= 1) {
       const date = new Date(now.getFullYear(), now.getMonth() - back, 1);
       months.push({ key: `${date.getFullYear()}-${date.getMonth()}`, label: MONTHS_AR[date.getMonth()], hours: 0 });
     }
+    set("chart-title", periodKey === "all" ? "الساعات في آخر ١٢ شهر" : "الساعات حسب الشهر");
     certificates.forEach((item) => {
       const date = certificateDate(item);
       if (!date) return;
@@ -302,6 +348,7 @@
     });
     const max = Math.max(1, ...months.map((month) => month.hours));
     const chart = panel.querySelector('[data-stat="chart"]');
+    chart.style.gridTemplateColumns = `repeat(${months.length}, 1fr)`;
     chart.replaceChildren(...months.map((month) => {
       const column = document.createElement("div");
       column.className = "hours-chart-col";
@@ -330,6 +377,40 @@
       item.append(name, hours);
       return item;
     }));
+
+    // Team comparison for the same period.
+    const teamRows = statsData.teams.map((team) => {
+      const members = statsData.volunteers.filter((volunteer) => volunteer.teamId === team.id).length;
+      const initiatives = statsData.initiatives
+        .filter((initiative) => initiative.teamId === team.id && inPeriod(toDate(initiative.date))).length;
+      const hours = certificates
+        .filter((certificate) => certificate.teamId === team.id)
+        .reduce((sum, certificate) => sum + (Number(certificate.hours) || 0), 0);
+      const attendance = statsData.reports
+        .filter((report) => report.teamId === team.id && inPeriod(toDate(report.createdAt)))
+        .reduce((totals, report) => {
+          const summary = report.attendanceSummary || {};
+          totals.present += Number(summary.present) || 0;
+          totals.registered += Number(summary.registered) || 0;
+          return totals;
+        }, { present: 0, registered: 0 });
+      const rate = attendance.registered ? Math.round((attendance.present / attendance.registered) * 100) : null;
+      return { name: team.name || "فريق", members, initiatives, hours, rate };
+    }).sort((a, b) => b.hours - a.hours || b.initiatives - a.initiatives);
+    const body = panel.querySelector('[data-stat="teams"]');
+    panel.querySelector('[data-stat="teams-empty"]').hidden = teamRows.length > 0;
+    body.replaceChildren(...teamRows.map((team) => {
+      const row = document.createElement("tr");
+      [team.name, team.members.toLocaleString("ar-SA"), team.initiatives.toLocaleString("ar-SA"),
+        format(team.hours), team.rate === null ? "—" : `${team.rate.toLocaleString("ar-SA")}٪`]
+        .forEach((value) => {
+          const cell = document.createElement("td");
+          cell.textContent = value;
+          row.append(cell);
+        });
+      return row;
+    }));
+    if (typeof labelAdminTableCells === "function") labelAdminTableCells();
   }
 
   function init() {
