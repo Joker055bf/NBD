@@ -610,30 +610,34 @@ html { scroll-behavior: smooth; scroll-padding-top: 104px; }
 /* Honor board */
 .site .site-nav a[hidden] { display: none; }
 .site .honors-section[hidden], .site .gallery-section[hidden] { display: none; }
-.site .honors-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 18px; }
+.site .honors-section, .site .gallery-section { padding-top: 56px; padding-bottom: 8px; }
+.site .honors-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
 .site .honor-card {
-  position: relative; display: grid; justify-items: center; gap: 10px; padding: 30px 22px 26px;
-  border: 1px solid oklch(0.88 0.05 85); border-radius: 20px; text-align: center;
-  background: linear-gradient(180deg, oklch(0.985 0.025 88), var(--l-bg) 70%);
+  display: grid; grid-template-columns: 52px 1fr; align-items: center; column-gap: 14px; row-gap: 2px;
+  padding: 16px 18px; border: 1px solid var(--l-border); border-radius: 16px; background: var(--l-bg);
+  border-inline-start: 3px solid oklch(0.78 0.11 80);
 }
-.site .honor-badge { padding: 5px 14px; border-radius: 999px; background: oklch(0.93 0.06 85); color: oklch(0.42 0.09 70); font-size: 12.5px; font-weight: 700; }
 .site .honor-avatar {
-  display: grid; place-items: center; width: 92px; height: 92px; margin-top: 6px; border-radius: 50%;
-  background: var(--l-secondary) center / cover no-repeat; color: var(--l-primary);
-  box-shadow: 0 0 0 4px #fff, 0 0 0 6px oklch(0.85 0.08 85);
+  grid-row: span 3; display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%;
+  background: oklch(0.96 0.04 88) center / cover no-repeat; color: oklch(0.55 0.11 70);
 }
-.site .honor-avatar .i { width: 38px; height: 38px; stroke-width: 1.5; }
-.site .honor-card h3 { margin: 6px 0 0; font-size: 20px; font-weight: 700; color: var(--l-fg); }
-.site .honor-card p { margin: 0; color: var(--l-muted-fg); font-size: 14px; line-height: 1.85; }
+.site .honor-avatar.has-image { box-shadow: 0 0 0 2px oklch(0.85 0.08 85); }
+.site .honor-avatar .i { width: 24px; height: 24px; stroke-width: 1.6; }
+.site .honor-badge { color: oklch(0.5 0.1 70); font-size: 12px; font-weight: 600; }
+.site .honor-card h3 { margin: 0; font-size: 16.5px; font-weight: 700; color: var(--l-fg); line-height: 1.5; }
+.site .honor-card p { margin: 0; color: var(--l-muted-fg); font-size: 13px; line-height: 1.7; }
+@media (max-width: 900px) { .site .honors-cards { grid-template-columns: 1fr; } }
 
 /* Initiatives gallery */
-.site .gallery-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
-.site .gallery-item { position: relative; overflow: hidden; padding: 0; border: 0; border-radius: 16px; background: var(--l-muted); cursor: zoom-in; aspect-ratio: 4 / 3; }
+.site .gallery-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 10px; }
+.site .gallery-item { position: relative; overflow: hidden; padding: 0; border: 0; border-radius: 12px; background: var(--l-muted); cursor: zoom-in; aspect-ratio: 4 / 3; }
 .site .gallery-item img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform .4s; }
-.site .gallery-item:hover img { transform: scale(1.04); }
-.site .gallery-caption { position: absolute; inset: auto 0 0 0; padding: 26px 14px 10px; background: linear-gradient(transparent, rgba(0,0,0,.6)); color: #fff; font-size: 13px; text-align: start; }
-.site .gallery-more { margin: 18px auto 0; display: flex; }
+.site .gallery-item:hover img { transform: scale(1.05); }
+.site .gallery-caption { position: absolute; inset: auto 0 0 0; padding: 18px 10px 7px; background: linear-gradient(transparent, rgba(0,0,0,.55)); color: #fff; font-size: 12px; text-align: start; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; opacity: 0; transition: opacity .2s; }
+.site .gallery-item:hover .gallery-caption, .site .gallery-item:focus-visible .gallery-caption { opacity: 1; }
+.site .gallery-more { margin: 16px auto 0; display: flex; }
 .site .gallery-more[hidden] { display: none; }
+@media (max-width: 560px) { .site .gallery-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; } .site .gallery-item { aspect-ratio: 1 / 1; } .site .gallery-caption { opacity: 1; } }
 .gallery-lightbox { width: min(96vw, 1100px); max-height: 94vh; padding: 0; border: 0; border-radius: 16px; background: #111; overflow: visible; }
 .gallery-lightbox::backdrop { background: rgba(0,0,0,.78); }
 .gallery-lightbox figure { margin: 0; }
@@ -646,6 +650,5 @@ html { scroll-behavior: smooth; scroll-padding-top: 104px; }
 .site .gallery-lightbox .lightbox-prev { inset-inline-start: 10px; }
 .site .gallery-lightbox .lightbox-next { inset-inline-end: 10px; }
 @media (max-width: 760px) {
-  .site .gallery-grid { grid-template-columns: repeat(2, 1fr); gap: 8px; }
   .site .gallery-lightbox .lightbox-close { top: 8px; inset-inline-end: 8px; }
 }

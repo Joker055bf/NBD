@@ -1783,7 +1783,7 @@ const SAFE_JPEG = /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/;
       }
       const name = document.createElement("h3");
       name.textContent = honor.name;
-      card.append(badge, avatar, name);
+      card.append(avatar, badge, name);
       if (honor.reason) {
         const reason = document.createElement("p");
         reason.textContent = honor.reason;
@@ -1802,13 +1802,13 @@ const galleryState = { items: [], last: null, done: false, index: 0 };
 async function loadGalleryPage() {
   if (!db || galleryState.done) return;
   const more = document.getElementById("galleryMore");
-  let query = db.collection("galleryPhotos").orderBy("createdAt", "desc").limit(9);
+  let query = db.collection("galleryPhotos").orderBy("createdAt", "desc").limit(12);
   if (galleryState.last) query = query.startAfter(galleryState.last);
   try {
     if (more) more.disabled = true;
     const snapshot = await query.get();
     galleryState.last = snapshot.docs[snapshot.docs.length - 1] || galleryState.last;
-    galleryState.done = snapshot.docs.length < 9;
+    galleryState.done = snapshot.docs.length < 12;
     const fresh = snapshot.docs.map((doc) => doc.data()).filter((photo) => SAFE_JPEG.test(photo.image || ""));
     const grid = document.getElementById("galleryGrid");
     fresh.forEach((photo) => {
