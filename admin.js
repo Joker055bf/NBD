@@ -1241,6 +1241,18 @@ async function decideInitiative(item, decision, button) {
 async function compressCoverImage(file) {
   if (!file || !/^image\//.test(file.type)) throw new Error("اختر ملف صورة (JPG أو PNG).");
   if (file.size > 15 * 1024 * 1024) throw new Error("الصورة كبيرة جدًا. اختر صورة أقل من 15 ميجا.");
+  if (file.type === "image/gif") {
+    // Animated pictures are kept as they are; resizing would stop the animation.
+    if (file.size > 500 * 1024) {
+      throw new Error("الصورة المتحركة أكبر من 500 كيلوبايت. صغّرها (مثلًا من ezgif.com) أو حط رابط فيديو بدلها.");
+    }
+    return await new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(String(reader.result).replace(/^data:[^;]*;/, "data:image/gif;"));
+      reader.onerror = () => reject(new Error("ما قدرنا نقرأ الصورة. جرّب صورة ثانية."));
+      reader.readAsDataURL(file);
+    });
+  }
   const url = URL.createObjectURL(file);
   try {
     const image = await new Promise((resolve, reject) => {
@@ -1294,8 +1306,12 @@ function openCoverDialog(item, reload) {
           <button type="button" class="secondary-button" data-cover-close>إغلاق</button>
         </div>
         <div class="cover-preview" data-cover-preview><span>ما فيه صورة. البطاقة تعرض الرمز الافتراضي.</span></div>
-        <p class="reason-subject">تظهر أعلى بطاقة الفرصة في الموقع العام. الأفضل صورة عرضية، ونقصّها تلقائيًا على مقاس البطاقة.</p>
-        <input type="file" accept="image/*" data-cover-file hidden />
+        <p class="reason-subject">تظهر أعلى بطاقة الفرصة في الموقع العام. الصور العادية نقصّها على مقاس البطاقة، والصور المتحركة (GIF) حتى 500 كيلوبايت.</p>
+        <label class="field-label">أو رابط فيديو (يوتيوب أو رابط مباشر لملف MP4)
+          <input class="dialog-input" type="url" dir="ltr" placeholder="https://youtu.be/..." data-cover-video maxlength="500" />
+        </label>
+        <p class="reason-subject">إذا حطيت فيديو، يظهر بدل الصورة.</p>
+        <input type="file" accept="image/*,.gif" data-cover-file hidden />
         <div class="reason-actions">
           <button type="button" class="secondary-button is-danger-text" data-cover-remove>إزالة الصورة</button>
           <button type="button" class="secondary-button" data-cover-pick>اختيار صورة</button>
@@ -1316,10 +1332,13 @@ function openCoverDialog(item, reload) {
     preview.style.backgroundImage = data ? `url("${data}")` : "";
     preview.classList.toggle("has-image", Boolean(data));
   };
+  const videoInput = dialog.querySelector("[data-cover-video]");
   dialog.querySelector("[data-cover-title]").textContent = initiative.title || "مبادرة";
   showPreview(initiative.coverImage || "");
+  videoInput.value = initiative.coverVideo || "";
   save.disabled = true;
-  remove.hidden = !initiative.coverImage;
+  remove.hidden = !initiative.coverImage && !initiative.coverVideo;
+  videoInput.oninput = () => { save.disabled = false; };
   fileInput.value = "";
   fileInput.onchange = async () => {
     const file = fileInput.files?.[0];
@@ -1332,10 +1351,10 @@ function openCoverDialog(item, reload) {
       showToast(error.message);
     }
   };
-  const write = async (value, button, message) => {
+  const write = async (updates, button, message) => {
     button.disabled = true;
     try {
-      await item.ref.update({ coverImage: value });
+      await item.ref.update(updates);
       showToast(message);
       dialog.close();
       await reload?.();
@@ -1345,10 +1364,19 @@ function openCoverDialog(item, reload) {
       button.disabled = false;
     }
   };
-  save.onclick = () => pending && write(pending, save, "تم حفظ صورة الفرصة.");
+  save.onclick = () => {
+    const video = videoInput.value.trim();
+    if (video && !/^https:\/\/[^\s"<>]+$/.test(video)) {
+      showToast("رابط الفيديو لازم يبدأ بـ https://");
+      return;
+    }
+    const updates = { coverVideo: video };
+    if (pending) updates.coverImage = pending;
+    write(updates, save, video ? "تم حفظ فيديو الفرصة." : "تم حفظ صورة الفرصة.");
+  };
   remove.onclick = () => {
-    if (!window.confirm("إزالة صورة هذه الفرصة؟")) return;
-    write("", remove, "تمت إزالة الصورة.");
+    if (!window.confirm("إزالة صورة وفيديو هذه الفرصة؟")) return;
+    write({ coverImage: "", coverVideo: "" }, remove, "تمت الإزالة.");
   };
   dialog.showModal();
 }
@@ -1357,7 +1385,7 @@ function coverButton(item, reload) {
   const button = document.createElement("button");
   button.type = "button";
   button.className = "role-save-button";
-  button.textContent = item.data().coverImage ? "تغيير الصورة" : "إضافة صورة";
+  button.textContent = item.data().coverImage || item.data().coverVideo ? "تغيير الصورة/الفيديو" : "صورة أو فيديو";
   button.addEventListener("click", () => openCoverDialog(item, reload));
   return button;
 }

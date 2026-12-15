@@ -1354,8 +1354,10 @@ function renderPublishedInitiative(initiative, index) {
   cover.className = `initiative-card-cover ${theme}`;
   cover.innerHTML = `<span class="cover-symbol">${symbol}</span><span class="cover-tag"></span><span class="cover-number">${String(index + 1).padStart(2, "0")}</span>`;
   cover.querySelector(".cover-tag").textContent = initiative.category || "تطوع";
-  if (typeof initiative.coverImage === "string"
-    && /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(initiative.coverImage)) {
+  if (renderCoverVideo(cover, initiative)) {
+    // A video replaces the picture.
+  } else if (typeof initiative.coverImage === "string"
+    && /^data:image\/(jpeg|gif);base64,[A-Za-z0-9+/=]+$/.test(initiative.coverImage)) {
     cover.classList.add("has-photo");
     cover.style.backgroundImage = `url("${initiative.coverImage}")`;
     cover.setAttribute("role", "img");
@@ -1440,6 +1442,60 @@ function renderPublishedInitiative(initiative, index) {
   content.append(meta, title, description, details, more, actions);
   article.append(cover, content);
   return article;
+}
+
+function youtubeId(url) {
+  const match = /(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|embed\/|live\/))([A-Za-z0-9_-]{11})/.exec(url);
+  return match ? match[1] : "";
+}
+
+function renderCoverVideo(cover, initiative) {
+  const url = typeof initiative.coverVideo === "string" ? initiative.coverVideo.trim() : "";
+  if (!/^https:\/\/[^\s"<>]+$/.test(url)) return false;
+  cover.classList.add("has-photo", "has-video");
+  const id = youtubeId(url);
+  if (id) {
+    cover.style.backgroundImage = `url("https://i.ytimg.com/vi/${id}/hqdefault.jpg")`;
+    const play = document.createElement("button");
+    play.type = "button";
+    play.className = "cover-play";
+    play.setAttribute("aria-label", `تشغيل فيديو ${initiative.title || "الفرصة"}`);
+    play.innerHTML = "<span>▶</span>";
+    play.addEventListener("click", () => {
+      const frame = document.createElement("iframe");
+      frame.src = `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0&playsinline=1`;
+      frame.title = initiative.title || "فيديو الفرصة";
+      frame.allow = "autoplay; encrypted-media; picture-in-picture";
+      frame.allowFullscreen = true;
+      frame.className = "cover-media";
+      play.replaceWith(frame);
+    });
+    cover.append(play);
+    return true;
+  }
+  if (/\.(mp4|webm|mov)(\?|#|$)/i.test(url)) {
+    const video = document.createElement("video");
+    video.className = "cover-media";
+    video.src = url;
+    video.muted = true;
+    video.loop = true;
+    video.autoplay = true;
+    video.playsInline = true;
+    video.preload = "metadata";
+    video.setAttribute("aria-label", `فيديو ${initiative.title || "الفرصة"}`);
+    cover.append(video);
+    return true;
+  }
+  // Any other video page (Instagram, TikTok, Drive...): a play button that opens it.
+  const link = document.createElement("a");
+  link.className = "cover-play";
+  link.href = url;
+  link.target = "_blank";
+  link.rel = "noopener noreferrer";
+  link.setAttribute("aria-label", `مشاهدة فيديو ${initiative.title || "الفرصة"}`);
+  link.innerHTML = "<span>▶</span>";
+  cover.append(link);
+  return true;
 }
 
 function formatInitiativeTime(value) {
