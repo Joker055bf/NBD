@@ -1354,6 +1354,13 @@ function renderPublishedInitiative(initiative, index) {
   cover.className = `initiative-card-cover ${theme}`;
   cover.innerHTML = `<span class="cover-symbol">${symbol}</span><span class="cover-tag"></span><span class="cover-number">${String(index + 1).padStart(2, "0")}</span>`;
   cover.querySelector(".cover-tag").textContent = initiative.category || "تطوع";
+  if (typeof initiative.coverImage === "string"
+    && /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(initiative.coverImage)) {
+    cover.classList.add("has-photo");
+    cover.style.backgroundImage = `url("${initiative.coverImage}")`;
+    cover.setAttribute("role", "img");
+    cover.setAttribute("aria-label", `صورة ${initiative.title || "الفرصة"}`);
+  }
   const content = document.createElement("div");
   content.className = "public-card-content";
   const meta = document.createElement("div");

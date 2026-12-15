@@ -1157,6 +1157,7 @@ function renderInitiatives(initiatives) {
       editButton.className = "role-save-button";
       editButton.textContent = "تعديل";
       editButton.addEventListener("click", () => openInitiativeEdit(item));
+      const founderCoverButton = coverButton(item, loadDashboard);
       const acceptButton = document.createElement("button");
       acceptButton.type = "button";
       acceptButton.className = "role-save-button is-positive";
@@ -1189,7 +1190,7 @@ function renderInitiatives(initiatives) {
           showToast(errorMessage(error));
         }
       });
-      actionCell.append(editButton, acceptButton, rejectButton, deleteButton);
+      actionCell.append(editButton, founderCoverButton, acceptButton, rejectButton, deleteButton);
     }
 
     row.append(publishedCell, actionCell);
@@ -1232,6 +1233,133 @@ async function decideInitiative(item, decision, button) {
     button.disabled = false;
     showToast(errorMessage(error));
   }
+}
+
+
+// ---------- Opportunity cover picture ----------
+// Images are resized in the browser and stored inline (no Firebase Storage needed).
+async function compressCoverImage(file) {
+  if (!file || !/^image\//.test(file.type)) throw new Error("اختر ملف صورة (JPG أو PNG).");
+  if (file.size > 15 * 1024 * 1024) throw new Error("الصورة كبيرة جدًا. اختر صورة أقل من 15 ميجا.");
+  const url = URL.createObjectURL(file);
+  try {
+    const image = await new Promise((resolve, reject) => {
+      const element = new Image();
+      element.onload = () => resolve(element);
+      element.onerror = () => reject(new Error("ما قدرنا نقرأ الصورة. جرّب صورة ثانية."));
+      element.src = url;
+    });
+    // Crop to the card's 16:9 shape and fit within 960×540.
+    const ratio = 16 / 9;
+    let sw = image.naturalWidth;
+    let sh = image.naturalHeight;
+    let sx = 0;
+    let sy = 0;
+    if (sw / sh > ratio) {
+      sw = sh * ratio;
+      sx = (image.naturalWidth - sw) / 2;
+    } else {
+      sh = sw / ratio;
+      sy = (image.naturalHeight - sh) / 2;
+    }
+    let width = Math.min(960, Math.round(sw));
+    for (let attempt = 0; attempt < 6; attempt += 1) {
+      const canvas = document.createElement("canvas");
+      canvas.width = width;
+      canvas.height = Math.round(width / ratio);
+      const context = canvas.getContext("2d");
+      context.fillStyle = "#ffffff";
+      context.fillRect(0, 0, canvas.width, canvas.height);
+      context.drawImage(image, sx, sy, sw, sh, 0, 0, canvas.width, canvas.height);
+      const data = canvas.toDataURL("image/jpeg", attempt < 3 ? 0.78 - attempt * 0.1 : 0.5);
+      if (data.length <= 440000) return data;
+      if (attempt >= 2) width = Math.round(width * 0.8);
+    }
+    throw new Error("ما قدرنا نصغّر الصورة كفاية. جرّب صورة ثانية.");
+  } finally {
+    URL.revokeObjectURL(url);
+  }
+}
+
+function openCoverDialog(item, reload) {
+  let dialog = document.getElementById("coverImageDialog");
+  if (!dialog) {
+    dialog = document.createElement("dialog");
+    dialog.id = "coverImageDialog";
+    dialog.className = "admin-dialog cover-dialog";
+    dialog.innerHTML = `
+      <div class="admin-dialog-form">
+        <div class="profile-head">
+          <div><h2>صورة الفرصة</h2><p data-cover-title></p></div>
+          <button type="button" class="secondary-button" data-cover-close>إغلاق</button>
+        </div>
+        <div class="cover-preview" data-cover-preview><span>ما فيه صورة. البطاقة تعرض الرمز الافتراضي.</span></div>
+        <p class="reason-subject">تظهر أعلى بطاقة الفرصة في الموقع العام. الأفضل صورة عرضية، ونقصّها تلقائيًا على مقاس البطاقة.</p>
+        <input type="file" accept="image/*" data-cover-file hidden />
+        <div class="reason-actions">
+          <button type="button" class="secondary-button is-danger-text" data-cover-remove>إزالة الصورة</button>
+          <button type="button" class="secondary-button" data-cover-pick>اختيار صورة</button>
+          <button type="button" class="primary-button" data-cover-save disabled>حفظ</button>
+        </div>
+      </div>`;
+    document.body.append(dialog);
+    dialog.querySelector("[data-cover-close]").addEventListener("click", () => dialog.close());
+    dialog.querySelector("[data-cover-pick]").addEventListener("click", () => dialog.querySelector("[data-cover-file]").click());
+  }
+  const initiative = item.data();
+  const preview = dialog.querySelector("[data-cover-preview]");
+  const save = dialog.querySelector("[data-cover-save]");
+  const remove = dialog.querySelector("[data-cover-remove]");
+  const fileInput = dialog.querySelector("[data-cover-file]");
+  let pending = null;
+  const showPreview = (data) => {
+    preview.style.backgroundImage = data ? `url("${data}")` : "";
+    preview.classList.toggle("has-image", Boolean(data));
+  };
+  dialog.querySelector("[data-cover-title]").textContent = initiative.title || "مبادرة";
+  showPreview(initiative.coverImage || "");
+  save.disabled = true;
+  remove.hidden = !initiative.coverImage;
+  fileInput.value = "";
+  fileInput.onchange = async () => {
+    const file = fileInput.files?.[0];
+    if (!file) return;
+    try {
+      pending = await compressCoverImage(file);
+      showPreview(pending);
+      save.disabled = false;
+    } catch (error) {
+      showToast(error.message);
+    }
+  };
+  const write = async (value, button, message) => {
+    button.disabled = true;
+    try {
+      await item.ref.update({ coverImage: value });
+      showToast(message);
+      dialog.close();
+      await reload?.();
+    } catch (error) {
+      showToast(errorMessage(error));
+    } finally {
+      button.disabled = false;
+    }
+  };
+  save.onclick = () => pending && write(pending, save, "تم حفظ صورة الفرصة.");
+  remove.onclick = () => {
+    if (!window.confirm("إزالة صورة هذه الفرصة؟")) return;
+    write("", remove, "تمت إزالة الصورة.");
+  };
+  dialog.showModal();
+}
+
+function coverButton(item, reload) {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "role-save-button";
+  button.textContent = item.data().coverImage ? "تغيير الصورة" : "إضافة صورة";
+  button.addEventListener("click", () => openCoverDialog(item, reload));
+  return button;
 }
 
 function openInitiativeEdit(item) {
@@ -2494,6 +2622,7 @@ function renderLeaderInitiatives(initiatives) {
     const action = document.createElement("td");
     action.className = "table-action-cell";
     const participants = leaderParticipants.filter((request) => request.data().initiativeId === item.id);
+    action.append(coverButton(item, loadLeaderDashboard));
     if (participants.length) {
       const listButton = document.createElement("button");
       listButton.type = "button";
@@ -2524,8 +2653,6 @@ function renderLeaderInitiatives(initiatives) {
       button.textContent = "إعداد تقرير الإغلاق";
       button.addEventListener("click", () => prepareClosureReport(item));
       action.append(button);
-    } else if (!participants.length) {
-      action.textContent = "—";
     }
     row.append(action);
     rows.append(row);
@@ -3446,6 +3573,10 @@ function renderExecutiveInitiatives(initiatives, participationRequests, teams) {
     const attachments = document.createElement("td");
     appendAttachmentLinks(attachments, initiative.attachments);
     row.append(attachments);
+    const coverCell = document.createElement("td");
+    coverCell.className = "table-action-cell";
+    coverCell.append(coverButton(item, loadExecutiveDashboard));
+    row.append(coverCell);
     rows.append(row);
   });
 }
@@ -3819,6 +3950,8 @@ document.getElementById("initiativeForm").addEventListener("submit", async (even
     };
     if (team.data().leaderUid) payload.leaderUid = team.data().leaderUid;
     if (time) payload.time = time;
+    const coverFile = document.getElementById("initiativeCover")?.files?.[0];
+    if (coverFile) payload.coverImage = await compressCoverImage(coverFile);
     if (requiredVolunteers > 0) payload.requiredVolunteers = Math.round(requiredVolunteers);
     await db.collection("initiatives").add(payload);
     form.reset();

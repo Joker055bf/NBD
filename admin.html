@@ -27,7 +27,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="styles.css?v=3" />
-    <link rel="stylesheet" href="admin-theme.css?v=15" />
+    <link rel="stylesheet" href="admin-theme.css?v=16" />
     <script defer src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
     <script defer src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
     <script defer src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
@@ -35,7 +35,7 @@
     <script defer src="https://www.gstatic.com/firebasejs/10.14.1/firebase-functions-compat.js"></script>
     <script defer src="firebase-config.js"></script>
     <script defer src="certificate-pdf.js?v=2"></script>
-    <script defer src="admin.js?v=15"></script>
+    <script defer src="admin.js?v=16"></script>
     <script defer src="admin-extras.js?v=8"></script>
     <script defer src="admin-founder.js?v=3"></script>
   </head>
@@ -144,6 +144,7 @@
                 <div><label class="field-label" for="initiativeTime">الوقت</label><input class="dialog-input" id="initiativeTime" type="time" /></div>
                 <div><label class="field-label" for="initiativeRequired">عدد المتطوعين المطلوب</label><input class="dialog-input" id="initiativeRequired" type="number" min="1" max="10000" placeholder="اختياري" /></div>
               </div>
+              <div><label class="field-label" for="initiativeCover">صورة الفرصة (اختياري)</label><input class="dialog-input" id="initiativeCover" type="file" accept="image/*" /></div>
               <div class="admin-form-row">
                 <div><label class="field-label" for="initiativeLocation">الموقع</label><input class="dialog-input" id="initiativeLocation" required maxlength="200" /></div>
                 <div><label class="field-label" for="initiativeHours">الساعات</label><input class="dialog-input" id="initiativeHours" type="number" min="1" max="24" required /></div>
@@ -383,7 +384,7 @@
             <div class="admin-panel-heading"><div><h2>ملخص الأداء العام</h2><p>عرض إجمالي للفرق والمتطوعين والمبادرات والتقارير.</p></div></div>
             <div class="role-summary-stats"><span>الفرق <strong id="executiveTeamCount">0</strong></span><span>المتطوعون <strong id="executiveVolunteerCount">0</strong></span><span>المبادرات <strong id="executiveInitiativeCount">0</strong></span><span>التقارير <strong id="executiveReportCount">0</strong></span></div>
             <div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>الفريق</th><th>القائد</th><th>عدد الأعضاء</th></tr></thead><tbody id="executiveTeamRows"></tbody></table></div>
-            <div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>المبادرة</th><th>الفريق</th><th>المشاركون</th><th>الحالة</th><th>تاريخ التنفيذ</th><th>المرفقات</th></tr></thead><tbody id="executiveInitiativeRows"></tbody></table></div>
+            <div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>المبادرة</th><th>الفريق</th><th>المشاركون</th><th>الحالة</th><th>تاريخ التنفيذ</th><th>المرفقات</th><th>الصورة</th></tr></thead><tbody id="executiveInitiativeRows"></tbody></table></div>
             <div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>طلب المبادرة</th><th>الفريق</th><th>الحالة</th><th>الملاحظة</th><th>المرفقات</th></tr></thead><tbody id="executiveInitiativeRequestRows"></tbody></table></div>
             <div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>الفريق</th><th>المبادرة</th><th>الأثر</th><th>الشرح</th><th>الصور</th><th>قائمة الحضور</th><th>الحالة</th></tr></thead><tbody id="executiveReportRows"></tbody></table><p class="admin-empty" id="executiveReportsEmpty">لا توجد تقارير منفذة.</p></div>
             <div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>المتطوع</th><th>المبادرة</th><th>تاريخ المبادرة</th><th>الساعات</th><th>الحالة</th><th>رقم الشهادة</th><th>الإجراء</th></tr></thead><tbody id="executiveCertificateRows"></tbody></table><p class="admin-empty" id="executiveCertificatesEmpty">لا توجد شهادات.</p></div>
