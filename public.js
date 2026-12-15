@@ -486,7 +486,8 @@ async function loadMyRecords(user) {
     renderMySummaryTeam(),
     loadMyTeamJoinRequests(user),
     loadMyNotifications(user),
-    loadMyCertificates(user)
+    loadMyCertificates(user),
+    loadMyAwards(user)
   ]);
   if (results.some((result) => result.status === "rejected")) {
     throw results.find((result) => result.status === "rejected").reason;
@@ -2208,4 +2209,72 @@ async function processPendingCheckin() {
   } finally {
     checkinBusy = false;
   }
+}
+
+
+// ---------- Designed certificates sent to the volunteer ----------
+async function loadMyAwards(user) {
+  const card = document.getElementById("myAwardsCard");
+  const list = document.getElementById("myAwards");
+  if (!card || !list || !db || !window.NabdCertDesign) return;
+  let docs = [];
+  try {
+    const snapshot = await db.collection("designedCertificates")
+      .where("volunteerUid", "==", user.uid)
+      .where("status", "==", "sent")
+      .get();
+    docs = snapshot.docs.map((item) => ({ id: item.id, ...item.data() }))
+      .sort((a, b) => (b.reviewedAt?.toMillis?.() || 0) - (a.reviewedAt?.toMillis?.() || 0));
+  } catch (error) {
+    console.warn("Awards could not be loaded.", error);
+    return;
+  }
+  card.hidden = docs.length === 0;
+  if (!docs.length) return;
+  const templates = new Map();
+  await Promise.all([...new Set(docs.map((item) => item.templateId))].map(async (id) => {
+    try {
+      const template = await db.collection("certificateTemplates").doc(id).get();
+      if (template.exists) templates.set(id, template.data());
+    } catch (error) {}
+  }));
+  list.replaceChildren(...docs.map((award) => {
+    const template = templates.get(award.templateId);
+    const item = document.createElement("article");
+    item.className = "award-item";
+    const canvas = document.createElement("canvas");
+    canvas.className = "award-preview";
+    canvas.setAttribute("aria-label", `شهادة ${award.volunteerName}`);
+    const body = document.createElement("div");
+    body.className = "award-body";
+    const title = document.createElement("strong");
+    title.textContent = award.reason || "شهادة تكريم";
+    const date = document.createElement("small");
+    date.textContent = award.reviewedAt?.toDate ? formatDateValue(award.reviewedAt) : "";
+    const actions = document.createElement("div");
+    actions.className = "award-actions";
+    const download = document.createElement("button");
+    download.type = "button";
+    download.className = "button button-primary";
+    download.textContent = "تنزيل الشهادة";
+    const print = document.createElement("button");
+    print.type = "button";
+    print.className = "button";
+    print.textContent = "طباعة / PDF";
+    actions.append(download, print);
+    body.append(title, date, actions);
+    item.append(canvas, body);
+    if (template) {
+      window.NabdCertDesign.render(canvas, template.image, award, award.volunteerName).catch(() => {});
+      download.addEventListener("click", () => window.NabdCertDesign.download(template.image, award, award.volunteerName)
+        .catch((error) => showToast(error.message)));
+      print.addEventListener("click", () => window.NabdCertDesign.print(template.image, award, award.volunteerName)
+        .catch((error) => showToast(error.message)));
+    } else {
+      download.disabled = true;
+      print.disabled = true;
+      date.textContent = "تصميم الشهادة لم يعد متاحًا. تواصل مع الإدارة.";
+    }
+    return item;
+  }));
 }

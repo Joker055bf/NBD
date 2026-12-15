@@ -129,9 +129,9 @@
       .filter((item) => item.count > 0);
     // Panels that hold pending work but have no menu button of their own.
     const extraPanels = {
-      admin: [["staffInitiativeRequestsPanel", "طلبات المبادرات"], ["founderJoinRequestsPanel", "طلبات الانضمام للفرق"], ["contactInboxPanel", "رسائل التواصل"]],
+      admin: [["staffInitiativeRequestsPanel", "طلبات المبادرات"], ["founderJoinRequestsPanel", "طلبات الانضمام للفرق"], ["contactInboxPanel", "رسائل التواصل"], ["certDesignPanel", "شهادات بانتظار المراجعة"]],
       staff: [["staffParticipationPanel", "طلبات المشاركة"], ["contactInboxPanel", "رسائل التواصل"]],
-      executive: [["contactInboxPanel", "رسائل التواصل"]]
+      executive: [["contactInboxPanel", "رسائل التواصل"], ["certDesignPanel", "شهادات بانتظار المراجعة"]]
     }[typeof currentRole === "string" ? currentRole : ""] || [];
     extraPanels.forEach(([id, label]) => {
       const panel = document.getElementById(id);

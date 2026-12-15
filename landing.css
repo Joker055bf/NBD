@@ -726,3 +726,13 @@ html { scroll-behavior: smooth; scroll-padding-top: 104px; }
 .site .feedback-status { margin: 0; min-height: 1em; color: #a74d36; font-size: 13px; }
 .site .feedback-actions { display: flex; gap: 8px; }
 .site .feedback-actions .button { flex: 1; justify-content: center; }
+
+/* Award certificates */
+.site .award-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 14px; }
+.site .award-item { overflow: hidden; border: 1px solid var(--l-border); border-radius: 16px; background: var(--l-bg); }
+.site .award-preview { display: block; width: 100%; height: auto; background: var(--l-muted); }
+.site .award-body { display: grid; gap: 4px; padding: 12px 14px 14px; }
+.site .award-body strong { font-size: 15px; }
+.site .award-body small { color: var(--l-muted-fg); font-size: 12.5px; }
+.site .award-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
+.site .award-actions .button { flex: 1; justify-content: center; min-height: 40px; padding: 0 12px; font-size: 13.5px; }

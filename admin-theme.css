@@ -2835,3 +2835,64 @@ html[data-theme="dark"] .feedback-card { background: #1b2a20; border-color: rgba
 .checkin-steps { margin: 6px 0; padding-inline-start: 20px; color: #4d5e53; font-size: 13.5px; line-height: 1.9; }
 .checkin-count { margin: 4px 0 0; font-weight: 600; color: #1f5f40; }
 .checkin-count:empty { display: none; }
+
+/* Certificate designer */
+.certdesign-panel .admin-panel-heading { align-items: flex-start; gap: 12px; }
+.certdesign-new { white-space: nowrap; background: #2b5c3e !important; }
+.certdesign-steps { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 14px; padding: 0; list-style: none; }
+.certdesign-steps li { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px; background: #eef6ef; color: #2b5c3e; font-size: 12.5px; }
+.certdesign-steps b { display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: #2b5c3e; color: #fff; font-size: 11px; }
+.certdesign-block { margin-top: 14px; }
+.certdesign-block-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+.certdesign-block-head h3 { margin: 0; font-size: 15px; }
+.certdesign-upload { cursor: pointer; }
+.certdesign-templates { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 230px)); gap: 12px; }
+.certdesign-template { margin: 0; overflow: hidden; border: 1px solid rgba(43, 61, 49, .12); border-radius: 14px; background: #fff; }
+.certdesign-template img { display: block; width: 100%; aspect-ratio: 1.414; object-fit: cover; background: #f3f5f2; }
+.certdesign-template figcaption { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 8px 10px; font-size: 13px; }
+.certdesign-template figcaption span { flex: 1; min-width: 0; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.certdesign-filter { display: inline-flex; gap: 4px; padding: 3px; border-radius: 999px; background: #f0f3f0; }
+.certdesign-filter button { padding: 6px 12px; border: 0; border-radius: 999px; background: transparent; color: #4d5e53; font: inherit; font-size: 12.5px; cursor: pointer; }
+.certdesign-filter button.is-active { background: #fff; color: #17482f; font-weight: 700; box-shadow: 0 1px 4px rgba(0,0,0,.08); }
+.certdesign-filter button[data-count]:not([data-count=""])::after { content: attr(data-count); margin-inline-start: 6px; padding: 0 6px; border-radius: 999px; background: #e9f2ec; font-size: 11px; }
+.certdesign-list { display: grid; gap: 10px; }
+.certdesign-item { display: grid; grid-template-columns: 120px 1fr auto; align-items: center; gap: 14px; padding: 10px; border: 1px solid rgba(43, 61, 49, .12); border-radius: 14px; background: #fff; }
+.certdesign-thumb { width: 120px; height: auto; border-radius: 8px; background: #f3f5f2; }
+.certdesign-info { display: grid; gap: 3px; justify-items: start; }
+.certdesign-info strong { font-size: 15px; }
+.certdesign-info small { color: #6b7a70; }
+.certdesign-info p { margin: 2px 0 0; font-size: 13px; color: #4d5e53; }
+.certdesign-note { margin: 4px 0; padding: 8px 10px; border-radius: 10px; background: #fff4e5; color: #8a4b00; font-size: 13px; }
+.certdesign-dialog { width: min(1100px, calc(100vw - 24px)); max-width: none; }
+.certdesign-editor { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(260px, 1fr); gap: 18px; align-items: start; }
+.certdesign-stage { position: sticky; top: 0; }
+.certdesign-stage canvas { display: block; width: 100%; height: auto; border-radius: 10px; box-shadow: 0 8px 30px -12px rgba(0,0,0,.35); cursor: grab; touch-action: none; background: #f3f5f2; }
+.certdesign-stage canvas:active { cursor: grabbing; }
+.certdesign-stage canvas.is-locked { cursor: default; }
+.certdesign-hint { margin: 8px 0 0; text-align: center; color: #6b7a70; font-size: 12.5px; }
+.certdesign-controls { display: grid; gap: 10px; }
+.certdesign-controls .field-label { display: grid; gap: 4px; margin: 0; }
+.certdesign-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.certdesign-size { display: flex; align-items: center; gap: 6px; }
+.certdesign-size input { flex: 1; accent-color: #2b5c3e; }
+.certdesign-size button { width: 32px; height: 32px; border: 1px solid #d5ddd7; border-radius: 8px; background: #fff; font-size: 18px; cursor: pointer; }
+.certdesign-color { width: 100%; height: 40px; padding: 2px; border: 1px solid #d5ddd7; border-radius: 10px; background: #fff; cursor: pointer; }
+.certdesign-colors { display: flex; gap: 6px; }
+.certdesign-colors button { width: 26px; height: 26px; border: 2px solid #fff; border-radius: 50%; box-shadow: 0 0 0 1px #cdd6cf; cursor: pointer; }
+.certdesign-match { font-size: 12px; color: #8a5a00; }
+.certdesign-match[data-ok="1"] { color: #1e7a43; }
+.certdesign-default { justify-self: start; }
+.certdesign-default-hint { margin-top: -6px; color: #6b7a70; font-size: 12px; }
+.certdesign-actions { flex-wrap: wrap; }
+.certdesign-spacer { flex: 1; }
+.certdesign-actions .primary-button { background: #2b5c3e; }
+.certdesign-actions .is-danger-outline { color: #a74d36; border-color: #e7b9ab; }
+.certdesign-actions [hidden] { display: none !important; }
+html[data-theme="dark"] .certdesign-template, html[data-theme="dark"] .certdesign-item { background: #1b2a20; border-color: rgba(255,255,255,.1); }
+@media (max-width: 860px) {
+  .certdesign-editor { grid-template-columns: 1fr; }
+  .certdesign-stage { position: static; }
+  .certdesign-item { grid-template-columns: 90px 1fr; }
+  .certdesign-thumb { width: 90px; }
+  .certdesign-item > button { grid-column: 1 / -1; }
+}

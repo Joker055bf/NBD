@@ -24,17 +24,18 @@
     />
     <link rel="stylesheet" href="styles.css?v=20261215a" />
     <link rel="stylesheet" href="public-theme.css?v=20261215a" />
-    <link rel="stylesheet" href="landing.css?v=20261216i" />
+    <link rel="stylesheet" href="landing.css?v=20261216j" />
     <script defer src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
     <script defer src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
     <script defer src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
     <script defer src="https://www.gstatic.com/firebasejs/10.14.1/firebase-functions-compat.js"></script>
     <script defer src="firebase-config.js?v=20261215a"></script>
     <script defer src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
+    <script defer src="certificate-designer.js?v=1"></script>
     <script defer src="certificate-pdf.js?v=20261216a"></script>
     <link rel="stylesheet" href="toast.css?v=1" />
     <script defer src="toast.js?v=1"></script>
-    <script defer src="public.js?v=20261216i"></script>
+    <script defer src="public.js?v=20261216j"></script>
   </head>
   <body>
     <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
@@ -245,6 +246,10 @@
               <article class="member-record-card">
                 <div class="member-record-heading"><h3>شهاداتك وساعاتك</h3><p>سجل مشاركاتك الموثقة.</p></div>
                 <div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>المبادرة</th><th>الساعات</th><th>الشهادة</th></tr></thead><tbody id="myCertificates"></tbody></table><p class="admin-empty" id="myCertificatesEmpty">لا توجد شهادات مسجلة.</p></div>
+              </article>
+              <article class="member-record-card member-awards" id="myAwardsCard" hidden>
+                <div class="member-record-heading"><h3>شهادات التكريم</h3><p>شهادات وصلتك من إدارة التطوع. نزّلها أو اطبعها.</p></div>
+                <div class="award-list" id="myAwards"></div>
               </article>
             </div>
           </div>

@@ -931,6 +931,89 @@ service cloud.firestore {
       allow delete: if isAdmin() || isVolunteerWorkStaff();
     }
 
+    // Certificate designs: a background picture the name is written on.
+    function canDesignCertificates() {
+      return isAdmin() || isVolunteerWorkStaff() || isExecutive() || isTeamLeader();
+    }
+    function canReviewCertificates() {
+      return isAdmin() || isExecutive();
+    }
+    function validCertificateStyle(data) {
+      return data.nameX is number && data.nameX >= 0 && data.nameX <= 100
+        && data.nameY is number && data.nameY >= 0 && data.nameY <= 100
+        && data.fontSize is number && data.fontSize >= 10 && data.fontSize <= 200
+        && data.fontFamily is string && data.fontFamily.size() <= 60
+        && data.fontWeight in [400, 700]
+        && data.color is string && data.color.matches('^#[0-9a-fA-F]{6}$');
+    }
+
+    match /certificateTemplates/{templateId} {
+      allow read: if signedIn();
+      allow create: if canDesignCertificates()
+        && request.resource.data.keys().hasOnly(['title', 'image', 'nameX', 'nameY', 'fontSize', 'fontFamily', 'fontWeight', 'color', 'createdBy', 'createdAt'])
+        && request.resource.data.title is string && request.resource.data.title.size() >= 1 && request.resource.data.title.size() <= 80
+        && request.resource.data.image is string
+        && request.resource.data.image.size() <= 900000
+        && request.resource.data.image.matches('^data:image/jpeg;base64,[A-Za-z0-9+/=]+$')
+        && validCertificateStyle(request.resource.data)
+        && request.resource.data.createdBy == request.auth.uid
+        && request.resource.data.createdAt == request.time;
+      // The saved font, size and name position, so the next certificate only needs a name.
+      allow update: if (isAdmin() || isVolunteerWorkStaff() || isExecutive()
+          || (signedIn() && resource.data.createdBy == request.auth.uid))
+        && request.resource.data.diff(resource.data).affectedKeys()
+          .hasOnly(['nameX', 'nameY', 'fontSize', 'fontFamily', 'fontWeight', 'color', 'title'])
+        && request.resource.data.title is string && request.resource.data.title.size() >= 1 && request.resource.data.title.size() <= 80
+        && validCertificateStyle(request.resource.data);
+      allow delete: if isAdmin() || (signedIn() && resource.data.createdBy == request.auth.uid);
+    }
+
+    // A certificate made from a design: the giver prepares it, the founder or executive reviews and sends it.
+    match /designedCertificates/{certificateId} {
+      function designedKeys() {
+        return ['templateId', 'volunteerUid', 'volunteerName', 'reason', 'nameX', 'nameY', 'fontSize', 'fontFamily', 'fontWeight', 'color',
+          'status', 'createdBy', 'createdByName', 'createdAt', 'reviewedBy', 'reviewedAt', 'reviewNote', 'updatedAt'];
+      }
+      function validDesigned(data) {
+        return data.keys().hasOnly(designedKeys())
+          && data.volunteerName is string && data.volunteerName.size() >= 2 && data.volunteerName.size() <= 100
+          && data.volunteerUid is string && data.volunteerUid.size() <= 128
+          && data.templateId is string
+          && exists(/databases/$(database)/documents/certificateTemplates/$(data.templateId))
+          && (!('reason' in data) || (data.reason is string && data.reason.size() <= 300))
+          && (!('reviewNote' in data) || (data.reviewNote is string && data.reviewNote.size() <= 500))
+          && validCertificateStyle(data);
+      }
+      allow create: if canDesignCertificates()
+        && validDesigned(request.resource.data)
+        && request.resource.data.createdBy == request.auth.uid
+        && request.resource.data.createdByName is string && request.resource.data.createdByName.size() <= 100
+        && request.resource.data.createdAt == request.time
+        && (request.resource.data.status == 'review'
+          || (canReviewCertificates() && request.resource.data.status == 'sent'
+            && request.resource.data.reviewedBy == request.auth.uid));
+      allow read: if signedIn()
+        && (canReadAllOperationalData()
+          || resource.data.createdBy == request.auth.uid
+          || (resource.data.status == 'sent' && resource.data.volunteerUid == request.auth.uid));
+      allow update: if signedIn()
+        && validDesigned(request.resource.data)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          'templateId', 'volunteerUid', 'volunteerName', 'reason', 'nameX', 'nameY', 'fontSize', 'fontFamily', 'fontWeight', 'color',
+          'status', 'reviewedBy', 'reviewedAt', 'reviewNote', 'updatedAt'])
+        && (
+          (canReviewCertificates()
+            && request.resource.data.status in ['review', 'sent', 'returned']
+            && request.resource.data.reviewedBy == request.auth.uid)
+          || (resource.data.createdBy == request.auth.uid
+            && resource.data.status in ['review', 'returned']
+            && request.resource.data.status == 'review'
+            && request.resource.data.get('reviewedBy', '') == resource.data.get('reviewedBy', ''))
+        );
+      allow delete: if isAdmin()
+        || (signedIn() && resource.data.createdBy == request.auth.uid && resource.data.status != 'sent');
+    }
+
     // Public proof that a certificate is genuine. Looked up by its number only; never listed.
     match /certificateVerifications/{certificateNumber} {
       allow get: if true;
