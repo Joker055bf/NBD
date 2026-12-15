@@ -24,14 +24,14 @@
     />
     <link rel="stylesheet" href="styles.css?v=20261215a" />
     <link rel="stylesheet" href="public-theme.css?v=20261215a" />
-    <link rel="stylesheet" href="landing.css?v=20261215j" />
+    <link rel="stylesheet" href="landing.css?v=20261216b" />
     <script defer src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
     <script defer src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
     <script defer src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
     <script defer src="https://www.gstatic.com/firebasejs/10.14.1/firebase-functions-compat.js"></script>
     <script defer src="firebase-config.js?v=20261215a"></script>
     <script defer src="certificate-pdf.js?v=20261215a"></script>
-    <script defer src="public.js?v=20261215j"></script>
+    <script defer src="public.js?v=20261216a"></script>
   </head>
   <body>
     <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
@@ -65,6 +65,7 @@
             <a href="#opportunities">الفرص التطوعية<svg class="i nav-chevron"><use href="#i-chevron-left"/></svg></a>
             <a href="#how-it-works">كيف تبدأ؟<svg class="i nav-chevron"><use href="#i-chevron-left"/></svg></a>
             <a href="#teamJoinSection">الفرق<svg class="i nav-chevron"><use href="#i-chevron-left"/></svg></a>
+            <a href="#honors" id="honorsNavLink" hidden>لوحة الشرف<svg class="i nav-chevron"><use href="#i-chevron-left"/></svg></a>
             <a href="#about">عن المنصة<svg class="i nav-chevron"><use href="#i-chevron-left"/></svg></a>
             <div class="public-nav-auth">
               <button class="button button-primary js-register-button" type="button" data-auth="register">انضم كمتطوع</button>
@@ -241,6 +242,28 @@
             </div>
           </div>
         </section>
+
+        <section class="honors-section section container" id="honors" hidden aria-labelledby="honorsHeading">
+          <div class="section-heading">
+            <div><span class="kicker"><span></span> تقديرًا للعطاء</span><h2 id="honorsHeading">لوحة <span>الشرف</span></h2><p>نحتفي بالفرق والمتطوعين اللي صنعوا فرقًا. <span id="honorsPeriodText"></span></p></div>
+          </div>
+          <div class="honors-cards" id="honorsCards"></div>
+        </section>
+
+        <section class="gallery-section section container" id="gallery" hidden aria-labelledby="galleryHeading">
+          <div class="section-heading">
+            <div><span class="kicker"><span></span> من الميدان</span><h2 id="galleryHeading">معرض <span>المبادرات</span></h2><p>لقطات مختارة من مبادراتنا وفعالياتنا التطوعية.</p></div>
+          </div>
+          <div class="gallery-grid" id="galleryGrid"></div>
+          <button type="button" class="section-label browse-all-button gallery-more" id="galleryMore" hidden>عرض صور أكثر</button>
+        </section>
+
+        <dialog class="gallery-lightbox" id="galleryLightbox" aria-label="عرض الصورة">
+          <button type="button" class="lightbox-close" id="galleryLightboxClose" aria-label="إغلاق">×</button>
+          <button type="button" class="lightbox-nav lightbox-prev" id="galleryPrev" aria-label="الصورة السابقة">›</button>
+          <figure><img id="galleryLightboxImage" alt="" /><figcaption id="galleryLightboxCaption"></figcaption></figure>
+          <button type="button" class="lightbox-nav lightbox-next" id="galleryNext" aria-label="الصورة التالية">‹</button>
+        </dialog>
 
         <section class="community-section container reveal" id="about">
           <div class="community-star" aria-hidden="true">✳</div>

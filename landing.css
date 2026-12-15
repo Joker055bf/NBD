@@ -606,3 +606,46 @@ html { scroll-behavior: smooth; scroll-padding-top: 104px; }
 .site .cover-play span { display: grid; place-items: center; width: 54px; height: 54px; padding-inline-start: 4px; border-radius: 50%; background: rgba(255,255,255,.92); color: #2b5c3e; font-size: 20px; box-shadow: 0 6px 20px rgba(0,0,0,.25); transition: transform .2s; }
 .site .cover-play:hover span { transform: scale(1.08); }
 .site .initiative-card-cover.has-video .cover-tag { z-index: 3; }
+
+/* Honor board */
+.site .site-nav a[hidden] { display: none; }
+.site .honors-section[hidden], .site .gallery-section[hidden] { display: none; }
+.site .honors-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 18px; }
+.site .honor-card {
+  position: relative; display: grid; justify-items: center; gap: 10px; padding: 30px 22px 26px;
+  border: 1px solid oklch(0.88 0.05 85); border-radius: 20px; text-align: center;
+  background: linear-gradient(180deg, oklch(0.985 0.025 88), var(--l-bg) 70%);
+}
+.site .honor-badge { padding: 5px 14px; border-radius: 999px; background: oklch(0.93 0.06 85); color: oklch(0.42 0.09 70); font-size: 12.5px; font-weight: 700; }
+.site .honor-avatar {
+  display: grid; place-items: center; width: 92px; height: 92px; margin-top: 6px; border-radius: 50%;
+  background: var(--l-secondary) center / cover no-repeat; color: var(--l-primary);
+  box-shadow: 0 0 0 4px #fff, 0 0 0 6px oklch(0.85 0.08 85);
+}
+.site .honor-avatar .i { width: 38px; height: 38px; stroke-width: 1.5; }
+.site .honor-card h3 { margin: 6px 0 0; font-size: 20px; font-weight: 700; color: var(--l-fg); }
+.site .honor-card p { margin: 0; color: var(--l-muted-fg); font-size: 14px; line-height: 1.85; }
+
+/* Initiatives gallery */
+.site .gallery-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.site .gallery-item { position: relative; overflow: hidden; padding: 0; border: 0; border-radius: 16px; background: var(--l-muted); cursor: zoom-in; aspect-ratio: 4 / 3; }
+.site .gallery-item img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform .4s; }
+.site .gallery-item:hover img { transform: scale(1.04); }
+.site .gallery-caption { position: absolute; inset: auto 0 0 0; padding: 26px 14px 10px; background: linear-gradient(transparent, rgba(0,0,0,.6)); color: #fff; font-size: 13px; text-align: start; }
+.site .gallery-more { margin: 18px auto 0; display: flex; }
+.site .gallery-more[hidden] { display: none; }
+.gallery-lightbox { width: min(96vw, 1100px); max-height: 94vh; padding: 0; border: 0; border-radius: 16px; background: #111; overflow: visible; }
+.gallery-lightbox::backdrop { background: rgba(0,0,0,.78); }
+.gallery-lightbox figure { margin: 0; }
+.gallery-lightbox img { display: block; width: 100%; max-height: 82vh; object-fit: contain; border-radius: 16px 16px 0 0; }
+.gallery-lightbox figcaption { padding: 12px 16px; color: #eee; font-size: 14px; text-align: center; }
+.gallery-lightbox figcaption:empty { display: none; }
+.site .gallery-lightbox .lightbox-close { position: absolute; top: -14px; inset-inline-end: -14px; width: 38px; height: 38px; border: 0; border-radius: 50%; background: #fff; color: #111; font-size: 24px; line-height: 1; cursor: pointer; z-index: 2; }
+.site .gallery-lightbox .lightbox-nav { position: absolute; top: 50%; translate: 0 -50%; width: 44px; height: 44px; border: 0; border-radius: 50%; background: rgba(255,255,255,.9); color: #111; font-size: 26px; cursor: pointer; z-index: 2; }
+.site .gallery-lightbox .lightbox-nav[hidden] { display: none; }
+.site .gallery-lightbox .lightbox-prev { inset-inline-start: 10px; }
+.site .gallery-lightbox .lightbox-next { inset-inline-end: 10px; }
+@media (max-width: 760px) {
+  .site .gallery-grid { grid-template-columns: repeat(2, 1fr); gap: 8px; }
+  .site .gallery-lightbox .lightbox-close { top: 8px; inset-inline-end: 8px; }
+}

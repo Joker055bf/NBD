@@ -1745,3 +1745,131 @@ if (firebaseReady) {
     console.warn("Impact numbers could not be loaded.", error);
   }
 })();
+
+
+// ---------- Honor board and initiatives gallery ----------
+const HONOR_TITLES = [
+  ["bestTeam", "أفضل فريق تطوعي", "i-users"],
+  ["bestVolunteer", "أفضل متطوع", "i-heart"],
+  ["bestInitiativeTeam", "أفضل فريق في تنفيذ المبادرات", "i-award"]
+];
+const SAFE_JPEG = /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/;
+
+(async function loadHonors() {
+  const section = document.getElementById("honors");
+  if (!section || !db) return;
+  try {
+    const snapshot = await db.collection("publicHighlights").doc("current").get();
+    if (!snapshot.exists) return;
+    const highlights = snapshot.data();
+    const entries = HONOR_TITLES.filter(([key]) => highlights[key]?.name);
+    if (!entries.length) return;
+    document.getElementById("honorsPeriodText").textContent = highlights.period ? `· ${highlights.period}` : "";
+    const cards = document.getElementById("honorsCards");
+    cards.replaceChildren(...entries.map(([key, title, icon]) => {
+      const honor = highlights[key];
+      const card = document.createElement("article");
+      card.className = "honor-card";
+      const badge = document.createElement("span");
+      badge.className = "honor-badge";
+      badge.textContent = title;
+      const avatar = document.createElement("div");
+      avatar.className = "honor-avatar";
+      if (typeof honor.image === "string" && SAFE_JPEG.test(honor.image)) {
+        avatar.style.backgroundImage = `url("${honor.image}")`;
+        avatar.classList.add("has-image");
+      } else {
+        avatar.innerHTML = `<svg class="i"><use href="#${icon}"/></svg>`;
+      }
+      const name = document.createElement("h3");
+      name.textContent = honor.name;
+      card.append(badge, avatar, name);
+      if (honor.reason) {
+        const reason = document.createElement("p");
+        reason.textContent = honor.reason;
+        card.append(reason);
+      }
+      return card;
+    }));
+    section.hidden = false;
+    document.getElementById("honorsNavLink").hidden = false;
+  } catch (error) {
+    console.warn("Honor board could not be loaded.", error);
+  }
+})();
+
+const galleryState = { items: [], last: null, done: false, index: 0 };
+async function loadGalleryPage() {
+  if (!db || galleryState.done) return;
+  const more = document.getElementById("galleryMore");
+  let query = db.collection("galleryPhotos").orderBy("createdAt", "desc").limit(9);
+  if (galleryState.last) query = query.startAfter(galleryState.last);
+  try {
+    if (more) more.disabled = true;
+    const snapshot = await query.get();
+    galleryState.last = snapshot.docs[snapshot.docs.length - 1] || galleryState.last;
+    galleryState.done = snapshot.docs.length < 9;
+    const fresh = snapshot.docs.map((doc) => doc.data()).filter((photo) => SAFE_JPEG.test(photo.image || ""));
+    const grid = document.getElementById("galleryGrid");
+    fresh.forEach((photo) => {
+      const index = galleryState.items.length;
+      galleryState.items.push(photo);
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "gallery-item";
+      const label = [photo.initiativeTitle, photo.caption].filter(Boolean).join(" · ");
+      button.setAttribute("aria-label", label ? `عرض صورة: ${label}` : "عرض الصورة");
+      const image = document.createElement("img");
+      image.src = photo.image;
+      image.alt = label || "صورة من مبادرات وحدة التطوع";
+      image.loading = "lazy";
+      button.append(image);
+      if (label) {
+        const caption = document.createElement("span");
+        caption.className = "gallery-caption";
+        caption.textContent = label;
+        button.append(caption);
+      }
+      button.addEventListener("click", () => openGalleryPhoto(index));
+      grid.append(button);
+    });
+    if (galleryState.items.length) {
+      document.getElementById("gallery").hidden = false;
+      document.getElementById("honorsNavLink").hidden = false;
+    }
+    if (more) more.hidden = galleryState.done;
+  } catch (error) {
+    console.warn("Gallery could not be loaded.", error);
+  } finally {
+    if (more) more.disabled = false;
+  }
+}
+
+function openGalleryPhoto(index) {
+  const dialog = document.getElementById("galleryLightbox");
+  const total = galleryState.items.length;
+  galleryState.index = (index + total) % total;
+  const photo = galleryState.items[galleryState.index];
+  const label = [photo.initiativeTitle, photo.caption, photo.teamName].filter(Boolean).join(" · ");
+  const image = document.getElementById("galleryLightboxImage");
+  image.src = photo.image;
+  image.alt = label || "صورة من مبادرات وحدة التطوع";
+  document.getElementById("galleryLightboxCaption").textContent = label;
+  document.getElementById("galleryPrev").hidden = total < 2;
+  document.getElementById("galleryNext").hidden = total < 2;
+  if (!dialog.open) dialog.showModal();
+}
+
+document.getElementById("galleryMore")?.addEventListener("click", loadGalleryPage);
+document.getElementById("galleryLightboxClose")?.addEventListener("click", () => document.getElementById("galleryLightbox").close());
+document.getElementById("galleryPrev")?.addEventListener("click", () => openGalleryPhoto(galleryState.index - 1));
+document.getElementById("galleryNext")?.addEventListener("click", () => openGalleryPhoto(galleryState.index + 1));
+document.getElementById("galleryLightbox")?.addEventListener("click", (event) => {
+  if (event.target === event.currentTarget) event.currentTarget.close();
+});
+document.getElementById("galleryLightbox")?.addEventListener("keydown", (event) => {
+  // In right-to-left reading, the left arrow moves forward.
+  if (event.key === "ArrowLeft") openGalleryPhoto(galleryState.index + 1);
+  if (event.key === "ArrowRight") openGalleryPhoto(galleryState.index - 1);
+});
+loadGalleryPage();
