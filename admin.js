@@ -2706,12 +2706,20 @@ function renderStaffCertificates(certificates) {
     hours.max = "1000";
     hours.value = certificate.hours ?? "";
     hours.disabled = currentRole !== "admin" || status === "issued" || status === "rejected";
-    hours.placeholder = currentRole === "admin" ? "الساعات" : "تكتبها الإدارة التنفيذية أو المؤسس";
-    hours.title = currentRole === "admin"
-      ? "ساعات التطوع المعتمدة لهذه الشهادة"
-      : "تكتب الساعات الإدارة التنفيذية أو المؤسس قبل الاعتماد.";
+    hours.placeholder = "الساعات";
+    hours.title = "ساعات التطوع المعتمدة لهذه الشهادة";
     hours.setAttribute("aria-label", `ساعات ${certificate.volunteerName || "المتطوع"}`);
-    hoursCell.append(hours);
+    if (hours.disabled) {
+      // Show the value as text when this account can't edit it.
+      hoursCell.textContent = certificate.hours ? String(certificate.hours) : "—";
+      if (!certificate.hours && currentRole !== "admin" && status !== "rejected") {
+        hoursCell.title = "تكتب الساعات الإدارة التنفيذية أو المؤسس.";
+      }
+      hoursCell.append(hours);
+      hours.hidden = true;
+    } else {
+      hoursCell.append(hours);
+    }
     row.append(hoursCell);
     statusCell(row, status);
     const numberCell = document.createElement("td");
@@ -2963,8 +2971,12 @@ function renderExecutiveCertificates(certificates, volunteers, initiatives) {
     hours.max = "1000";
     hours.value = certificate.hours ?? "";
     hours.disabled = status === "issued" || status === "rejected";
-    hours.placeholder = status === "issued" || status === "rejected" ? "—" : "أدخل الساعات";
+    hours.placeholder = "أدخل الساعات";
     hours.setAttribute("aria-label", `ساعات ${certificate.volunteerName || "المتطوع"}`);
+    if (hours.disabled) {
+      hoursCell.textContent = certificate.hours ? String(certificate.hours) : "—";
+      hours.hidden = true;
+    }
     hoursCell.append(hours);
     row.append(hoursCell);
     statusCell(row, status);
