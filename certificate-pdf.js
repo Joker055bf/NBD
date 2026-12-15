@@ -29,9 +29,7 @@
     const issuedDate = escapeHtml(formatDate(certificate.issuedAt));
     const number = escapeHtml(certificate.certificateNumber);
     const hours = Number(certificate.hours) || 0;
-    const verifyUrl = certificate.certificateNumber
-      ? `https://nbda-1ee36.web.app/verify.html?n=${encodeURIComponent(certificate.certificateNumber)}`
-      : "";
+    const verifyUrl = ""; // Certificates are private to the volunteer: no public verification link.
     let qrSvg = "";
     if (verifyUrl && typeof window.qrcode === "function") {
       try {

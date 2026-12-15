@@ -2936,7 +2936,7 @@ async function loadStaffDashboard() {
   staffInitiatives = initiatives.docs;
   staffParticipation = participation.docs;
   staffCertificatesCache = certificates.docs;
-  backfillCertificateVerifications(certificates.docs);
+  removeCertificateVerifications(certificates.docs);
   setSelectOptions(
     document.getElementById("staffTeamLeader"),
     staffVolunteers.map((item) => ({
@@ -3563,7 +3563,6 @@ function renderStaffCertificates(certificates) {
             reviewNote: note.value.trim(),
             updatedAt: firebase.firestore.FieldValue.serverTimestamp()
           });
-          await publishCertificateVerification(certificateNumber, { ...item.data(), hours: value });
           showToast(`تم إصدار الشهادة برقم ${certificateNumber}.`);
           await loadStaffDashboard();
         } catch (error) {
@@ -4730,39 +4729,16 @@ if (!firebaseReady) {
 }
 
 
-// ---------- Public certificate verification ----------
-async function publishCertificateVerification(certificateNumber, certificate) {
-  if (!certificateNumber) return;
-  try {
-    const issuedAt = certificate.issuedAt?.toDate ? certificate.issuedAt.toDate() : new Date();
-    await db.collection("certificateVerifications").doc(certificateNumber).set({
-      volunteerName: String(certificate.volunteerName || "").slice(0, 100),
-      initiativeTitle: String(certificate.initiativeTitle || "").slice(0, 160),
-      initiativeDate: String(certificate.initiativeDate || "").slice(0, 10),
-      hours: Number(certificate.hours) || 1,
-      issuedAt: firebase.firestore.Timestamp.fromDate(issuedAt)
-    });
-    try {
-      const done = new Set(JSON.parse(localStorage.getItem("nbd-verify-synced") || "[]"));
-      done.add(certificateNumber);
-      localStorage.setItem("nbd-verify-synced", JSON.stringify([...done].slice(-2000)));
-    } catch (error) {}
-  } catch (error) {
-    console.warn("Certificate verification was not published.", error);
-  }
-}
-
-// Certificates issued before verification existed get their public record once.
-async function backfillCertificateVerifications(docs) {
+// ---------- Certificates are private ----------
+// Earlier versions published a public verification record per certificate; remove them once.
+async function removeCertificateVerifications(docs) {
   if (!["admin", "staff"].includes(currentRole)) return;
-  let done;
-  try { done = new Set(JSON.parse(localStorage.getItem("nbd-verify-synced") || "[]")); } catch (error) { done = new Set(); }
-  const missing = docs
-    .map((item) => item.data())
-    .filter((item) => item.status === "issued" && item.certificateNumber && Number(item.hours) > 0 && !done.has(item.certificateNumber));
-  for (const certificate of missing.slice(0, 40)) {
-    await publishCertificateVerification(certificate.certificateNumber, certificate);
+  try { if (localStorage.getItem("nbd-verify-removed") === "1") return; } catch (error) {}
+  const numbers = docs.map((item) => item.data().certificateNumber).filter(Boolean);
+  for (const number of numbers) {
+    try { await db.collection("certificateVerifications").doc(number).delete(); } catch (error) {}
   }
+  try { localStorage.setItem("nbd-verify-removed", "1"); } catch (error) {}
 }
 
 

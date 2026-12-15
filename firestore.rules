@@ -1014,17 +1014,9 @@ service cloud.firestore {
         || (signedIn() && resource.data.createdBy == request.auth.uid && resource.data.status != 'sent');
     }
 
-    // Public proof that a certificate is genuine. Looked up by its number only; never listed.
+    // Retired public verification records: nobody reads or writes them; management may delete leftovers.
     match /certificateVerifications/{certificateNumber} {
-      allow get: if true;
-      allow list: if false;
-      allow create, update: if (isAdmin() || isVolunteerWorkStaff())
-        && request.resource.data.keys().hasOnly(['volunteerName', 'initiativeTitle', 'initiativeDate', 'hours', 'issuedAt'])
-        && request.resource.data.volunteerName is string && request.resource.data.volunteerName.size() <= 100
-        && request.resource.data.initiativeTitle is string && request.resource.data.initiativeTitle.size() <= 160
-        && request.resource.data.initiativeDate is string && request.resource.data.initiativeDate.size() <= 10
-        && request.resource.data.hours is number && request.resource.data.hours > 0 && request.resource.data.hours <= 1000
-        && certificateNumber.size() <= 40;
+      allow read, create, update: if false;
       allow delete: if isAdmin() || isVolunteerWorkStaff();
     }
 
