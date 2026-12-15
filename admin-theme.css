@@ -2745,3 +2745,6 @@ html[data-theme="dark"] .admin-todo-card h2 { color: #f5c27a; }
 html[data-theme="dark"] .admin-todo-card.is-clear { background: #1b2a20; border-color: rgba(120, 200, 150, .2); }
 html[data-theme="dark"] .admin-todo-card.is-clear h2 { color: #9fd8b3; }
 html[data-theme="dark"] .admin-todo-item { background: #1e1a15; color: #f1e6d8; }
+.participants-remind { margin-top: 14px; }
+.participants-remind textarea { width: 100%; margin-top: 6px; resize: vertical; }
+.reason-actions .primary-button[data-remind] { background: #2b5c3e; }

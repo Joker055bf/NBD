@@ -19,14 +19,14 @@
     />
     <link rel="stylesheet" href="styles.css?v=20261215a" />
     <link rel="stylesheet" href="public-theme.css?v=20261215a" />
-    <link rel="stylesheet" href="landing.css?v=20261215f" />
+    <link rel="stylesheet" href="landing.css?v=20261215g" />
     <script defer src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
     <script defer src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
     <script defer src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
     <script defer src="https://www.gstatic.com/firebasejs/10.14.1/firebase-functions-compat.js"></script>
     <script defer src="firebase-config.js?v=20261215a"></script>
     <script defer src="certificate-pdf.js?v=20261215a"></script>
-    <script defer src="public.js?v=20261215f"></script>
+    <script defer src="public.js?v=20261215g"></script>
   </head>
   <body>
     <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
@@ -124,6 +124,13 @@
           <div class="feature"><div class="feature-heading"><svg class="i"><use href="#i-award"/></svg><span class="feature-number">04</span></div><h3>توثيق للأثر</h3><p>ساعات وشهادات المشاركة</p></div>
         </section>
 
+        <section class="impact-strip container" id="impactStrip" hidden aria-label="أثر المنصة">
+          <div><strong data-impact="hours">0</strong><span>ساعة تطوعية موثقة</span></div>
+          <div><strong data-impact="volunteers">0</strong><span>متطوع ومتطوعة</span></div>
+          <div><strong data-impact="initiatives">0</strong><span>مبادرة</span></div>
+          <div><strong data-impact="teams">0</strong><span>فريق تطوعي</span></div>
+        </section>
+
         <section class="opportunities section container reveal" id="opportunities">
           <div class="section-heading">
             <div><span class="kicker"><span></span> فرصتك تبدأ من هنا</span><h2>فرص صغيرة. <span>أثر كبير.</span></h2><p>اكتشف المبادرات المعتمدة، واختر الفرصة الأقرب لاهتماماتك.</p></div>
@@ -186,6 +193,10 @@
             </div>
           </div>
           <div class="member-records" id="memberRecords" hidden>
+            <div class="member-alerts">
+              <button type="button" class="member-alert member-alert-unread" id="unreadNotice" hidden>عندك <strong>0</strong> تنبيه جديد · اعرضها</button>
+              <div class="member-alert member-alert-profile" id="profileReminder" hidden><span></span><button type="button" id="profileReminderButton">أكمل الآن</button></div>
+            </div>
             <div class="member-summary" aria-label="ملخص نشاطك">
               <div class="member-summary-item"><span>ساعاتك المعتمدة</span><strong id="mySummaryHours">0</strong></div>
               <div class="member-summary-item"><span>الشهادات الصادرة</span><strong id="mySummaryCertificates">0</strong></div>

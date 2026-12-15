@@ -456,6 +456,7 @@ document.getElementById("leaveTeamButton")?.addEventListener("click", async (eve
 });
 
 async function loadMyRecords(user) {
+  renderProfileReminder();
   const results = await Promise.allSettled([
     renderMySummaryTeam(),
     loadMyTeamJoinRequests(user),
@@ -721,6 +722,13 @@ async function loadMyNotifications(user) {
     typeBadge.className = `record-badge ${notification.type === "warning" ? "record-badge-warning" : "record-badge-alert"}`;
     typeBadge.textContent = notification.type === "warning" ? "تحذير" : "تنبيه";
     type.append(typeBadge);
+    if (!notification.readAt) {
+      const fresh = document.createElement("span");
+      fresh.className = "record-new-badge";
+      fresh.textContent = "جديد";
+      type.append(fresh);
+      row.classList.add("is-unread");
+    }
     const message = document.createElement("td");
     message.className = "record-message";
     message.textContent = notification.message;
@@ -729,6 +737,59 @@ async function loadMyNotifications(user) {
     row.append(type, message, date);
     rows.append(row);
   });
+  const unread = notifications.filter((item) => !item.data().readAt);
+  setUnreadNotice(unread.length);
+  if (unread.length) watchNotificationsSeen(unread);
+}
+
+function setUnreadNotice(count) {
+  const notice = document.getElementById("unreadNotice");
+  if (!notice) return;
+  notice.hidden = count === 0;
+  notice.querySelector("strong").textContent = String(count);
+}
+
+let notificationsSeenObserver = null;
+function watchNotificationsSeen(unread) {
+  notificationsSeenObserver?.disconnect();
+  const table = document.getElementById("myNotifications");
+  if (!table || !("IntersectionObserver" in window)) return;
+  notificationsSeenObserver = new IntersectionObserver(async (entries) => {
+    if (!entries.some((entry) => entry.isIntersecting)) return;
+    notificationsSeenObserver.disconnect();
+    // Give the volunteer a moment to see the "new" marks before clearing them.
+    setTimeout(async () => {
+      try {
+        const batch = db.batch();
+        unread.forEach((item) => batch.update(item.ref, { readAt: firebase.firestore.FieldValue.serverTimestamp() }));
+        await batch.commit();
+        setUnreadNotice(0);
+      } catch (error) {
+        console.warn("Notifications could not be marked as read.", error);
+      }
+    }, 4000);
+  }, { threshold: 0.4 });
+  notificationsSeenObserver.observe(table);
+}
+
+document.getElementById("unreadNotice")?.addEventListener("click", () => {
+  document.getElementById("myNotifications")?.closest(".member-record-card, article")
+    ?.scrollIntoView({ behavior: "smooth", block: "center" });
+});
+document.getElementById("profileReminderButton")?.addEventListener("click", () => openVolunteerSettings());
+
+function renderProfileReminder() {
+  const reminder = document.getElementById("profileReminder");
+  if (!reminder) return;
+  const missing = [];
+  if (!currentProfile?.phone) missing.push("رقم الجوال");
+  if (!currentProfile?.gender) missing.push("الجنس");
+  if (!currentProfile?.nationality) missing.push("الجنسية");
+  reminder.hidden = missing.length === 0;
+  if (missing.length) {
+    reminder.querySelector("span").textContent =
+      `أكمل ملفك: ينقصك ${missing.join(" و")}. ${missing.includes("رقم الجوال") ? "قائد الفريق يحتاج رقمك للتواصل معك قبل المبادرة." : ""}`;
+  }
 }
 
 function findInitiative(initiativeId) {
@@ -1186,6 +1247,7 @@ document.getElementById("volunteerProfileForm").addEventListener("submit", async
       nationality: nationality || firebase.firestore.FieldValue.delete()
     });
     currentProfile = { ...currentProfile, displayName, email: currentUser.email, phone, gender, nationality };
+    renderProfileReminder();
     try {
       await currentUser.updateProfile({ displayName });
     } catch (error) {
@@ -1570,3 +1632,29 @@ if (firebaseReady) {
 } else {
   document.getElementById("firebaseSetupNotice").hidden = false;
 }
+
+
+// Impact numbers for visitors, kept up to date by the statistics panel in the admin portal.
+(async function loadPublicImpact() {
+  const strip = document.getElementById("impactStrip");
+  if (!strip || !db) return;
+  try {
+    const snapshot = await db.collection("publicStats").doc("summary").get();
+    if (!snapshot.exists) return;
+    const stats = snapshot.data();
+    const values = {
+      hours: Math.round(Number(stats.hours) || 0),
+      volunteers: Number(stats.volunteers) || 0,
+      initiatives: Number(stats.initiatives) || 0,
+      teams: Number(stats.teams) || 0
+    };
+    if (!values.hours && !values.volunteers && !values.initiatives) return;
+    Object.entries(values).forEach(([key, value]) => {
+      const target = strip.querySelector(`[data-impact="${key}"]`);
+      if (target) target.textContent = value.toLocaleString("en-US");
+    });
+    strip.hidden = false;
+  } catch (error) {
+    console.warn("Impact numbers could not be loaded.", error);
+  }
+})();

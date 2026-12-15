@@ -397,10 +397,29 @@
         reports: data(reports)
       };
       renderHoursStats();
+      publishImpactNumbers();
     } catch (error) {
       console.warn("Statistics could not be loaded.", error);
       panel.hidden = true;
       statsLoadedFor = "";
+    }
+  }
+
+  // Keeps the visitor-facing impact numbers on the public site current.
+  async function publishImpactNumbers() {
+    if (!statsData || typeof firebase === "undefined") return;
+    const hours = statsData.certificates.reduce((sum, item) => sum + (Number(item.hours) || 0), 0);
+    const summary = {
+      hours: Math.round(hours * 10) / 10,
+      volunteers: statsData.volunteers.length,
+      initiatives: statsData.initiatives.filter((item) => ["open", "closed"].includes(item.status)).length,
+      teams: statsData.teams.length,
+      updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+    };
+    try {
+      await db.collection("publicStats").doc("summary").set(summary);
+    } catch (error) {
+      console.warn("Public impact numbers could not be updated.", error);
     }
   }
 

@@ -2338,7 +2338,13 @@ function openParticipantsList(initiative, participants) {
           <button type="button" class="secondary-button" data-close>إغلاق</button>
         </div>
         <div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>المتطوع</th><th>الجوال</th><th>البريد</th></tr></thead><tbody></tbody></table></div>
-        <div class="reason-actions"><button type="button" class="secondary-button" data-copy>نسخ أرقام الجوالات</button></div>
+        <div class="participants-remind">
+          <label class="field-label">تذكير المشاركين<textarea class="dialog-input" rows="2" maxlength="2000" data-remind-text></textarea></label>
+        </div>
+        <div class="reason-actions">
+          <button type="button" class="secondary-button" data-copy>نسخ أرقام الجوالات</button>
+          <button type="button" class="primary-button" data-remind>إرسال التذكير للكل</button>
+        </div>
       </div>`;
     document.body.append(dialog);
     dialog.querySelector("[data-close]").addEventListener("click", () => dialog.close());
@@ -2373,6 +2379,35 @@ function openParticipantsList(initiative, participants) {
       showToast(`تم نسخ ${phones.length} رقم.`);
     } catch (error) {
       showToast("ما قدرنا ننسخ الأرقام.");
+    }
+  };
+  const remindText = dialog.querySelector("[data-remind-text]");
+  remindText.value = `تذكير: موعدنا في "${initiative.title || "المبادرة"}"${initiative.date ? ` يوم ${initiative.date}` : ""}${initiative.time ? ` الساعة ${initiative.time}` : ""}${initiative.location ? ` في ${initiative.location}` : ""}. ننتظرك!`;
+  const remind = dialog.querySelector("[data-remind]");
+  remind.onclick = async () => {
+    const message = remindText.value.trim();
+    if (message.length < 3) {
+      showToast("اكتب نص التذكير.");
+      return;
+    }
+    remind.disabled = true;
+    try {
+      // One write per notification: each is checked against the rules on its own.
+      await Promise.all(participants.map((request) => db.collection("notifications").add({
+        teamId: leaderTeam.id,
+        createdBy: signedInAdmin.uid,
+        recipientUid: request.data().volunteerUid,
+        participationRequestId: request.id,
+        message,
+        type: "alert",
+        createdAt: firebase.firestore.FieldValue.serverTimestamp()
+      })));
+      showToast(`تم إرسال التذكير لـ ${participants.length} مشارك.`);
+      dialog.close();
+    } catch (error) {
+      showToast(errorMessage(error));
+    } finally {
+      remind.disabled = false;
     }
   };
   if (typeof labelAdminTableCells === "function") labelAdminTableCells();
@@ -3865,18 +3900,14 @@ document.getElementById("leaderNotificationForm").addEventListener("submit", asy
   button.disabled = true;
   try {
     const recipients = recipientUid === "__team__" ? leaderNotificationTargets : [recipientUid];
-    const batch = db.batch();
-    recipients.forEach((uid) => {
-      batch.set(db.collection("notifications").doc(), {
-        teamId: leaderTeam.id,
-        createdBy: signedInAdmin.uid,
-        recipientUid: uid,
-        message,
-        type: String(data.get("type")),
-        createdAt: firebase.firestore.FieldValue.serverTimestamp()
-      });
-    });
-    await batch.commit();
+    await Promise.all(recipients.map((uid) => db.collection("notifications").add({
+      teamId: leaderTeam.id,
+      createdBy: signedInAdmin.uid,
+      recipientUid: uid,
+      message,
+      type: String(data.get("type")),
+      createdAt: firebase.firestore.FieldValue.serverTimestamp()
+    })));
     form.reset();
     showToast(recipients.length > 1 ? `تم إرسال التنبيه لـ ${recipients.length} أعضاء.` : "تم إرسال التنبيه.");
   } catch (error) {
