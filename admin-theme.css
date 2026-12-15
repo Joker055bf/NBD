@@ -2797,3 +2797,20 @@ html[data-theme="dark"] .gallery-admin-item figcaption { color: #d9e6dd; }
   .honors-grid { grid-template-columns: 1fr; }
   .gallery-form { grid-template-columns: 1fr; }
 }
+
+/* Contact inbox */
+.inbox-panel .admin-panel-heading { align-items: flex-start; }
+.inbox-list { display: grid; gap: 10px; }
+.inbox-item { padding: 14px 16px; border: 1px solid rgba(43, 61, 49, .12); border-radius: 14px; background: #fff; }
+.inbox-item.is-new { border-color: rgba(180, 83, 9, .35); background: #fffaf2; }
+.inbox-head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; }
+.inbox-head strong { font-size: 14.5px; }
+.inbox-head a { color: #2b5c9e; font-size: 13px; }
+.inbox-date { color: var(--admin-muted, #6b7a70); font-size: 12px; }
+.inbox-head .status-pill { margin-inline-start: auto; }
+.inbox-item p { margin: 10px 0; color: #2b3d31; font-size: 14px; line-height: 1.85; white-space: pre-line; }
+.inbox-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+.inbox-actions a.role-save-button { text-decoration: none; display: inline-flex; align-items: center; }
+html[data-theme="dark"] .inbox-item { background: #1b2a20; border-color: rgba(255,255,255,.1); }
+html[data-theme="dark"] .inbox-item.is-new { background: #2b2116; }
+html[data-theme="dark"] .inbox-item p { color: #d9e6dd; }

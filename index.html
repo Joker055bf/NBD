@@ -24,14 +24,14 @@
     />
     <link rel="stylesheet" href="styles.css?v=20261215a" />
     <link rel="stylesheet" href="public-theme.css?v=20261215a" />
-    <link rel="stylesheet" href="landing.css?v=20261216d" />
+    <link rel="stylesheet" href="landing.css?v=20261216g" />
     <script defer src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
     <script defer src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
     <script defer src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
     <script defer src="https://www.gstatic.com/firebasejs/10.14.1/firebase-functions-compat.js"></script>
     <script defer src="firebase-config.js?v=20261215a"></script>
     <script defer src="certificate-pdf.js?v=20261215a"></script>
-    <script defer src="public.js?v=20261216c"></script>
+    <script defer src="public.js?v=20261216e"></script>
   </head>
   <body>
     <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
@@ -66,7 +66,7 @@
             <a href="#how-it-works">كيف تبدأ؟<svg class="i nav-chevron"><use href="#i-chevron-left"/></svg></a>
             <a href="#teamJoinSection">الفرق<svg class="i nav-chevron"><use href="#i-chevron-left"/></svg></a>
             <a href="#honors" id="honorsNavLink" hidden>لوحة الشرف<svg class="i nav-chevron"><use href="#i-chevron-left"/></svg></a>
-            <a href="#about">عن المنصة<svg class="i nav-chevron"><use href="#i-chevron-left"/></svg></a>
+            <a href="#help">أسئلة وتواصل<svg class="i nav-chevron"><use href="#i-chevron-left"/></svg></a>
             <div class="public-nav-auth">
               <button class="button button-primary js-register-button" type="button" data-auth="register">انضم كمتطوع</button>
               <button class="button button-outline js-login-button" type="button" data-auth="login">تسجيل الدخول</button>
@@ -258,6 +258,53 @@
           <button type="button" class="section-label browse-all-button gallery-more" id="galleryMore" hidden>عرض صور أكثر</button>
         </section>
 
+        <section class="help-section section container" id="help" aria-labelledby="helpHeading">
+          <div class="section-heading">
+            <div><span class="kicker"><span></span> عندك سؤال؟</span><h2 id="helpHeading">أسئلة <span>شائعة</span></h2><p>إجابات سريعة عن أكثر الأشياء اللي يسأل عنها المتطوعين.</p></div>
+          </div>
+          <div class="help-layout">
+            <div class="faq-list">
+              <details class="faq-item" open>
+                <summary>كيف أسجّل كمتطوع؟</summary>
+                <p>اضغط "انضم كمتطوع" أعلى الصفحة، واكتب اسمك وإيميلك وكلمة مرور. بعدها تقدر تسجّل في الفرص وتطلب الانضمام للفرق.</p>
+              </details>
+              <details class="faq-item">
+                <summary>كيف أشارك في فرصة تطوعية؟</summary>
+                <p>سجّل دخولك، واختر الفرصة واضغط "سجّل للمشاركة". يراجع طلبك قائد الفريق أو الإدارة، وتطلع لك النتيجة في صفحتك تحت "طلبات المشاركة". إذا انقبلت، تظهر الفرصة في "مشاركاتي القادمة" وتقدر تضيفها لتقويم جوالك.</p>
+              </details>
+              <details class="faq-item">
+                <summary>كيف أنضم لفريق تطوعي؟</summary>
+                <p>من قسم "الفرق" اختر الفريق اللي يناسبك وأرسل طلب الانضمام. يوصل الطلب لقائد الفريق، وتتابع حالته من صفحتك.</p>
+              </details>
+              <details class="faq-item">
+                <summary>كيف تنحسب ساعاتي وأحصل على شهادة؟</summary>
+                <p>بعد انتهاء المبادرة يرفع قائد الفريق تقرير الحضور، وتعتمد الإدارة ساعاتك وتصدر الشهادة. تلقاها في صفحتك تحت "شهاداتك وساعاتك"، وتقدر تحفظها PDF.</p>
+              </details>
+              <details class="faq-item">
+                <summary>نسيت كلمة المرور، وش أسوي؟</summary>
+                <p>في نافذة تسجيل الدخول اضغط "نسيت كلمة المرور؟" واكتب إيميلك، ويوصلك رابط تعيّن فيه كلمة مرور جديدة. إذا ما لقيت الرسالة، شيك على مجلد الرسائل غير المرغوب فيها.</p>
+              </details>
+              <details class="faq-item">
+                <summary>عندي فكرة مبادرة، كيف أقترحها؟</summary>
+                <p>قادة الفرق يرفعون طلبات المبادرات للإدارة. كلّم قائد فريقك، أو أرسل لنا فكرتك من نموذج التواصل هنا.</p>
+              </details>
+            </div>
+            <form class="contact-card" id="contactForm" novalidate>
+              <h3>تواصل معنا</h3>
+              <p>اكتب سؤالك أو اقتراحك، ونرد عليك على إيميلك.</p>
+              <label class="field-label" for="contactName">الاسم</label>
+              <input class="dialog-input" id="contactName" maxlength="80" autocomplete="name" required />
+              <label class="field-label" for="contactEmail">البريد الإلكتروني</label>
+              <input class="dialog-input" id="contactEmail" type="email" dir="ltr" maxlength="120" autocomplete="email" required />
+              <label class="field-label" for="contactMessage">رسالتك</label>
+              <textarea class="dialog-input" id="contactMessage" rows="4" maxlength="1500" required></textarea>
+              <input class="contact-trap" id="contactWebsite" tabindex="-1" autocomplete="off" aria-hidden="true" />
+              <p class="contact-status" id="contactStatus" role="status"></p>
+              <button class="button button-primary contact-submit" type="submit">إرسال الرسالة</button>
+            </form>
+          </div>
+        </section>
+
         <dialog class="gallery-lightbox" id="galleryLightbox" aria-label="عرض الصورة">
           <button type="button" class="lightbox-close" id="galleryLightboxClose" aria-label="إغلاق">×</button>
           <button type="button" class="lightbox-nav lightbox-prev" id="galleryPrev" aria-label="الصورة السابقة">›</button>
@@ -287,6 +334,8 @@
             <a href="#opportunities">الفرص التطوعية</a>
             <a href="#how-it-works">كيف تبدأ؟</a>
             <a href="#teamJoinSection">الفرق</a>
+            <a href="#help">الأسئلة الشائعة</a>
+            <a href="#help">تواصل معنا</a>
             <a href="#about">عن المنصة</a>
           </nav>
           <a class="back-top" href="#home">إلى الأعلى <svg class="i"><use href="#i-arrow-up-left"/></svg></a>

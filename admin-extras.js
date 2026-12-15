@@ -129,8 +129,9 @@
       .filter((item) => item.count > 0);
     // Panels that hold pending work but have no menu button of their own.
     const extraPanels = {
-      admin: [["staffInitiativeRequestsPanel", "طلبات المبادرات"], ["founderJoinRequestsPanel", "طلبات الانضمام للفرق"]],
-      staff: [["staffParticipationPanel", "طلبات المشاركة"]]
+      admin: [["staffInitiativeRequestsPanel", "طلبات المبادرات"], ["founderJoinRequestsPanel", "طلبات الانضمام للفرق"], ["contactInboxPanel", "رسائل التواصل"]],
+      staff: [["staffParticipationPanel", "طلبات المشاركة"], ["contactInboxPanel", "رسائل التواصل"]],
+      executive: [["contactInboxPanel", "رسائل التواصل"]]
     }[typeof currentRole === "string" ? currentRole : ""] || [];
     extraPanels.forEach(([id, label]) => {
       const panel = document.getElementById(id);
@@ -179,6 +180,7 @@
     clearTimeout(badgeTimer);
     badgeTimer = setTimeout(updateBadges, 150);
   }
+  window.NabdRefreshBadges = scheduleBadges;
 
   function updateBadges() {
     const role = typeof currentRole === "string" ? currentRole : "";

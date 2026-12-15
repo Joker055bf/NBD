@@ -1738,7 +1738,10 @@ if (firebaseReady) {
     if (!values.hours && !values.volunteers && !values.initiatives) return;
     Object.entries(values).forEach(([key, value]) => {
       const target = strip.querySelector(`[data-impact="${key}"]`);
-      if (target) target.textContent = value.toLocaleString("en-US");
+      if (!target) return;
+      target.textContent = value.toLocaleString("en-US");
+      // A zero reads as "nothing happened", so only real numbers are shown.
+      target.parentElement.hidden = value <= 0;
     });
     strip.hidden = false;
   } catch (error) {
@@ -1873,3 +1876,55 @@ document.getElementById("galleryLightbox")?.addEventListener("keydown", (event) 
   if (event.key === "ArrowRight") openGalleryPhoto(galleryState.index - 1);
 });
 loadGalleryPage();
+
+
+// ---------- Contact form ----------
+document.getElementById("contactForm")?.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const form = event.currentTarget;
+  const status = document.getElementById("contactStatus");
+  const say = (text, kind) => {
+    status.textContent = text;
+    status.dataset.kind = kind || "";
+  };
+  const name = document.getElementById("contactName").value.trim();
+  const email = document.getElementById("contactEmail").value.trim();
+  const message = document.getElementById("contactMessage").value.trim();
+  if (document.getElementById("contactWebsite").value) return; // filled only by bots
+  if (name.length < 2) return say("اكتب اسمك.", "error");
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return say("اكتب بريد إلكتروني صحيح عشان نقدر نرد عليك.", "error");
+  if (message.length < 10) return say("رسالتك قصيرة. اكتب 10 أحرف على الأقل.", "error");
+  if (!db) return say("الخدمة غير متاحة الحين. حاول بعدين.", "error");
+  try {
+    const last = Number(localStorage.getItem("nbd-contact-sent") || 0);
+    if (Date.now() - last < 60000) return say("أرسلت رسالة قبل شوي. انتظر دقيقة وحاول مرة ثانية.", "error");
+  } catch (error) {}
+  const button = form.querySelector("button[type=submit]");
+  button.disabled = true;
+  say("جارٍ الإرسال…");
+  try {
+    await db.collection("contactMessages").add({
+      name: name.slice(0, 80),
+      email: email.slice(0, 120),
+      message: message.slice(0, 1500),
+      status: "new",
+      createdAt: firebase.firestore.FieldValue.serverTimestamp()
+    });
+    try { localStorage.setItem("nbd-contact-sent", String(Date.now())); } catch (error) {}
+    form.reset();
+    say("وصلتنا رسالتك، شكرًا لك! بنرد عليك على إيميلك قريب.", "success");
+  } catch (error) {
+    console.warn("Contact message failed.", error);
+    say("ما قدرنا نرسل رسالتك. حاول مرة ثانية.", "error");
+  } finally {
+    button.disabled = false;
+  }
+});
+
+// Prefill the contact form for signed-in volunteers.
+document.getElementById("contactName")?.addEventListener("focus", () => {
+  const nameField = document.getElementById("contactName");
+  const emailField = document.getElementById("contactEmail");
+  if (currentProfile?.displayName && !nameField.value) nameField.value = currentProfile.displayName;
+  if (currentUser?.email && !emailField.value) emailField.value = currentUser.email;
+}, { once: true });
