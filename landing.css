@@ -414,3 +414,11 @@ html { scroll-behavior: smooth; scroll-padding-top: 104px; }
 
 .site .record-cancel-button:hover { background: oklch(0.97 0.02 30); }
 .site .record-cancel-button:disabled { opacity: .6; cursor: default; }
+
+.site .record-reason {
+  display: block;
+  margin-top: 4px;
+  color: oklch(0.5 0.14 30);
+  font-size: 12px;
+  line-height: 1.6;
+}

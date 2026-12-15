@@ -250,8 +250,11 @@ service cloud.firestore {
         );
       allow update: if (leadsTeam(resource.data.teamId) || isAdmin())
         && resource.data.status == 'pending'
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status'])
-        && request.resource.data.status in ['accepted', 'rejected'];
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'reviewNote'])
+        && request.resource.data.status in ['accepted', 'rejected']
+        && (!('reviewNote' in request.resource.data)
+          || (request.resource.data.reviewNote is string
+            && request.resource.data.reviewNote.size() <= 500));
       allow delete: if isAdmin();
     }
 
@@ -396,7 +399,10 @@ service cloud.firestore {
           )
         );
       allow update: if request.resource.data.diff(resource.data).affectedKeys()
-          .hasOnly(['status', 'reviewedBy', 'reviewedAt'])
+          .hasOnly(['status', 'reviewedBy', 'reviewedAt', 'reviewNote'])
+        && (!('reviewNote' in request.resource.data)
+          || (request.resource.data.reviewNote is string
+            && request.resource.data.reviewNote.size() <= 500))
         && (!('reviewedBy' in request.resource.data)
           || request.resource.data.reviewedBy == request.auth.uid
           || request.resource.data.reviewedBy == resource.data.get('reviewedBy', null))
@@ -407,6 +413,7 @@ service cloud.firestore {
             && request.resource.data.status in ['accepted', 'rejected']
             && (
               isVolunteerWorkStaff()
+              || isExecutive()
               || (
                 isTeamLeader()
                 && exists(/databases/$(database)/documents/initiatives/$(resource.data.initiativeId))

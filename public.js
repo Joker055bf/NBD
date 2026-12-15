@@ -486,6 +486,12 @@ async function renderMyParticipation() {
     badge.className = `record-badge record-badge-${status}`;
     badge.textContent = participationStatusLabels[status] || status;
     statusCell.append(badge);
+    if (status === "rejected" && request.reviewNote) {
+      const reason = document.createElement("small");
+      reason.className = "record-reason";
+      reason.textContent = `السبب: ${request.reviewNote}`;
+      statusCell.append(reason);
+    }
     if (status === "pending" && request.id) {
       const cancel = document.createElement("button");
       cancel.type = "button";
@@ -562,6 +568,12 @@ async function loadMyTeamJoinRequests(user) {
     statusBadge.className = `record-badge record-badge-${statusKey}`;
     statusBadge.textContent = statusKey === "pending" ? "قيد المراجعة" : statusKey === "accepted" ? "مقبول" : "مرفوض";
     status.append(statusBadge);
+    if (statusKey === "rejected" && request.reviewNote) {
+      const reason = document.createElement("small");
+      reason.className = "record-reason";
+      reason.textContent = `السبب: ${request.reviewNote}`;
+      status.append(reason);
+    }
     const date = document.createElement("td");
     date.textContent = formatDateValue(request.createdAt);
     row.append(teamName, status, date);

@@ -2650,3 +2650,30 @@ html[data-theme="dark"] .hours-top li span { color: #d9e6dd; }
   .hours-stats-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .hours-stats-body { grid-template-columns: 1fr; }
 }
+
+/* ---------- Request review details ---------- */
+
+.request-contact,
+.request-capacity,
+.request-reason {
+  display: block;
+  margin-top: 3px;
+  color: var(--admin-muted, #6b7a70);
+  font-size: 11.5px;
+  line-height: 1.6;
+}
+
+.request-contact { text-align: right; }
+.request-capacity.is-full { color: #b45309; font-weight: 700; }
+.request-reason { color: #a74d36; max-width: 240px; }
+
+.request-more { margin-top: 6px; font-size: 12px; }
+.request-more summary { color: #256e4a; font-weight: 600; cursor: pointer; }
+.request-more p { margin: 6px 0; color: #3d4f43; line-height: 1.8; white-space: pre-line; }
+.request-more ul { margin: 4px 0 0; padding-inline-start: 18px; color: #3d4f43; line-height: 1.8; }
+
+.table-action-cell .role-save-button + .role-save-button { margin-inline-start: 6px; }
+
+html[data-theme="dark"] .request-more p,
+html[data-theme="dark"] .request-more ul { color: #c9d8ce; }
+html[data-theme="dark"] .request-more summary { color: #8fd1aa; }

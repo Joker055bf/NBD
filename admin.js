@@ -27,6 +27,18 @@ let staffTeams = [];
 let founderTeams = [];
 let staffVolunteers = [];
 let staffInitiatives = [];
+let founderInitiativeDocs = [];
+
+// Asks for a rejection reason; returns the trimmed text, or null when cancelled.
+function askRejectionReason(subject) {
+  while (true) {
+    const answer = window.prompt(`سبب رفض ${subject} (يظهر للمتطوع):`, "");
+    if (answer === null) return null;
+    const reason = answer.trim().slice(0, 500);
+    if (reason) return reason;
+    window.alert("اكتب سبب الرفض.");
+  }
+}
 let editingStaffTeam = null;
 let editingInitiativeId = null;
 let archiveLetters = [];
@@ -124,7 +136,7 @@ const adminNavigationTargets = {
     initiatives: "#executiveInitiativeRows",
     teams: "#executiveTeamRows",
     users: "#executiveUsersPanel",
-    requests: "#executiveInitiativeRequestRows",
+    requests: "#executiveParticipationPanel",
     reports: "#executiveReportRows",
     certificates: "#executiveCertificateRows",
     letters: "#executiveLettersPanel",
@@ -719,7 +731,7 @@ async function verifyAdmin(user) {
       : !allowedRoles.includes(currentRole);
   });
   // The founder already has these panels in their own section; avoid showing duplicates.
-  ["staffParticipationPanel", "executiveLetterArchivePanel"].forEach((id) => {
+  ["staffParticipationPanel", "executiveParticipationPanel", "executiveLetterArchivePanel"].forEach((id) => {
     const panel = document.getElementById(id);
     if (panel) panel.hidden = currentRole === "admin";
   });
@@ -852,6 +864,7 @@ async function loadFounderDashboard() {
     requestsSnapshot.docs.filter((item) => item.data().status === "pending").length
   );
   founderTeams = teamsSnapshot.docs;
+  founderInitiativeDocs = initiativesSnapshot.docs;
   renderUsers(volunteersSnapshot.docs, administratorsSnapshot.docs, teamsSnapshot.docs);
   renderInitiatives(initiativesSnapshot.docs);
   renderInitiativeTeamOptions();
@@ -1217,7 +1230,8 @@ document.getElementById("initiativeEditForm").addEventListener("submit", async (
 function renderRequests(requests, {
   rowsId = "participationRows",
   emptyId = "requestsEmpty",
-  reload = loadDashboard
+  reload = loadDashboard,
+  initiatives = null
 } = {}) {
   const rows = document.getElementById(rowsId);
   rows.replaceChildren();
@@ -1226,46 +1240,106 @@ function renderRequests(requests, {
     || (right.data().createdAt?.toMillis?.() || 0) - (left.data().createdAt?.toMillis?.() || 0)
   );
   document.getElementById(emptyId).hidden = requests.length > 0;
+  const initiativeDocs = initiatives || [...(founderInitiativeDocs || []), ...leaderInitiatives, ...staffInitiatives];
+  const requiredFor = (initiativeId) =>
+    Number(initiativeDocs.find((doc) => doc.id === initiativeId)?.data().requiredVolunteers) || 0;
+  const acceptedCount = new Map();
+  requests.forEach((item) => {
+    const data = item.data();
+    if (data.status === "accepted") {
+      acceptedCount.set(data.initiativeId, (acceptedCount.get(data.initiativeId) || 0) + 1);
+    }
+  });
   requests.forEach((item) => {
     const request = item.data();
     const row = document.createElement("tr");
     const volunteer = document.createElement("td");
-    volunteer.textContent = request.volunteerName || request.volunteerEmail || "متطوع";
+    const name = document.createElement("span");
+    name.className = "record-cell-primary";
+    name.textContent = request.volunteerName || request.volunteerEmail || "متطوع";
+    volunteer.append(name);
+    const contact = [request.volunteerPhone, request.volunteerEmail].filter(Boolean).join(" · ");
+    if (contact) {
+      const secondary = document.createElement("small");
+      secondary.className = "request-contact";
+      secondary.dir = "ltr";
+      secondary.textContent = contact;
+      volunteer.append(secondary);
+    }
     const initiative = document.createElement("td");
-    initiative.textContent = request.initiativeName || "مبادرة";
+    const initiativeName = document.createElement("span");
+    initiativeName.textContent = request.initiativeName || "مبادرة";
+    initiative.append(initiativeName);
+    const required = requiredFor(request.initiativeId);
+    const accepted = acceptedCount.get(request.initiativeId) || 0;
+    if (required) {
+      const capacity = document.createElement("small");
+      capacity.className = `request-capacity${accepted >= required ? " is-full" : ""}`;
+      capacity.textContent = accepted >= required
+        ? `اكتمل العدد (${accepted} من ${required})`
+        : `المقبولون ${accepted} من ${required}`;
+      initiative.append(capacity);
+    }
     const status = document.createElement("td");
     status.append(statusPill(request.status));
+    if (request.status === "rejected" && request.reviewNote) {
+      const reason = document.createElement("small");
+      reason.className = "request-reason";
+      reason.textContent = `السبب: ${request.reviewNote}`;
+      status.append(reason);
+    }
     const action = document.createElement("td");
+    action.className = "table-action-cell";
+    const decide = async (decision, buttons) => {
+      if (decision === "accepted" && required && accepted >= required
+        && !window.confirm(`اكتمل العدد المطلوب لهذه المبادرة (${accepted} من ${required}). تقبل متطوعًا إضافيًا؟`)) return;
+      let reviewNote = "";
+      if (decision === "rejected") {
+        reviewNote = askRejectionReason(`طلب ${request.volunteerName || "المتطوع"} في "${request.initiativeName || "المبادرة"}"`);
+        if (reviewNote === null) return;
+      }
+      if (request.status !== "pending" && decision === "pending"
+        && !window.confirm("إرجاع الطلب إلى قيد المراجعة؟")) return;
+      buttons.forEach((button) => { button.disabled = true; });
+      try {
+        await db.collection("participationRequests").doc(item.id).update({
+          status: decision,
+          reviewedBy: signedInAdmin.uid,
+          reviewedAt: firebase.firestore.FieldValue.serverTimestamp(),
+          reviewNote
+        });
+        showToast(({
+          accepted: "تم قبول طلب المشاركة.",
+          rejected: "تم رفض طلب المشاركة.",
+          pending: "رجع الطلب إلى قيد المراجعة."
+        })[decision]);
+        await reload();
+      } catch (error) {
+        showToast(errorMessage(error));
+        buttons.forEach((button) => { button.disabled = false; });
+      }
+    };
+    const makeButton = (label, tone) => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = `role-save-button ${tone}`;
+      button.textContent = label;
+      return button;
+    };
     if (request.status === "pending") {
-      const select = document.createElement("select");
-      select.className = "user-role-select";
-      select.setAttribute("aria-label", "قرار طلب المشاركة");
-      [["accepted", "قبول"], ["rejected", "رفض"]].forEach(([value, label]) => {
-        const option = document.createElement("option");
-        option.value = value;
-        option.textContent = label;
-        select.append(option);
-      });
-      const save = document.createElement("button");
-      save.type = "button";
-      save.className = "role-save-button";
-      save.textContent = "اعتماد";
-      save.addEventListener("click", async () => {
-        save.disabled = true;
-        try {
-          await db.collection("participationRequests").doc(item.id).update({
-            status: select.value,
-            reviewedBy: signedInAdmin.uid,
-            reviewedAt: firebase.firestore.FieldValue.serverTimestamp()
-          });
-          showToast(select.value === "accepted" ? "تم قبول طلب المشاركة." : "تم رفض طلب المشاركة.");
-          await reload();
-        } catch (error) {
-          showToast(errorMessage(error));
-          save.disabled = false;
-        }
-      });
-      action.append(select, save);
+      const accept = makeButton("قبول", "is-positive");
+      const reject = makeButton("رفض", "is-danger");
+      accept.addEventListener("click", () => decide("accepted", [accept, reject]));
+      reject.addEventListener("click", () => decide("rejected", [accept, reject]));
+      action.append(accept, reject);
+    } else if (currentRole === "admin") {
+      // Only the founder may reverse a decision after it was made.
+      const target = request.status === "accepted" ? "rejected" : "accepted";
+      const change = makeButton(target === "accepted" ? "تغيير إلى قبول" : "تغيير إلى رفض", "is-warning");
+      const reopen = makeButton("إرجاع للمراجعة", "");
+      change.addEventListener("click", () => decide(target, [change, reopen]));
+      reopen.addEventListener("click", () => decide("pending", [change, reopen]));
+      action.append(change, reopen);
     } else {
       action.textContent = "—";
     }
@@ -2126,12 +2200,17 @@ function renderLeaderJoinRequests(requests) {
 
 async function decideTeamJoinRequest(requestDocument, status) {
   const request = requestDocument.data();
+  let reviewNote = "";
+  if (status === "rejected") {
+    reviewNote = askRejectionReason(`طلب انضمام ${request.volunteerName || "المتطوع"}`);
+    if (reviewNote === null) return;
+  }
   try {
     const batch = db.batch();
     if (status === "accepted") {
       batch.update(db.collection("volunteers").doc(request.volunteerUid), { teamId: leaderTeam.id });
     }
-    batch.update(requestDocument.ref, { status });
+    batch.update(requestDocument.ref, status === "rejected" ? { status, reviewNote } : { status });
     await batch.commit();
     showToast(status === "accepted" ? "تم قبول المتطوع وإضافته إلى الفريق." : "تم رفض طلب الانضمام.");
     await loadLeaderDashboard();
@@ -2496,6 +2575,11 @@ document.getElementById("staffTeamEditForm").addEventListener("submit", async (e
 function renderStaffInitiativeRequests(requests) {
   const rows = document.getElementById("staffInitiativeRequestRows");
   rows.replaceChildren();
+  const waiting = ["pending", "revision_requested"];
+  requests = [...requests].sort((left, right) =>
+    (waiting.includes(left.data().status) ? 0 : 1) - (waiting.includes(right.data().status) ? 0 : 1)
+    || (right.data().createdAt?.toMillis?.() || 0) - (left.data().createdAt?.toMillis?.() || 0)
+  );
   document.getElementById("staffInitiativeRequestsEmpty").hidden = requests.length > 0;
   requests.forEach((item) => {
     const request = item.data();
@@ -2511,7 +2595,29 @@ function renderStaffInitiativeRequests(requests) {
       request.requiredVolunteers ? `${request.requiredVolunteers} متطوع` : "",
       request.hours ? `${request.hours} ساعة` : ""
     ].filter(Boolean).join(" · ");
-    stackedCell(row, schedule, details);
+    const detailsCell = stackedCell(row, schedule, details);
+    if (request.description || (Array.isArray(request.tasks) && request.tasks.length)) {
+      const more = document.createElement("details");
+      more.className = "request-more";
+      const summary = document.createElement("summary");
+      summary.textContent = "الوصف والمهام";
+      more.append(summary);
+      if (request.description) {
+        const description = document.createElement("p");
+        description.textContent = request.description;
+        more.append(description);
+      }
+      if (Array.isArray(request.tasks) && request.tasks.length) {
+        const list = document.createElement("ul");
+        request.tasks.forEach((task) => {
+          const entry = document.createElement("li");
+          entry.textContent = task;
+          list.append(entry);
+        });
+        more.append(list);
+      }
+      detailsCell?.append(more);
+    }
     const attachmentCell = document.createElement("td");
     appendAttachmentLinks(attachmentCell, request.attachments);
     row.append(attachmentCell);
@@ -2522,6 +2628,7 @@ function renderStaffInitiativeRequests(requests) {
     note.value = request.reviewNote || "";
     note.maxLength = 2000;
     note.setAttribute("aria-label", `ملاحظة مراجعة ${request.title || ""}`);
+    note.placeholder = "سبب الرفض أو المطلوب تعديله";
     noteCell.append(note);
     row.append(noteCell);
     const action = document.createElement("td");
@@ -2532,7 +2639,7 @@ function renderStaffInitiativeRequests(requests) {
         button.className = "role-save-button";
         button.textContent = label;
         button.classList.add(status === "rejected" ? "is-danger" : status === "approved" ? "is-positive" : "is-warning");
-        button.addEventListener("click", () => reviewInitiativeRequest(item, status, note.value));
+        button.addEventListener("click", () => reviewInitiativeRequest(item, status, note, action));
         action.append(button);
       });
     } else if (request.status === "approved") {
@@ -2555,22 +2662,41 @@ function renderStaffInitiativeRequests(requests) {
   });
 }
 
-async function reviewInitiativeRequest(item, status, reviewNote) {
+async function reviewInitiativeRequest(item, status, noteInput, actionCell) {
+  const request = item.data();
+  const reviewNote = noteInput.value.trim();
+  if (status !== "approved" && !reviewNote) {
+    showToast(status === "rejected"
+      ? "اكتب سبب الرفض في خانة الملاحظة عشان يعرفه قائد الفريق."
+      : "اكتب المطلوب تعديله في خانة الملاحظة.");
+    noteInput.focus();
+    return;
+  }
+  if (status === "rejected" && !window.confirm(`رفض طلب مبادرة "${request.title || ""}"؟`)) return;
+  const buttons = [...(actionCell?.querySelectorAll("button") || [])];
+  buttons.forEach((button) => { button.disabled = true; });
   try {
     await item.ref.update({
       status,
       reviewedBy: signedInAdmin.uid,
       reviewedAt: firebase.firestore.FieldValue.serverTimestamp(),
-      reviewNote: reviewNote.trim()
+      reviewNote
     });
-    showToast("تم حفظ قرار مراجعة الطلب.");
+    if (status === "approved") {
+      // Create the team's opportunity straight away so the leader can publish it.
+      await createApprovedInitiative(item, { quiet: true });
+      showToast("تم اعتماد الطلب وإنشاء الفرصة؛ يقدر قائد الفريق ينشرها للمتطوعين.");
+    } else {
+      showToast(status === "rejected" ? "تم رفض الطلب." : "تمت إعادة الطلب لقائد الفريق للتعديل.");
+    }
     await loadStaffDashboard();
   } catch (error) {
+    buttons.forEach((button) => { button.disabled = false; });
     showToast(errorMessage(error));
   }
 }
 
-async function createApprovedInitiative(item) {
+async function createApprovedInitiative(item, { quiet = false } = {}) {
   const request = item.data();
   try {
     const existing = await db.collection("initiatives").where("approvedRequestId", "==", item.id).limit(1).get();
@@ -2598,9 +2724,12 @@ async function createApprovedInitiative(item) {
       attachments: request.attachments || [],
       approvedRequestId: item.id
     });
-    showToast("تم إنشاء الفرصة؛ يستطيع قائد الفريق بدءها لنشرها للمتطوعين.");
-    await loadStaffDashboard();
+    if (!quiet) {
+      showToast("تم إنشاء الفرصة؛ يستطيع قائد الفريق بدءها لنشرها للمتطوعين.");
+      await loadStaffDashboard();
+    }
   } catch (error) {
+    if (quiet) throw error;
     showToast(errorMessage(error));
   }
 }
@@ -2906,6 +3035,12 @@ async function loadExecutiveDashboard() {
   document.getElementById("executiveReportCount").textContent = String(reports.size);
   renderExecutiveTeams(teams.docs, volunteers.docs);
   renderExecutiveInitiatives(initiatives.docs, participationRequests.docs, teams.docs);
+  renderRequests(participationRequests.docs, {
+    rowsId: "executiveParticipationRows",
+    emptyId: "executiveParticipationEmpty",
+    reload: loadExecutiveDashboard,
+    initiatives: initiatives.docs
+  });
   renderExecutiveReports(reports.docs, teams.docs, initiatives.docs);
   renderExecutiveCertificates(certificates.docs, volunteers.docs, initiatives.docs);
   renderExecutiveInitiativeRequests(initiativeRequests.docs, teams.docs);

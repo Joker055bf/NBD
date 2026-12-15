@@ -78,6 +78,11 @@
 
   async function decide(item, status, buttons) {
     const request = item.data();
+    let reviewNote = "";
+    if (status === "rejected") {
+      reviewNote = askRejectionReason(`طلب انضمام ${request.volunteerName || "المتطوع"}`);
+      if (reviewNote === null) return;
+    }
     buttons.forEach((button) => { button.disabled = true; });
     try {
       const batch = db.batch();
@@ -94,7 +99,7 @@
         }
         batch.update(volunteer.ref, { role: current.role || "volunteer", teamId: request.teamId });
       }
-      batch.update(item.ref, { status });
+      batch.update(item.ref, status === "rejected" ? { status, reviewNote } : { status });
       await batch.commit();
       showToast(status === "accepted" ? "تم قبول الطلب وإضافة المتطوع للفريق." : "تم رفض طلب الانضمام.");
       await loadFounderControls(true);
