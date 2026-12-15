@@ -18,14 +18,31 @@ if (recoveryMode === "username") {
 } else {
   document.title = "استعادة كلمة المرور | منصة وحدة التطوع";
   recoveryTitle.textContent = "استعادة كلمة المرور";
-  recoveryDescription.textContent = "أدخل اسم المستخدم لإرسال رابط إعادة تعيين كلمة المرور إلى البريد المسجل في الحساب.";
+  recoveryDescription.textContent = "اكتب بريدك الإلكتروني المسجل، ونرسل لك رابطًا لتعيين كلمة مرور جديدة.";
   recoveryForm.hidden = false;
 }
+
 
 function showRecoveryFeedback(message, isError = false) {
   recoveryFeedback.textContent = message;
   recoveryFeedback.classList.toggle("is-error", isError);
   recoveryFeedback.hidden = false;
+}
+
+async function sendResetToEmail(email) {
+  const auth = firebase.auth();
+  auth.languageCode = "ar";
+  const signInPage = new URL(recoveryParams.get("flow") === "admin" ? "admin.html" : "index.html", window.location.href).href;
+  try {
+    await auth.sendPasswordResetEmail(email, { url: signInPage });
+  } catch (error) {
+    // If this site isn't an authorized domain, send the plain link without the return address.
+    if (error.code === "auth/unauthorized-continue-uri" || error.code === "auth/invalid-continue-uri") {
+      await auth.sendPasswordResetEmail(email);
+    } else {
+      throw error;
+    }
+  }
 }
 
 recoveryForm.addEventListener("submit", async (event) => {
@@ -40,27 +57,33 @@ recoveryForm.addEventListener("submit", async (event) => {
   }
 
   const input = document.getElementById("recoveryUsername");
-  const username = input.value.trim();
+  const email = input.value.trim().toLowerCase();
   const button = recoveryForm.querySelector("button[type=submit]");
   const idleLabel = button.textContent;
+  const sentMessage = "إذا كان البريد مسجلًا في المنصة، فسيصلك رابط إعادة تعيين كلمة المرور خلال دقائق. تحقق من البريد غير الهام (Spam) أيضًا.";
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    showRecoveryFeedback("اكتب البريد الإلكتروني بشكل صحيح، مثل name@example.com.", true);
+    input.focus();
+    return;
+  }
   button.disabled = true;
   button.textContent = "جارٍ إرسال الرابط...";
-  showRecoveryFeedback("");
+  recoveryFeedback.hidden = true;
   try {
-    const functions = firebase.app().functions("us-central1");
-    await functions.httpsCallable("sendUsernamePasswordReset")({
-      username,
-      apiKey: window.firebaseConfig.apiKey
-    });
-    showRecoveryFeedback("إذا كان اسم المستخدم مرتبطًا بحساب، فسيصلك رابط استعادة كلمة المرور إلى البريد المسجل.");
+    await sendResetToEmail(email);
+    showRecoveryFeedback(sentMessage);
     recoveryForm.reset();
   } catch (error) {
-    if (error.code === "functions/unavailable" || error.code === "functions/internal") {
-      showRecoveryFeedback("تعذر إرسال رابط الاستعادة الآن. حاول مرة أخرى لاحقًا.", true);
+    if (error.code === "auth/user-not-found" || error.code === "auth/invalid-email") {
+      // Same answer whether or not the account exists, so emails can't be probed.
+      showRecoveryFeedback(sentMessage);
+      recoveryForm.reset();
+    } else if (error.code === "auth/too-many-requests") {
+      showRecoveryFeedback("طلبات كثيرة خلال وقت قصير. انتظر قليلًا ثم حاول مرة أخرى.", true);
     } else if (error.code === "auth/network-request-failed") {
       showRecoveryFeedback("تعذر الاتصال. تحقق من الإنترنت ثم حاول مرة أخرى.", true);
     } else {
-      showRecoveryFeedback("تعذر إرسال رابط الاستعادة. تحقق من نشر دوال Firebase ثم حاول لاحقًا.", true);
+      showRecoveryFeedback("تعذر إرسال رابط الاستعادة الآن. حاول مرة أخرى لاحقًا.", true);
     }
   } finally {
     button.disabled = false;

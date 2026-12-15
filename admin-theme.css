@@ -2538,3 +2538,10 @@ html[data-theme="dark"] .account-type-perms { border-color: #2c3a31; }
     border-top: 1px solid var(--admin-line, #e3ebe5);
   }
 }
+
+.recovery-hint {
+  margin: -2px 0 12px !important;
+  color: var(--admin-muted, #6b7a70) !important;
+  font-size: 12px !important;
+  line-height: 1.7;
+}

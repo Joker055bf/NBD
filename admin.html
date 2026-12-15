@@ -22,7 +22,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="styles.css?v=3" />
-    <link rel="stylesheet" href="admin-theme.css?v=7" />
+    <link rel="stylesheet" href="admin-theme.css?v=8" />
     <script defer src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
     <script defer src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
     <script defer src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
@@ -30,7 +30,7 @@
     <script defer src="https://www.gstatic.com/firebasejs/10.14.1/firebase-functions-compat.js"></script>
     <script defer src="firebase-config.js"></script>
     <script defer src="certificate-pdf.js?v=2"></script>
-    <script defer src="admin.js?v=6"></script>
+    <script defer src="admin.js?v=7"></script>
     <script defer src="admin-extras.js?v=3"></script>
   </head>
   <body class="admin-body">
@@ -180,7 +180,7 @@
               <input class="dialog-input" id="leaderMemberUid" required />
               <button class="primary-button auth-submit" type="submit">إضافة للفريق</button>
             </form>
-            <div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>الاسم</th><th>البريد الإلكتروني</th></tr></thead><tbody id="leaderMemberRows"></tbody></table><p class="admin-empty" id="leaderMembersEmpty">لا يوجد أعضاء مسجلون في الفريق.</p></div>
+            <div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>الاسم</th><th>البريد الإلكتروني</th><th>الإجراء</th></tr></thead><tbody id="leaderMemberRows"></tbody></table><p class="admin-empty" id="leaderMembersEmpty">لا يوجد أعضاء مسجلون في الفريق.</p></div>
           </article>
           <article class="admin-panel" id="leaderInitiativeRequestPanel">
             <div class="admin-panel-heading"><div><h2>طلب مبادرة تطوعية</h2><p>يرسل الطلب لإدارة العمل التطوعي للمراجعة.</p></div></div>

@@ -2061,8 +2061,38 @@ function renderLeaderMembers(members) {
     const row = document.createElement("tr");
     rowCell(row, user.displayName);
     rowCell(row, user.email);
+    const actionCell = document.createElement("td");
+    if (member.id === signedInAdmin?.uid) {
+      actionCell.textContent = "قائد الفريق";
+    } else if (user.role && user.role !== "volunteer") {
+      actionCell.textContent = "—";
+    } else {
+      const remove = document.createElement("button");
+      remove.type = "button";
+      remove.className = "role-save-button is-danger";
+      remove.textContent = "إزالة من الفريق";
+      remove.addEventListener("click", () => removeLeaderMember(member, remove));
+      actionCell.append(remove);
+    }
+    row.append(actionCell);
     rows.append(row);
   });
+}
+
+async function removeLeaderMember(member, button) {
+  const user = member.data();
+  const name = user.displayName || user.email || "هذا المتطوع";
+  if (!leaderTeam) return;
+  if (!window.confirm(`إزالة ${name} من فريق ${leaderTeam.name || "الفريق"}؟\nيبقى حسابه وساعاته وشهاداته كما هي، ويقدر يطلب الانضمام لفريق من جديد.`)) return;
+  button.disabled = true;
+  try {
+    await member.ref.update({ teamId: firebase.firestore.FieldValue.delete() });
+    showToast(`تمت إزالة ${name} من الفريق.`);
+    await loadLeaderDashboard();
+  } catch (error) {
+    button.disabled = false;
+    showToast(errorMessage(error));
+  }
 }
 
 function renderLeaderJoinRequests(requests) {

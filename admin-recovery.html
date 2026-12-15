@@ -11,12 +11,12 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="styles.css?v=3" />
-    <link rel="stylesheet" href="admin-theme.css?v=3" />
+    <link rel="stylesheet" href="admin-theme.css?v=8" />
     <script defer src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
     <script defer src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
     <script defer src="https://www.gstatic.com/firebasejs/10.14.1/firebase-functions-compat.js"></script>
     <script defer src="firebase-config.js"></script>
-    <script defer src="admin-recovery.js?v=3"></script>
+    <script defer src="admin-recovery.js?v=5"></script>
   </head>
   <body class="admin-body">
     <header class="admin-topbar">
@@ -35,12 +35,13 @@
         <h1 id="recoveryPageTitle"></h1>
         <p id="recoveryPageDescription"></p>
         <form id="passwordRecoveryForm" hidden>
-          <label class="field-label" for="recoveryUsername">اسم المستخدم</label>
-          <input class="dialog-input" id="recoveryUsername" type="text" autocomplete="username" minlength="3" maxlength="32" required />
+          <label class="field-label" for="recoveryUsername">البريد الإلكتروني</label>
+          <input class="dialog-input" id="recoveryUsername" type="email" autocomplete="email" inputmode="email" dir="ltr" maxlength="254" placeholder="name@example.com" required />
+          <p class="recovery-hint">اكتب البريد الإلكتروني المسجل في حسابك.</p>
           <button type="submit" class="primary-button auth-submit">إرسال رابط الاستعادة</button>
         </form>
         <p class="recovery-username-guidance" id="usernameRecoveryGuidance" hidden>
-          لاستعادة اسم المستخدم أو البريد المرتبط بحسابك، تواصل مع إدارة المنصة للتحقق من بيانات الدخول.
+          تقدر تسجّل الدخول ببريدك الإلكتروني بدل اسم المستخدم. وإذا نسيت البريد المرتبط بحسابك، تواصل مع إدارة المنصة للتحقق من بياناتك.
         </p>
         <p class="recovery-feedback" id="recoveryFeedback" role="status" aria-live="polite" hidden></p>
       </section>

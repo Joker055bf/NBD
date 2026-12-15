@@ -169,6 +169,16 @@ service cloud.firestore {
           && (!('teamId' in resource.data) || resource.data.teamId == myTeamId())
           && request.resource.data.teamId == myTeamId()
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['teamId'])
+        )
+        || (
+          // A team leader may remove a volunteer member from their own team.
+          isTeamLeader()
+          && volunteerId != request.auth.uid
+          && resource.data.role == 'volunteer'
+          && request.resource.data.role == 'volunteer'
+          && resource.data.teamId == myTeamId()
+          && !('teamId' in request.resource.data)
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['teamId'])
         );
       allow delete: if isAdmin() && volunteerId != request.auth.uid;
     }
