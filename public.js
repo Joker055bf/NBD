@@ -139,9 +139,14 @@ function updateAuthUi() {
 }
 
 function clearMemberRecords() {
-  ["myTeamJoinRequests", "myNotifications", "myCertificates"].forEach((id) => {
+  ["myTeamJoinRequests", "myNotifications", "myCertificates", "myParticipationRows"].forEach((id) => {
     document.getElementById(id).replaceChildren();
   });
+  document.getElementById("myParticipationEmpty").hidden = false;
+  ["mySummaryHours", "mySummaryCertificates", "mySummaryAccepted"].forEach((id) => {
+    document.getElementById(id).textContent = "0";
+  });
+  document.getElementById("mySummaryTeam").textContent = "—";
   document.getElementById("myTeamJoinRequestsEmpty").hidden = false;
   document.getElementById("myTeamJoinRequestsEmpty").textContent = "لا توجد طلبات انضمام حتى الآن.";
   document.getElementById("myNotificationsEmpty").hidden = false;
@@ -430,6 +435,7 @@ function setSignedInHeader(user, profile) {
 
 async function loadMyRecords(user) {
   const results = await Promise.allSettled([
+    renderMySummaryTeam(),
     loadMyTeamJoinRequests(user),
     loadMyNotifications(user),
     loadMyCertificates(user)
@@ -448,6 +454,61 @@ async function loadMyParticipationRequests(user) {
   if (token !== participationLoadToken) return;
   myParticipationRequests = snapshot.docs.map((item) => ({ id: item.id, ...item.data() }));
   applyInitiativeButtonStates();
+  await renderMyParticipation();
+}
+
+const participationStatusLabels = {
+  pending: "قيد المراجعة",
+  accepted: "مقبول",
+  rejected: "مرفوض"
+};
+
+async function renderMyParticipation() {
+  const rows = document.getElementById("myParticipationRows");
+  const empty = document.getElementById("myParticipationEmpty");
+  if (!rows) return;
+  const requests = [...myParticipationRequests].sort((a, b) =>
+    (b.createdAt?.toMillis?.() || 0) - (a.createdAt?.toMillis?.() || 0)
+  );
+  const titles = await Promise.all(requests.map((request) =>
+    request.initiativeTitle ? request.initiativeTitle : resolveInitiativeTitle(request.initiativeId)
+  ));
+  rows.replaceChildren();
+  empty.hidden = requests.length > 0;
+  requests.forEach((request, index) => {
+    const status = request.status || "pending";
+    const row = document.createElement("tr");
+    const title = document.createElement("td");
+    title.textContent = titles[index] || "فرصة تطوعية";
+    const statusCell = document.createElement("td");
+    const badge = document.createElement("span");
+    badge.className = `record-badge record-badge-${status}`;
+    badge.textContent = participationStatusLabels[status] || status;
+    statusCell.append(badge);
+    const date = document.createElement("td");
+    date.textContent = formatDateValue(request.createdAt);
+    row.append(title, statusCell, date);
+    rows.append(row);
+  });
+  document.getElementById("mySummaryAccepted").textContent =
+    String(requests.filter((request) => request.status === "accepted").length);
+}
+
+async function renderMySummaryTeam() {
+  const target = document.getElementById("mySummaryTeam");
+  if (!target) return;
+  const teamId = currentProfile?.teamId;
+  if (!teamId) {
+    target.textContent = "بدون فريق";
+    return;
+  }
+  try {
+    const team = await db.collection("teams").doc(teamId).get();
+    target.textContent = team.exists ? (team.data().name || "فريقك") : "—";
+  } catch (error) {
+    console.warn("Team name could not be loaded.", error);
+    target.textContent = "—";
+  }
 }
 
 async function loadMyTeamJoinRequests(user) {
@@ -562,6 +623,11 @@ async function loadMyCertificates(user) {
   rows.replaceChildren();
   empty.hidden = certificates.length > 0;
   empty.textContent = "لا توجد شهادات مسجلة.";
+  const issued = certificates.filter((item) => (item.data().status || "issued") === "issued");
+  document.getElementById("mySummaryCertificates").textContent = String(issued.length);
+  document.getElementById("mySummaryHours").textContent = String(
+    issued.reduce((sum, item) => sum + (Number(item.data().hours) || 0), 0)
+  );
   certificates.forEach((item) => {
     const certificate = item.data();
     const status = certificate.status || "issued";

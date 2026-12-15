@@ -19,14 +19,14 @@
     />
     <link rel="stylesheet" href="styles.css?v=20261215a" />
     <link rel="stylesheet" href="public-theme.css?v=20261215a" />
-    <link rel="stylesheet" href="landing.css?v=20261215a" />
+    <link rel="stylesheet" href="landing.css?v=20261215b" />
     <script defer src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
     <script defer src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
     <script defer src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
     <script defer src="https://www.gstatic.com/firebasejs/10.14.1/firebase-functions-compat.js"></script>
     <script defer src="firebase-config.js?v=20261215a"></script>
     <script defer src="certificate-pdf.js?v=20261215a"></script>
-    <script defer src="public.js?v=20261215a"></script>
+    <script defer src="public.js?v=20261215b"></script>
   </head>
   <body>
     <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
@@ -180,13 +180,28 @@
             </div>
           </div>
           <div class="member-records" id="memberRecords" hidden>
-            <article class="member-record-card">
-              <div class="member-record-heading"><h3>طلبات الانضمام</h3><p>آخر طلباتك وحالتها لدى قائد الفريق.</p></div>
-              <div class="admin-table-wrap">
-                <table class="admin-table"><thead><tr><th>الفريق</th><th>الحالة</th><th>تاريخ الطلب</th></tr></thead><tbody id="myTeamJoinRequests"></tbody></table>
-                <p class="admin-empty" id="myTeamJoinRequestsEmpty">لا توجد طلبات انضمام حتى الآن.</p>
-              </div>
-            </article>
+            <div class="member-summary" aria-label="ملخص نشاطك">
+              <div class="member-summary-item"><span>ساعاتك المعتمدة</span><strong id="mySummaryHours">0</strong></div>
+              <div class="member-summary-item"><span>الشهادات الصادرة</span><strong id="mySummaryCertificates">0</strong></div>
+              <div class="member-summary-item"><span>مشاركات مقبولة</span><strong id="mySummaryAccepted">0</strong></div>
+              <div class="member-summary-item"><span>فريقك</span><strong id="mySummaryTeam">—</strong></div>
+            </div>
+            <div class="member-records-grid">
+              <article class="member-record-card">
+                <div class="member-record-heading"><h3>طلبات المشاركة</h3><p>الفرص اللي سجلت فيها وحالة كل طلب.</p></div>
+                <div class="admin-table-wrap">
+                  <table class="admin-table"><thead><tr><th>الفرصة</th><th>الحالة</th><th>تاريخ الطلب</th></tr></thead><tbody id="myParticipationRows"></tbody></table>
+                  <p class="admin-empty" id="myParticipationEmpty">ما سجلت في أي فرصة بعد. تصفح الفرص بالأعلى وسجّل.</p>
+                </div>
+              </article>
+              <article class="member-record-card">
+                <div class="member-record-heading"><h3>طلبات الانضمام</h3><p>آخر طلباتك وحالتها لدى قائد الفريق.</p></div>
+                <div class="admin-table-wrap">
+                  <table class="admin-table"><thead><tr><th>الفريق</th><th>الحالة</th><th>تاريخ الطلب</th></tr></thead><tbody id="myTeamJoinRequests"></tbody></table>
+                  <p class="admin-empty" id="myTeamJoinRequestsEmpty">لا توجد طلبات انضمام حتى الآن.</p>
+                </div>
+              </article>
+            </div>
             <div class="member-records-grid">
               <article class="member-record-card">
                 <div class="member-record-heading"><h3>التنبيهات والتحذيرات</h3><p>رسائل فريقك وإدارة المنصة.</p></div>

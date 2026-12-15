@@ -201,6 +201,137 @@
     if (chip) chip.textContent = `بوابة الإدارة · ${type.name}`;
   }
 
+
+  const STATS_ROLES = ["admin", "staff", "executive"];
+  const MONTHS_AR = ["يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو", "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"];
+  let statsLoadedFor = "";
+
+  function statsPanel() {
+    let panel = document.getElementById("hoursStatsPanel");
+    if (panel) return panel;
+    panel = document.createElement("article");
+    panel.className = "admin-panel hours-stats-panel";
+    panel.id = "hoursStatsPanel";
+    panel.hidden = true;
+    panel.innerHTML = `
+      <div class="admin-panel-heading"><div><h2>إحصائيات الساعات</h2><p>الساعات التطوعية المعتمدة في الشهادات الصادرة.</p></div>
+        <button type="button" class="secondary-button hours-stats-refresh">تحديث</button></div>
+      <div class="hours-stats-kpis">
+        <div><span>إجمالي الساعات</span><strong data-stat="hours">0</strong></div>
+        <div><span>الشهادات الصادرة</span><strong data-stat="certs">0</strong></div>
+        <div><span>متطوعون موثّقة ساعاتهم</span><strong data-stat="volunteers">0</strong></div>
+        <div><span>متوسط الساعات للمتطوع</span><strong data-stat="avg">0</strong></div>
+      </div>
+      <div class="hours-stats-body">
+        <section><h3>الساعات آخر ٦ أشهر</h3><div class="hours-chart" data-stat="chart"></div></section>
+        <section><h3>أكثر المتطوعين ساعات</h3><ol class="hours-top" data-stat="top"></ol></section>
+      </div>
+      <p class="admin-empty hours-stats-empty" hidden>لا توجد شهادات صادرة بعد لعرض الإحصائيات.</p>`;
+    const anchor = document.getElementById("accountTypeCard");
+    anchor?.after(panel);
+    panel.querySelector(".hours-stats-refresh").addEventListener("click", () => loadHoursStats(true));
+    return panel;
+  }
+
+  function certificateDate(certificate) {
+    const value = certificate.issuedAt || certificate.updatedAt || certificate.createdAt;
+    if (value?.toDate) return value.toDate();
+    if (certificate.initiativeDate) {
+      const parsed = new Date(certificate.initiativeDate);
+      if (!Number.isNaN(parsed.getTime())) return parsed;
+    }
+    return null;
+  }
+
+  async function loadHoursStats(force = false) {
+    const role = typeof currentRole === "string" ? currentRole : "";
+    const dashboard = document.getElementById("adminDashboard");
+    const panel = statsPanel();
+    const allowed = STATS_ROLES.includes(role) && dashboard && !dashboard.hidden
+      && typeof db !== "undefined" && typeof signedInAdmin !== "undefined" && signedInAdmin;
+    panel.hidden = !allowed;
+    if (!allowed) {
+      statsLoadedFor = "";
+      return;
+    }
+    const key = `${signedInAdmin.uid}:${role}`;
+    if (!force && statsLoadedFor === key) return;
+    statsLoadedFor = key;
+    try {
+      const snapshot = await db.collection("certificates").get();
+      renderHoursStats(snapshot.docs.map((doc) => doc.data())
+        .filter((certificate) => (certificate.status || "issued") === "issued"));
+    } catch (error) {
+      console.warn("Hours statistics could not be loaded.", error);
+      panel.hidden = true;
+      statsLoadedFor = "";
+    }
+  }
+
+  function renderHoursStats(certificates) {
+    const panel = statsPanel();
+    const set = (name, value) => { panel.querySelector(`[data-stat="${name}"]`).textContent = value; };
+    const totalHours = certificates.reduce((sum, item) => sum + (Number(item.hours) || 0), 0);
+    const byVolunteer = new Map();
+    certificates.forEach((item) => {
+      const id = item.volunteerUid || item.volunteerName || "?";
+      const entry = byVolunteer.get(id) || { name: item.volunteerName || "متطوع", hours: 0, count: 0 };
+      entry.hours += Number(item.hours) || 0;
+      entry.count += 1;
+      byVolunteer.set(id, entry);
+    });
+    const format = (value) => Number(value.toFixed(1)).toLocaleString("ar-SA");
+    set("hours", format(totalHours));
+    set("certs", certificates.length.toLocaleString("ar-SA"));
+    set("volunteers", byVolunteer.size.toLocaleString("ar-SA"));
+    set("avg", byVolunteer.size ? format(totalHours / byVolunteer.size) : "0");
+    panel.querySelector(".hours-stats-empty").hidden = certificates.length > 0;
+    panel.querySelector(".hours-stats-body").hidden = certificates.length === 0;
+
+    const now = new Date();
+    const months = [];
+    for (let back = 5; back >= 0; back -= 1) {
+      const date = new Date(now.getFullYear(), now.getMonth() - back, 1);
+      months.push({ key: `${date.getFullYear()}-${date.getMonth()}`, label: MONTHS_AR[date.getMonth()], hours: 0 });
+    }
+    certificates.forEach((item) => {
+      const date = certificateDate(item);
+      if (!date) return;
+      const month = months.find((entry) => entry.key === `${date.getFullYear()}-${date.getMonth()}`);
+      if (month) month.hours += Number(item.hours) || 0;
+    });
+    const max = Math.max(1, ...months.map((month) => month.hours));
+    const chart = panel.querySelector('[data-stat="chart"]');
+    chart.replaceChildren(...months.map((month) => {
+      const column = document.createElement("div");
+      column.className = "hours-chart-col";
+      column.title = `${month.label}: ${format(month.hours)} ساعة`;
+      const value = document.createElement("span");
+      value.className = "hours-chart-value";
+      value.textContent = month.hours ? format(month.hours) : "";
+      const bar = document.createElement("span");
+      bar.className = "hours-chart-bar";
+      bar.style.height = `${Math.max(month.hours ? 6 : 2, (month.hours / max) * 100)}%`;
+      const label = document.createElement("span");
+      label.className = "hours-chart-label";
+      label.textContent = month.label;
+      column.append(value, bar, label);
+      return column;
+    }));
+
+    const top = panel.querySelector('[data-stat="top"]');
+    const leaders = [...byVolunteer.values()].sort((a, b) => b.hours - a.hours).slice(0, 5);
+    top.replaceChildren(...leaders.map((entry) => {
+      const item = document.createElement("li");
+      const name = document.createElement("span");
+      name.textContent = entry.name;
+      const hours = document.createElement("strong");
+      hours.textContent = `${format(entry.hours)} ساعة`;
+      item.append(name, hours);
+      return item;
+    }));
+  }
+
   function init() {
     document.querySelectorAll(".admin-dashboard .admin-table-wrap").forEach(addTableTools);
     const dashboard = document.getElementById("adminDashboard");
@@ -208,6 +339,7 @@
       new MutationObserver(() => {
         scheduleBadges();
         renderAccountType();
+        loadHoursStats();
       }).observe(dashboard, { attributes: true, attributeFilter: ["hidden"] });
     }
     ["dashboardRoleLabel", "leaderTeamName"].forEach((id) => {
