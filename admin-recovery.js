@@ -11,12 +11,12 @@ if (recoveryParams.get("flow") === "admin") {
 }
 
 if (recoveryMode === "username") {
-  document.title = "استعادة اسم المستخدم | منصة الوحدة التطوعية";
+  document.title = "استعادة اسم المستخدم | منصة وحدة التطوع";
   recoveryTitle.textContent = "نسيت اسم المستخدم؟";
   recoveryDescription.textContent = "لاستعادة اسم المستخدم، تواصل مع إدارة المنصة للتحقق من بيانات الحساب.";
   usernameGuidance.hidden = false;
 } else {
-  document.title = "استعادة كلمة المرور | منصة الوحدة التطوعية";
+  document.title = "استعادة كلمة المرور | منصة وحدة التطوع";
   recoveryTitle.textContent = "استعادة كلمة المرور";
   recoveryDescription.textContent = "أدخل اسم المستخدم لإرسال رابط إعادة تعيين كلمة المرور إلى البريد المسجل في الحساب.";
   recoveryForm.hidden = false;

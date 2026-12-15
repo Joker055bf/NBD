@@ -128,7 +128,9 @@ service cloud.firestore {
         )
         || (
           isExecutive()
-          && validVolunteerRole(request.resource.data.role)
+          && volunteerId != request.auth.uid
+          && resource.data.role != 'executive'
+          && request.resource.data.role in ['volunteer', 'leader', 'staff']
           && (
             request.resource.data.role != 'leader'
             || (
@@ -172,7 +174,8 @@ service cloud.firestore {
     }
 
     match /teams/{teamId} {
-      allow read: if canReadAllOperationalData() || leadsTeam(teamId);
+      allow read: if canReadAllOperationalData() || leadsTeam(teamId)
+        || (hasVolunteerProfile() && volunteerRole() == 'volunteer');
       allow create: if (isAdmin() || isVolunteerWorkStaff())
         && request.resource.data.keys().hasAll(['name', 'leaderUid', 'createdAt'])
         && request.resource.data.leaderUid is string
@@ -290,11 +293,11 @@ service cloud.firestore {
     }
 
     match /initiatives/{initiativeId} {
-      allow read: if isAdmin()
+      allow read: if resource.data.published == true
+        || isAdmin()
         || isVolunteerWorkStaff()
         || isExecutive()
-        || (isTeamLeader() && resource.data.teamId == myTeamId())
-        || resource.data.published == true;
+        || (isTeamLeader() && resource.data.teamId == myTeamId());
       allow create: if isAdmin()
         && request.resource.data.keys().hasAll([
           'title', 'description', 'category', 'date', 'location', 'hours',
@@ -382,9 +385,26 @@ service cloud.firestore {
             && get(/databases/$(database)/documents/initiatives/$(resource.data.initiativeId)).data.teamId == myTeamId()
           )
         );
-      allow update: if isAdmin()
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status'])
-        && request.resource.data.status in ['pending', 'accepted', 'rejected'];
+      allow update: if request.resource.data.diff(resource.data).affectedKeys()
+          .hasOnly(['status', 'reviewedBy', 'reviewedAt'])
+        && (!('reviewedBy' in request.resource.data)
+          || request.resource.data.reviewedBy == request.auth.uid
+          || request.resource.data.reviewedBy == resource.data.get('reviewedBy', null))
+        && (
+          (isAdmin() && request.resource.data.status in ['pending', 'accepted', 'rejected'])
+          || (
+            resource.data.status == 'pending'
+            && request.resource.data.status in ['accepted', 'rejected']
+            && (
+              isVolunteerWorkStaff()
+              || (
+                isTeamLeader()
+                && exists(/databases/$(database)/documents/initiatives/$(resource.data.initiativeId))
+                && get(/databases/$(database)/documents/initiatives/$(resource.data.initiativeId)).data.teamId == myTeamId()
+              )
+            )
+          )
+        );
       allow delete: if isAdmin();
     }
 

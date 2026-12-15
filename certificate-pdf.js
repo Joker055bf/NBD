@@ -22,7 +22,7 @@
   }
 
   function certificateMarkup(certificate) {
-    const logoUrl = new URL("logo-mark.png", window.location.href).href;
+    const logoUrl = new URL("logo-mark.png?v=2", window.location.href).href;
     const name = escapeHtml(certificate.volunteerName);
     const title = escapeHtml(certificate.initiativeTitle);
     const initiativeDate = escapeHtml(formatDate(certificate.initiativeDate));
@@ -116,10 +116,10 @@
     text-align: center;
   }
   .brand { display: flex; align-items: center; gap: 4mm; }
-  .brand img { width: 46mm; height: auto; }
+  .brand img { width: auto; height: 22mm; }
   .brand-copy { text-align: right; }
   .brand-copy strong { display: block; color: var(--deep); font-size: 15pt; font-weight: 700; }
-  .brand-copy small { display: block; margin-top: 2px; color: #6d7d71; font-size: 9pt; letter-spacing: .4px; }
+  .brand-copy small { display: block; margin-top: 2px; color: #6d7d71; font-size: 9pt; }
   h1 {
     margin: 7mm 0 0;
     color: var(--green);
@@ -212,10 +212,10 @@
     <span class="corner br" aria-hidden="true"></span>
     <div class="content">
       <div class="brand">
-        <img src="${logoUrl}" alt="شعار الوحدة التطوعية" />
+        <img src="${logoUrl}" alt="شعار وحدة التطوع" />
         <span class="brand-copy">
-          <strong>الوحدة التطوعية</strong>
-          <small>Nabd Volunteering Association</small>
+          <strong>وحدة التطوع</strong>
+          <small>منصة إدارة العمل التطوعي</small>
         </span>
       </div>
       <h1>شهادة شكر وتقدير</h1>
@@ -235,7 +235,7 @@
         <div class="signature">
           <div class="line"></div>
           <span>إدارة العمل التطوعي</span>
-          <small>الوحدة التطوعية</small>
+          <small>وحدة التطوع</small>
         </div>
       </div>
     </div>

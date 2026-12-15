@@ -582,8 +582,8 @@
 
 .showcase-mark img {
   display: block;
-  width: 112px;
-  height: auto;
+  width: auto;
+  height: 58px;
 }
 
 .showcase-brand-copy {
@@ -1233,4 +1233,585 @@
 
 .public-nav a[aria-current="page"]::after {
   width: 100%;
+}
+
+/* ==========================================================
+   Polish layer (Dec 2026): readable type scale, contrast,
+   gentle depth and motion. Loaded last; overrides above.
+   ========================================================== */
+
+html {
+  scroll-behavior: smooth;
+}
+
+.public-site {
+  --muted: #5f6f64;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+.public-site section[id] {
+  scroll-margin-top: 92px;
+}
+
+::selection {
+  color: #fff;
+  background: #2f7a53;
+}
+
+/* Header + nav */
+.public-nav a {
+  font-size: 14px;
+}
+
+.public-auth-actions .primary-button,
+.public-auth-actions .public-login-button {
+  min-height: 42px;
+  padding-inline: 18px;
+  font-size: 13px;
+}
+
+.public-brand .brand-copy small {
+  font-size: 10.5px;
+}
+
+/* Hero */
+.hero-copy > p {
+  font-size: 16px;
+  line-height: 2;
+}
+
+.hero-actions .primary-button {
+  min-height: 50px;
+  padding-inline: 24px;
+  border-radius: 12px;
+  font-size: 14px;
+  box-shadow: 0 10px 24px rgb(9 36 21 / 22%);
+}
+
+.hero-actions .primary-button span,
+.public-join-banner .primary-button span {
+  transition: transform .2s ease;
+}
+
+.hero-actions .primary-button:hover span,
+.public-join-banner .primary-button:hover span {
+  transform: translateX(-4px);
+}
+
+.hero-secondary-link {
+  font-size: 14px;
+}
+
+.hero-social-proof p,
+.hero-social-proof strong {
+  font-size: 13px;
+}
+
+.hero-note strong {
+  font-size: 13px;
+}
+
+.hero-note small {
+  font-size: 11.5px;
+}
+
+/* Highlights strip */
+.public-highlights {
+  box-shadow: 0 18px 40px rgb(27 53 37 / 7%);
+}
+
+.public-highlights > div {
+  padding-block: 6px;
+}
+
+.public-highlights strong {
+  font-size: 16px;
+}
+
+.public-highlights span:not(.highlight-icon) {
+  color: #6b7a70;
+  font-size: 12.5px;
+}
+
+.highlight-icon {
+  color: #4a8a62;
+  font-size: 11px;
+  letter-spacing: .1em;
+}
+
+/* Section headings */
+.section-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: #2f7a53;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.section-kicker::before {
+  width: 18px;
+  height: 2px;
+  border-radius: 2px;
+  background: currentColor;
+  content: "";
+}
+
+.public-join-banner .section-kicker::before {
+  background: #a9d29c;
+}
+
+.public-section-heading h2,
+.public-join-banner h2 {
+  font-size: clamp(26px, 2.6vw, 34px);
+  line-height: 1.5;
+}
+
+.public-section-heading p,
+.public-join-banner p {
+  color: var(--muted);
+  font-size: 15px;
+  line-height: 1.95;
+}
+
+.public-join-banner p {
+  color: #cfe0d2;
+}
+
+.browse-all-button {
+  font-size: 14px;
+}
+
+/* Initiative cards */
+.public-initiative-card {
+  border-radius: 16px;
+  transition: transform .25s ease, box-shadow .25s ease, border-color .25s ease;
+}
+
+.public-initiative-card:not(.skeleton-card):hover {
+  border-color: #cfe0d1;
+  transform: translateY(-4px);
+  box-shadow: 0 20px 40px rgb(32 58 41 / 10%);
+}
+
+.cover-tag {
+  font-size: 12px;
+}
+
+.card-meta {
+  font-size: 12.5px;
+}
+
+.public-card-content h3 {
+  font-size: 19px;
+  line-height: 1.55;
+}
+
+.public-card-content > p {
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.9;
+}
+
+.card-details {
+  color: #56665b;
+  font-size: 13px;
+}
+
+.initiative-join-button {
+  min-height: 46px;
+  border-radius: 11px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+/* Empty state */
+.public-initiative-grid > .public-empty-state {
+  grid-column: 1 / -1;
+  border: 1px dashed #d6e3d6;
+  border-radius: 18px;
+  background:
+    radial-gradient(circle at 50% 0%, rgb(169 210 156 / 16%), transparent 60%),
+    #fff;
+}
+
+.public-empty-state strong {
+  font-size: 18px;
+}
+
+.public-empty-state p {
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.public-empty-state .browse-all-button {
+  margin-top: 8px;
+  padding: 8px 16px;
+  border: 1px solid #d6e5d8;
+  border-radius: 999px;
+  background: #f4f9f3;
+  cursor: pointer;
+}
+
+.public-empty-state .browse-all-button:hover {
+  background: #eaf4ea;
+}
+
+/* How it works */
+.how-it-works-grid {
+  gap: 18px;
+}
+
+.how-it-works-card {
+  min-height: 200px;
+  padding: 26px 24px;
+  border-radius: 18px;
+  transition: transform .25s ease, box-shadow .25s ease, border-color .25s ease;
+}
+
+.how-it-works-card:hover {
+  border-color: #cfe0d1;
+  transform: translateY(-3px);
+  box-shadow: 0 16px 34px rgb(27 53 37 / 9%);
+}
+
+.how-step {
+  top: 22px;
+  left: 22px;
+  color: #b7c7b9;
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: 0;
+  line-height: 1;
+}
+
+.how-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  background: linear-gradient(145deg, #eaf5e8, #dcecd9);
+}
+
+.how-icon svg {
+  width: 23px;
+  height: 23px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.how-it-works-card h3 {
+  font-size: 18px;
+}
+
+.how-it-works-card p {
+  color: var(--muted);
+  font-size: 14px;
+}
+
+/* Team join */
+.public-team-join {
+  border-radius: 20px;
+}
+
+.team-join-form .field-label {
+  font-size: 13.5px;
+}
+
+.team-join-form .dialog-input,
+.team-join-form .primary-button {
+  min-height: 48px;
+  border-radius: 11px;
+  font-size: 14px;
+}
+
+.team-join-form .primary-button {
+  padding-inline: 22px;
+}
+
+.member-guest-note strong {
+  font-size: 16px;
+}
+
+.member-guest-note p {
+  color: var(--muted);
+  font-size: 13.5px;
+}
+
+.member-guest-note .primary-button {
+  min-height: 46px;
+  padding-inline: 20px;
+  font-size: 14px;
+}
+
+.member-record-heading h3 {
+  font-size: 17px;
+}
+
+.member-record-heading p,
+.member-record-card .admin-empty {
+  font-size: 13px;
+}
+
+.member-record-card .admin-table th {
+  font-size: 12px;
+}
+
+.member-record-card .admin-table td {
+  font-size: 13px;
+}
+
+.record-badge {
+  font-size: 12px;
+}
+
+.record-pdf-button {
+  min-height: 32px;
+  font-size: 12px;
+}
+
+.record-cell-secondary {
+  font-size: 11.5px;
+}
+
+/* Join banner */
+.public-join-banner {
+  border-radius: 22px;
+  box-shadow: 0 24px 50px rgb(22 61 43 / 18%);
+}
+
+.public-join-banner .primary-button {
+  min-height: 50px;
+  padding-inline: 24px;
+  border-radius: 12px;
+  font-size: 14px;
+}
+
+/* Footer */
+.public-footer {
+  border-top: 1px solid #e7ede6;
+}
+
+.footer-brand-block > p {
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.footer-nav a {
+  color: #56665b;
+  font-size: 14px;
+}
+
+.footer-meta {
+  color: #6b7a70;
+  font-size: 13px;
+}
+
+/* Auth */
+.auth-kicker {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.auth-subtitle {
+  color: var(--muted);
+  font-size: 14.5px;
+}
+
+.auth-card .field-label {
+  color: #3f4e44;
+  font-size: 13.5px;
+}
+
+.auth-card .dialog-input {
+  height: 50px;
+  border-radius: 11px;
+  font-size: 15px;
+}
+
+.auth-card .auth-submit {
+  min-height: 50px;
+  border-radius: 11px;
+  font-size: 15px;
+}
+
+.auth-card .login-field-hint,
+.auth-card #registerUsernameHelp,
+.auth-card .role-note {
+  color: #6b7a70;
+  font-size: 12.5px;
+}
+
+.auth-card .volunteer-login-help a,
+.auth-card .signup-below-login,
+.auth-card .auth-home-link {
+  font-size: 13px;
+}
+
+.auth-card .demo-notice {
+  font-size: 12px;
+}
+
+.auth-showcase-copy > p {
+  font-size: 15.5px;
+}
+
+.auth-benefits li {
+  font-size: 14.5px;
+}
+
+.auth-showcase-note p {
+  font-size: 14px;
+}
+
+/* Inputs */
+.public-site .dialog-input,
+.auth-card .dialog-input {
+  transition: border-color .18s ease, box-shadow .18s ease;
+}
+
+.public-site .dialog-input:focus,
+.auth-card .dialog-input:focus {
+  border-color: #6aa47c;
+  box-shadow: 0 0 0 4px rgb(106 164 124 / 16%);
+  outline: none;
+}
+
+.public-site .dialog-input:disabled {
+  color: #7d8b80;
+  background: #f5f7f4;
+  cursor: not-allowed;
+}
+
+/* Toast */
+.toast {
+  border-radius: 12px;
+  font-size: 14px;
+  line-height: 1.7;
+  box-shadow: 0 18px 40px rgb(15 35 23 / 22%);
+}
+
+/* Mobile */
+@media (max-width: 960px) {
+  .public-nav a {
+    font-size: 15px;
+  }
+
+  .public-nav-auth .public-login-button,
+  .public-nav-auth .public-register-button {
+    font-size: 14px;
+  }
+}
+
+@media (max-width: 700px) {
+  .how-it-works-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .how-it-works-card {
+    min-height: 0;
+  }
+}
+
+@media (max-width: 560px) {
+  .hero-copy > p {
+    font-size: 15px;
+  }
+
+  .hero-social-proof p,
+  .hero-social-proof strong {
+    font-size: 12px;
+  }
+
+  .public-highlights strong {
+    font-size: 14.5px;
+  }
+
+  .public-highlights span:not(.highlight-icon) {
+    font-size: 12px;
+  }
+
+  .public-section-heading h2,
+  .public-join-banner h2 {
+    font-size: 24px;
+  }
+
+  .public-section-heading p,
+  .public-join-banner p,
+  .public-card-content > p,
+  .how-it-works-card p,
+  .footer-brand-block > p {
+    font-size: 14px;
+  }
+
+  .browse-all-button {
+    font-size: 13px;
+  }
+
+  .card-meta,
+  .card-details {
+    font-size: 12.5px;
+  }
+
+  .initiative-join-button {
+    font-size: 14px;
+  }
+
+  .public-card-content h3 {
+    font-size: 18px;
+  }
+
+  .auth-card h1 {
+    font-size: 24px;
+  }
+
+  .auth-card .dialog-input {
+    height: 48px;
+    font-size: 16px; /* prevents iOS zoom on focus */
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .public-initiative-card,
+  .how-it-works-card,
+  .hero-actions .primary-button span {
+    transition: none;
+  }
+
+  .public-initiative-card:hover,
+  .how-it-works-card:hover {
+    transform: none;
+  }
+}
+
+/* New emblem logo (taller, square-ish mark) */
+.public-brand .brand-mark-img {
+  height: 50px;
+}
+
+@media (max-width: 560px) {
+  .public-brand .brand-mark-img {
+    height: 40px;
+  }
+}
+
+/* Arabic brand subtitle: no tracking (breaks letter joining) */
+.brand-copy strong,
+.brand-copy small,
+.showcase-brand-copy strong,
+.showcase-brand-copy small {
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.brand-copy small,
+.showcase-brand-copy small {
+  font-size: 11px;
 }

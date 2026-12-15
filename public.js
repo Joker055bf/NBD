@@ -25,6 +25,9 @@ let showAllInitiatives = false;
 let nonVolunteerNoticeShown = false;
 let toastTimer;
 
+const ARROW_ICON = '<svg class="i" aria-hidden="true"><use href="#i-arrow-left"/></svg>';
+const EMPTY_OPPORTUNITIES_HTML = `<div class="empty-art"><svg class="i" aria-hidden="true"><use href="#i-sprout"/></svg><span class="empty-spark" aria-hidden="true">✧</span></div><span class="coming-tag">قريبًا، فرص جديدة</span><strong>مساحة تنتظر أثرَك</strong><p>نعمل على تجهيز فرص تطوعية ملهمة. ستظهر المبادرات هنا بمجرد اعتمادها ونشرها من فريق المنصة.</p><button class="empty-link" type="button" data-auth="register">كن مستعدًا، انضم إلى مجتمعنا ${ARROW_ICON}</button><div class="empty-decor decor-one"></div><div class="empty-decor decor-two"></div>`;
+
 const ARABIC_MONTH_NAMES = ["يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو", "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"];
 
 function formatArabicDate(date) {
@@ -113,24 +116,24 @@ function requireFirebase() {
 
 function updateAuthUi() {
   const signedIn = Boolean(currentUser);
-  document.querySelectorAll(".public-login-button").forEach((button) => {
+  document.querySelectorAll(".js-login-button").forEach((button) => {
     button.textContent = signedIn ? "حسابي" : "تسجيل الدخول";
   });
-  document.querySelectorAll(".public-auth-actions .public-register-button, .public-nav-auth .public-register-button")
-    .forEach((button) => {
-      button.hidden = signedIn;
-    });
+  document.querySelectorAll(".js-register-button").forEach((button) => {
+    button.hidden = signedIn;
+  });
 
   [
     [document.getElementById("heroPrimaryCta"), "ابدأ رحلتك التطوعية", "استكشف الفرص المتاحة"],
-    [document.getElementById("bannerPrimaryCta"), "أنشئ حساب متطوع", "تصفح الفرص المتاحة"]
+    [document.getElementById("bannerPrimaryCta"), "كن جزءًا من الأثر", "تصفح الفرص المتاحة"]
   ].forEach(([button, guestLabel, memberLabel]) => {
     if (!button) return;
     if (!button.dataset.guestLabel) button.dataset.guestLabel = guestLabel;
     button.dataset.auth = signedIn ? "explore" : "register";
-    button.innerHTML = `${signedIn ? memberLabel : button.dataset.guestLabel} <span>←</span>`;
+    button.innerHTML = `${signedIn ? memberLabel : button.dataset.guestLabel} ${ARROW_ICON}`;
   });
 
+  document.getElementById("publicSite").classList.toggle("is-signed-in", signedIn);
   document.getElementById("memberRecords").hidden = !signedIn;
   document.getElementById("memberGuestNote").hidden = signedIn;
 }
@@ -157,6 +160,7 @@ function showSignedOutState() {
   updateAuthUi();
   clearMemberRecords();
   applyInitiativeButtonStates();
+  loadPublicTeams();
 }
 
 function closePublicMenu() {
@@ -202,29 +206,48 @@ window.addEventListener("resize", () => {
 
 const publicSectionViews = ["opportunities", "how-it-works", "teamJoinSection", "about"];
 
+function setActiveNav(active) {
+  document.querySelectorAll('#publicNav a[href^="#"]').forEach((link) => {
+    if (link.getAttribute("href").slice(1) === active) link.setAttribute("aria-current", "page");
+    else link.removeAttribute("aria-current");
+  });
+}
+
 function applyPublicView({ scroll = false } = {}) {
   const hash = window.location.hash.slice(1);
   const active = publicSectionViews.includes(hash) ? hash : "home";
-  document.getElementById("publicSite").classList.toggle("is-section-view", active !== "home");
-  document.getElementById("home").classList.toggle("is-section-view", active !== "home");
-  publicSectionViews.forEach((sectionId) => {
-    document.getElementById(sectionId)?.classList.toggle("is-section-active", sectionId === active);
-  });
-  document.querySelectorAll('.public-nav a[href^="#"], .footer-nav a[href^="#"]').forEach((link) => {
-    const target = link.getAttribute("href").slice(1);
-    if (target === active) link.setAttribute("aria-current", "page");
-    else link.removeAttribute("aria-current");
-  });
-  if (scroll) window.scrollTo(0, 0);
+  setActiveNav(active);
+  if (!scroll) return;
+  const target = active === "home" ? null : document.getElementById(active);
+  if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
+  else window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
 function openPublicSection(sectionId) {
-  if (sectionId === "home") {
-    window.history.pushState(null, "", window.location.pathname);
-  } else {
-    window.history.pushState(null, "", `#${sectionId}`);
-  }
+  window.history.replaceState(null, "", sectionId === "home" ? window.location.pathname : `#${sectionId}`);
   applyPublicView({ scroll: true });
+}
+
+if ("IntersectionObserver" in window) {
+  const navObserver = new IntersectionObserver((entries) => {
+    entries.forEach((entry) => {
+      if (entry.isIntersecting) setActiveNav(entry.target.id);
+    });
+  }, { rootMargin: "-45% 0px -50% 0px" });
+  publicSectionViews.forEach((id) => {
+    const section = document.getElementById(id);
+    if (section) navObserver.observe(section);
+  });
+
+  document.getElementById("publicSite").classList.add("is-hydrated");
+  const revealObserver = new IntersectionObserver((entries) => {
+    entries.forEach((entry) => {
+      if (!entry.isIntersecting) return;
+      entry.target.classList.add("is-visible");
+      revealObserver.unobserve(entry.target);
+    });
+  }, { threshold: 0.12 });
+  document.querySelectorAll(".reveal").forEach((element) => revealObserver.observe(element));
 }
 
 document.addEventListener("click", (event) => {
@@ -245,15 +268,23 @@ applyPublicView();
 async function loadPublicTeams() {
   const select = document.getElementById("teamJoinSelect");
   if (!firebaseReady) return;
+  if (!currentUser) {
+    publicTeams = null;
+    select.replaceChildren(new Option("سجّل الدخول لعرض الفرق المتاحة", ""));
+    select.disabled = true;
+    return;
+  }
   select.disabled = true;
   select.replaceChildren(new Option("جارٍ تحميل الفرق...", ""));
   try {
     try {
+      const snapshot = await db.collection("teams").orderBy("name").get();
+      publicTeams = snapshot.docs
+        .filter((doc) => typeof doc.data().name === "string" && doc.data().name.trim())
+        .map((doc) => ({ id: doc.id, name: doc.data().name.trim() }));
+    } catch (readError) {
       const result = await functions.httpsCallable("listPublicTeams")({});
       publicTeams = Array.isArray(result.data.teams) ? result.data.teams : [];
-    } catch (functionError) {
-      const snapshot = await db.collection("teams").orderBy("name").get();
-      publicTeams = snapshot.docs.map((doc) => ({ id: doc.id, name: doc.data().name || "فريق" }));
     }
     select.replaceChildren(new Option(
       publicTeams.length ? "اختر اسم الفريق" : "لا توجد فرق متاحة حاليًا",
@@ -266,10 +297,9 @@ async function loadPublicTeams() {
     select.disabled = publicTeams.length === 0;
   } catch (error) {
     publicTeams = null;
-    select.replaceChildren(new Option("تعذر تحميل الفرق. أعد تحميل الصفحة.", ""));
+    select.replaceChildren(new Option("قائمة الفرق غير متاحة حاليًا", ""));
     select.disabled = true;
-    console.error(error);
-    showToast("تعذر تحميل أسماء الفرق حاليًا. حاول تحديث الصفحة.");
+    console.warn("Teams could not be loaded:", error);
   }
 }
 
@@ -316,7 +346,7 @@ function openAuth(mode = "login", initiativeId = null) {
   const registering = mode === "register";
   document.getElementById("registerForm").hidden = !registering;
   document.getElementById("loginForm").hidden = registering;
-  authTitle.textContent = registering ? "انضم إلى منصة الوحدة التطوعية" : "أهلًا بعودتك";
+  authTitle.textContent = registering ? "انضم إلى منصة وحدة التطوع" : "أهلًا بعودتك";
   authSubtitle.textContent = registering
     ? "أنشئ حساب متطوع وابدأ رحلتك في صناعة الأثر."
     : "سجّل دخولك لمتابعة فرصك ومشاركاتك التطوعية.";
@@ -366,7 +396,7 @@ function returnToPublicHome() {
 document.getElementById("authHomeButton").addEventListener("click", (event) => {
   event.preventDefault();
   returnToPublicHome();
-  document.querySelector(".public-login-button")?.focus({ preventScroll: true });
+  document.querySelector(".js-login-button")?.focus({ preventScroll: true });
 });
 
 document.getElementById("authBrandHome").addEventListener("click", (event) => {
@@ -389,6 +419,7 @@ function setSignedInHeader(user, profile) {
   currentProfile = profile || {};
   nonVolunteerNoticeShown = false;
   updateAuthUi();
+  loadPublicTeams();
   loadMyRecords(user).catch((error) => {
     showToast(`تعذر تحميل سجلات حسابك: ${firebaseError(error)}`);
   });
@@ -482,7 +513,7 @@ async function loadMyNotifications(user) {
   });
 }
 
-async function findInitiative(initiativeId) {
+function findInitiative(initiativeId) {
   return publicInitiatives.find((initiative) => initiative.id === initiativeId) || null;
 }
 
@@ -589,7 +620,8 @@ async function loadMyCertificates(user) {
 document.getElementById("teamJoinForm").addEventListener("submit", async (event) => {
   event.preventDefault();
   if (!requireFirebase()) return;
-  if (!currentUser) {
+  const user = currentUser || auth?.currentUser || null;
+  if (!user) {
     showToast("سجّل الدخول بحساب المتطوع ثم أرسل طلب الانضمام.");
     openAuth("login");
     return;
@@ -604,7 +636,7 @@ document.getElementById("teamJoinForm").addEventListener("submit", async (event)
   }
   setFormBusy(form, true, "جارٍ إرسال الطلب...");
   try {
-    const profile = await db.collection("volunteers").doc(currentUser.uid).get();
+    const profile = await db.collection("volunteers").doc(user.uid).get();
     if (!profile.exists || profile.data().role !== "volunteer") {
       showToast("طلب الانضمام متاح لحسابات المتطوعين فقط.");
       return;
@@ -614,7 +646,7 @@ document.getElementById("teamJoinForm").addEventListener("submit", async (event)
       return;
     }
     const pending = await db.collection("teamJoinRequests")
-      .where("volunteerUid", "==", currentUser.uid)
+      .where("volunteerUid", "==", user.uid)
       .get();
     if (pending.docs.some((request) => request.data().status === "pending")) {
       showToast("لديك طلب انضمام قيد المراجعة. انتظر رد قائد الفريق.");
@@ -623,14 +655,14 @@ document.getElementById("teamJoinForm").addEventListener("submit", async (event)
     await db.collection("teamJoinRequests").add({
       teamId,
       teamName,
-      volunteerUid: currentUser.uid,
+      volunteerUid: user.uid,
       volunteerName: profile.data().displayName,
       status: "pending",
       createdAt: firebase.firestore.FieldValue.serverTimestamp()
     });
     form.reset();
     showToast(`تم إرسال طلب الانضمام إلى فريق «${teamName}».`);
-    await loadMyRecords(currentUser);
+    await loadMyRecords(user);
   } catch (error) {
     showToast(firebaseError(error));
   } finally {
@@ -658,7 +690,7 @@ function applyInitiativeButtonStates() {
     button.classList.remove("is-pending", "is-accepted", "is-rejected");
     button.disabled = false;
     if (!request) {
-      button.innerHTML = "سجّل للمشاركة <span>←</span>";
+      button.innerHTML = `سجّل للمشاركة ${ARROW_ICON}`;
       return;
     }
     if (request.status === "accepted") {
@@ -667,7 +699,7 @@ function applyInitiativeButtonStates() {
       button.textContent = "أنت مشارك في هذه الفرصة";
     } else if (request.status === "rejected") {
       button.classList.add("is-rejected");
-      button.innerHTML = "إعادة التسجيل بعد الرفض <span>←</span>";
+      button.innerHTML = `إعادة التسجيل بعد الرفض ${ARROW_ICON}`;
     } else {
       button.disabled = true;
       button.classList.add("is-pending");
@@ -1041,7 +1073,7 @@ function renderPublishedInitiative(initiative, index) {
   const joinButton = document.createElement("button");
   joinButton.type = "button";
   joinButton.className = "initiative-join-button";
-  joinButton.innerHTML = "سجّل للمشاركة <span>←</span>";
+  joinButton.innerHTML = `سجّل للمشاركة ${ARROW_ICON}`;
   content.append(meta, title, description, details, joinButton);
   article.append(cover, content);
   return article;
@@ -1062,7 +1094,7 @@ function renderInitiativeGrid() {
   if (!publicInitiatives.length) {
     const empty = document.createElement("div");
     empty.className = "public-empty-state";
-    empty.innerHTML = '<span class="empty-state-icon" aria-hidden="true">✳</span><strong>الفرص القادمة تظهر هنا</strong><p>سيتم عرض المبادرات التطوعية المعتمدة بمجرد نشرها من فريق المنصة.</p>';
+    empty.innerHTML = EMPTY_OPPORTUNITIES_HTML;
     grid.append(empty);
     if (browseButton) browseButton.hidden = true;
     return;
@@ -1075,8 +1107,8 @@ function renderInitiativeGrid() {
     browseButton.hidden = publicInitiatives.length <= 3;
     browseButton.setAttribute("aria-expanded", String(showAllInitiatives));
     browseButton.innerHTML = showAllInitiatives
-      ? 'عرض أقل <span>↑</span>'
-      : `عرض جميع المبادرات (${publicInitiatives.length}) <span>←</span>`;
+      ? "عرض أقل"
+      : `عرض جميع المبادرات (${publicInitiatives.length}) ${ARROW_ICON}`;
   }
   applyInitiativeButtonStates();
 }
@@ -1106,12 +1138,15 @@ async function loadPublishedInitiatives() {
       .sort((left, right) => String(left.date || "").localeCompare(String(right.date || "")));
     renderInitiativeGrid();
   } catch (error) {
-    document.getElementById("publicInitiativeGrid").innerHTML = '<div class="public-empty-state"><span class="empty-state-icon" aria-hidden="true">!</span><strong>تعذر تحميل الفرص</strong><p>حاول تحديث الصفحة بعد قليل، أو تواصل مع فريق المنصة.</p></div>';
+    document.getElementById("publicInitiativeGrid").innerHTML = `<div class="public-empty-state"><div class="empty-art"><svg class="i" aria-hidden="true"><use href="#i-leaf"/></svg></div><span class="coming-tag">تعذر الاتصال مؤقتًا</span><strong>الفرص غير متاحة للعرض الآن</strong><p>نعمل على تحديث قائمة المبادرات. حدّث الصفحة بعد قليل.</p><button class="empty-link" type="button" data-retry-initiatives>إعادة المحاولة ${ARROW_ICON}</button><div class="empty-decor decor-one"></div><div class="empty-decor decor-two"></div></div>`;
     document.getElementById("browseAllButton").hidden = true;
-    console.error(error);
-    showToast("تعذر تحميل الفرص حاليًا. حاول تحديث الصفحة.");
+    console.warn("Initiatives could not be loaded:", error);
   }
 }
+
+document.getElementById("publicInitiativeGrid").addEventListener("click", (event) => {
+  if (event.target.closest("[data-retry-initiatives]")) loadPublishedInitiatives();
+});
 
 document.getElementById("browseAllButton")?.addEventListener("click", (event) => {
   showAllInitiatives = !showAllInitiatives;

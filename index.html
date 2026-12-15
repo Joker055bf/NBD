@@ -8,124 +8,176 @@
       name="description"
       content="اكتشف الفرص التطوعية المعتمدة، وانضم إلى الفرق والمبادرات التي تصنع أثرًا مستدامًا في مجتمعك."
     />
-    <title>منصة الوحدة التطوعية | نبض التطوعية</title>
-    <link rel="icon" type="image/png" href="favicon.png" />
+    <title>وحدة التطوع | منصة إدارة العمل التطوعي</title>
+    <link rel="icon" type="image/png" href="favicon.png?v=2" />
+    <link rel="apple-touch-icon" href="apple-touch-icon.png" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&display=swap"
       rel="stylesheet"
     />
-    <link rel="stylesheet" href="styles.css" />
-    <link rel="stylesheet" href="public-theme.css" />
+    <link rel="stylesheet" href="styles.css?v=20261215a" />
+    <link rel="stylesheet" href="public-theme.css?v=20261215a" />
+    <link rel="stylesheet" href="landing.css?v=20261215a" />
     <script defer src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
     <script defer src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
     <script defer src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
     <script defer src="https://www.gstatic.com/firebasejs/10.14.1/firebase-functions-compat.js"></script>
-    <script defer src="firebase-config.js"></script>
-    <script defer src="certificate-pdf.js"></script>
-    <script defer src="public.js"></script>
+    <script defer src="firebase-config.js?v=20261215a"></script>
+    <script defer src="certificate-pdf.js?v=20261215a"></script>
+    <script defer src="public.js?v=20261215a"></script>
   </head>
   <body>
-    <div class="public-site" id="publicSite">
-      <header class="public-header">
-        <a class="brand public-brand" href="#home" aria-label="منصة الوحدة التطوعية، الرئيسية">
-          <img class="brand-mark-img" src="logo-mark.png" alt="" width="370" height="136" aria-hidden="true" />
-          <span class="brand-copy">
-            <strong>الوحدة التطوعية</strong>
-            <small>Nabd Volunteering Association</small>
-          </span>
-        </a>
-        <nav class="public-nav" id="publicNav" aria-label="روابط الموقع">
-          <a href="#opportunities">الفرص التطوعية</a>
-          <a href="#how-it-works">كيف تبدأ؟</a>
-          <a href="#teamJoinSection">الفرق</a>
-          <a href="#about">عن المنصة</a>
-          <div class="public-nav-auth">
-            <button class="primary-button public-register-button" type="button" data-auth="register">انضم كمتطوع</button>
-            <button class="public-login-button" type="button" data-auth="login">تسجيل الدخول</button>
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+      <defs>
+        <symbol id="i-arrow-left" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></symbol>
+        <symbol id="i-arrow-down" viewBox="0 0 24 24"><path d="M12 5v14"/><path d="m19 12-7 7-7-7"/></symbol>
+        <symbol id="i-arrow-up-left" viewBox="0 0 24 24"><path d="M7 17V7h10"/><path d="M17 17 7 7"/></symbol>
+        <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+        <symbol id="i-shield" viewBox="0 0 24 24"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></symbol>
+        <symbol id="i-sprout" viewBox="0 0 24 24"><path d="M7 20h10"/><path d="M10 20c5.5-2.5.8-6.4 3-10"/><path d="M9.5 9.4c1.1.8 1.8 2.2 2.3 3.7-2 .4-3.5.4-4.8-.3-1.2-.6-2.3-1.9-3-4.2 2.8-.5 4.4 0 5.5.8z"/><path d="M14.1 6a7 7 0 0 0-1.1 4c1.9-.1 3.3-.6 4.3-1.4 1-1 1.6-2.3 1.7-4.6-2.7.1-4 1-4.9 2z"/></symbol>
+        <symbol id="i-users" viewBox="0 0 24 24"><path d="M18 21a8 8 0 0 0-16 0"/><circle cx="10" cy="8" r="5"/><path d="M22 20c0-3.37-2-6.5-4-8a5 5 0 0 0-.45-8.3"/></symbol>
+        <symbol id="i-clipboard" viewBox="0 0 24 24"><rect width="8" height="4" x="8" y="2" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="m9 14 2 2 4-4"/></symbol>
+        <symbol id="i-award" viewBox="0 0 24 24"><path d="m15.48 12.89 1.51 8.53a.5.5 0 0 1-.81.47l-3.58-2.69a1 1 0 0 0-1.2 0l-3.58 2.69a.5.5 0 0 1-.81-.47l1.51-8.53"/><circle cx="12" cy="8" r="6"/></symbol>
+        <symbol id="i-heart" viewBox="0 0 24 24"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></symbol>
+        <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
+        <symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
+        <symbol id="i-leaf" viewBox="0 0 24 24"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></symbol>
+        <symbol id="i-bell" viewBox="0 0 24 24"><path d="M10.27 21a2 2 0 0 0 3.46 0"/><path d="M3.26 15.33A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.67C19.41 13.96 18 12.5 18 8A6 6 0 0 0 6 8c0 4.5-1.41 5.96-2.74 7.33"/></symbol>
+        <symbol id="i-chevron-left" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol>
+      </defs>
+    </svg>
+
+    <div class="site" id="publicSite">
+      <header class="site-header">
+        <div class="header-inner">
+          <a class="brand" href="#home" aria-label="وحدة التطوع، الرئيسية">
+            <img src="logo-mark.png?v=2" width="400" height="335" alt="" />
+            <span><strong>وحدة التطوع</strong><small>منصة إدارة العمل التطوعي</small></span>
+          </a>
+          <nav class="site-nav" id="publicNav" aria-label="التنقل الرئيسي">
+            <a href="#opportunities">الفرص التطوعية<svg class="i nav-chevron"><use href="#i-chevron-left"/></svg></a>
+            <a href="#how-it-works">كيف تبدأ؟<svg class="i nav-chevron"><use href="#i-chevron-left"/></svg></a>
+            <a href="#teamJoinSection">الفرق<svg class="i nav-chevron"><use href="#i-chevron-left"/></svg></a>
+            <a href="#about">عن المنصة<svg class="i nav-chevron"><use href="#i-chevron-left"/></svg></a>
+            <div class="public-nav-auth">
+              <button class="button button-primary js-register-button" type="button" data-auth="register">انضم كمتطوع</button>
+              <button class="button button-outline js-login-button" type="button" data-auth="login">تسجيل الدخول</button>
+            </div>
+          </nav>
+          <div class="header-actions public-auth-actions">
+            <button class="button button-outline js-login-button login-button" type="button" data-auth="login">تسجيل الدخول</button>
+            <button class="button button-primary js-register-button" type="button" data-auth="register">انضم كمتطوع <svg class="i"><use href="#i-arrow-up-left"/></svg></button>
+            <button class="menu-toggle" id="publicMenuButton" type="button" aria-label="فتح قائمة التنقل" aria-controls="publicNav" aria-expanded="false"><svg class="i"><use href="#i-menu"/></svg></button>
           </div>
-        </nav>
-        <div class="public-auth-actions">
-          <button class="primary-button public-register-button" type="button" data-auth="register">انضم كمتطوع</button>
-          <button class="public-login-button" type="button" data-auth="login">تسجيل الدخول</button>
-          <button class="public-menu-toggle" id="publicMenuButton" type="button" aria-label="فتح قائمة التنقل" aria-controls="publicNav" aria-expanded="false">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg>
-          </button>
         </div>
       </header>
 
       <main id="home">
-        <section class="public-hero">
-          <div class="hero-copy">
-            <span class="hero-kicker"><i></i> منصة الوحدة التطوعية</span>
-            <h1>وقتك يصنع فرقًا.<br /><span>ابدأ أثرًا يدوم.</span></h1>
-            <p>مكان واحد يجمع الفرص التطوعية والفرق والمبادرات؛ اختر ما يناسبك، وساهم بخبرتك ووقتك في خدمة مجتمعك.</p>
-            <div class="hero-actions">
-              <button class="primary-button" type="button" data-auth="register" id="heroPrimaryCta">ابدأ رحلتك التطوعية <span>←</span></button>
-              <a href="#opportunities" class="hero-secondary-link">استكشف المبادرات <span>↓</span></a>
+        <section class="hero">
+          <div class="hero-grain"></div><div class="hero-corner-circle"></div>
+          <div class="hero-inner">
+            <div class="hero-copy">
+              <span class="hero-eyebrow"><span class="status-dot"></span> منصة وحدة التطوع <span class="eyebrow-line"></span></span>
+              <h1>وقتك يصنع <span class="word-difference">فرقًا<svg viewBox="0 0 190 18" aria-hidden="true"><path d="M3 12C45 1 129 1 185 8"/></svg></span>.<br /><span class="hero-highlight">ابدأ أثرًا يدوم.</span></h1>
+              <p>مكان واحد يجمع الفرص التطوعية والفرق والمبادرات.<br class="desktop-break" /> اختر ما يناسبك، وساهم بخبرتك ووقتك في خدمة مجتمعك.</p>
+              <div class="hero-actions">
+                <button class="button button-lime" type="button" data-auth="register" id="heroPrimaryCta">ابدأ رحلتك التطوعية <svg class="i"><use href="#i-arrow-left"/></svg></button>
+                <a href="#opportunities" class="hero-explore">استكشف المبادرات <svg class="i"><use href="#i-arrow-down"/></svg></a>
+              </div>
+              <div class="hero-trust"><svg class="i"><use href="#i-shield"/></svg><span>تسجيل آمن، وحساب المتطوع يبدأ بصلاحيات محدودة.</span></div>
             </div>
-            <div class="hero-social-proof"><span class="trust-mark">✓</span><p><strong>تسجيل آمن</strong> وحساب المتطوع يبدأ بصلاحيات محدودة</p></div>
+            <div class="plant-scene" aria-hidden="true">
+              <div class="orbit orbit-one"></div><div class="orbit orbit-two"></div><div class="orbit orbit-three"></div>
+              <div class="orbit-dot dot-one"></div><div class="orbit-dot dot-two"></div>
+              <div class="plant-glow"></div>
+              <svg class="plant" viewBox="0 0 420 450" fill="none">
+                <defs>
+                  <linearGradient id="leaf-light" x1="80" y1="80" x2="300" y2="270" gradientUnits="userSpaceOnUse"><stop stop-color="#daeeb5"/><stop offset="1" stop-color="#7fab75"/></linearGradient>
+                  <linearGradient id="leaf-dark" x1="330" y1="180" x2="180" y2="350" gradientUnits="userSpaceOnUse"><stop stop-color="#a9d295"/><stop offset="1" stop-color="#3e805c"/></linearGradient>
+                  <linearGradient id="soil" x1="210" y1="350" x2="210" y2="415" gradientUnits="userSpaceOnUse"><stop stop-color="#b9d396"/><stop offset="1" stop-color="#5e8b61"/></linearGradient>
+                </defs>
+                <ellipse cx="210" cy="394" rx="104" ry="21" fill="var(--art-shadow)"/>
+                <path d="M115 368C115 347 163 332 210 332C258 332 307 347 307 368V379C307 402 115 402 115 379V368Z" fill="url(#soil)"/>
+                <ellipse cx="211" cy="365" rx="96" ry="26" fill="var(--art-ground)"/>
+                <g class="plant-growth">
+                  <path d="M211 366C213 297 211 240 208 185C207 165 210 139 217 122" stroke="var(--art-stem)" stroke-width="8" stroke-linecap="round"/>
+                  <path d="M209 222C156 223 110 194 113 145C161 139 207 164 209 222Z" fill="url(#leaf-light)"/><path d="M209 222C181 196 155 170 125 155" stroke="var(--art-vein)" stroke-width="1.4"/>
+                  <path d="M211 284C214 223 252 195 311 200C304 253 268 285 211 284Z" fill="url(#leaf-dark)"/><path d="M212 283C244 256 267 230 300 211" stroke="var(--art-vein)" stroke-width="1.4"/>
+                  <path d="M215 155C183 148 170 122 184 96C214 102 230 124 215 155Z" fill="url(#leaf-light)"/><path d="M216 155C239 133 265 128 289 137C275 164 248 172 216 155Z" fill="url(#leaf-dark)"/>
+                </g>
+              </svg>
+              <div class="floating-note note-top"><span class="note-icon"><svg class="i"><use href="#i-sprout"/></svg></span><span><strong>أثرٌ يزهر</strong><small>بكل يدٍ معطاءة</small></span><span class="tiny-star">✧</span></div>
+              <div class="floating-note note-bottom"><span class="note-icon heart-icon"><svg class="i"><use href="#i-heart"/></svg></span><span><strong>فرصة جديدة</strong><small>بانتظارك اليوم</small></span></div>
+              <span class="scene-star star-one">✳</span><span class="scene-star star-two">✧</span>
+              <span class="scene-caption">كل عطاءٍ صغير، بداية لأثرٍ كبير.</span>
+            </div>
           </div>
-          <div class="hero-art" aria-label="أثر التطوع يبدأ بخطوة">
-            <div class="hero-orbit orbit-one"></div><div class="hero-orbit orbit-two"></div>
-            <div class="hero-plant"><span class="plant-leaf leaf-one"></span><span class="plant-leaf leaf-two"></span><span class="plant-leaf leaf-three"></span><span class="plant-stem"></span><span class="plant-ground"></span></div>
-            <div class="hero-note note-top"><span>✳</span><div><strong>أثرٌ يزهر</strong><small>بكل يدٍ معطاءة</small></div></div>
-            <div class="hero-note note-bottom"><span class="note-heart">♡</span><div><strong>فرصة جديدة</strong><small>بانتظارك اليوم</small></div></div>
-            <span class="art-spark spark-one">✳</span><span class="art-spark spark-two">✦</span>
-          </div>
+          <div class="hero-bottom"><span>بوقتك، بمهارتك، بقلبك.</span><a href="#opportunities" aria-label="انتقل إلى الفرص التطوعية"><svg class="i"><use href="#i-arrow-down"/></svg></a><span>العطاء يبدأ بخطوة</span></div>
         </section>
 
-        <section class="public-highlights" aria-label="مزايا المنصة">
-          <div><span class="highlight-icon">01</span><strong>فرص معتمدة</strong><span>تفاصيل واضحة قبل التسجيل</span></div>
-          <div><span class="highlight-icon">02</span><strong>فرق تطوعية</strong><span>مجتمع يشاركك الاهتمام</span></div>
-          <div><span class="highlight-icon">03</span><strong>متابعة منظمة</strong><span>حالة طلبك في مكان واحد</span></div>
-          <div><span class="highlight-icon">04</span><strong>توثيق للأثر</strong><span>ساعات وشهادات المشاركة</span></div>
+        <section class="feature-strip container" aria-label="مزايا المنصة">
+          <div class="feature"><div class="feature-heading"><svg class="i"><use href="#i-sprout"/></svg><span class="feature-number">01</span></div><h3>فرص معتمدة</h3><p>تفاصيل واضحة قبل التسجيل</p></div>
+          <div class="feature"><div class="feature-heading"><svg class="i"><use href="#i-users"/></svg><span class="feature-number">02</span></div><h3>فرق تطوعية</h3><p>مجتمع يشاركك الاهتمام</p></div>
+          <div class="feature"><div class="feature-heading"><svg class="i"><use href="#i-clipboard"/></svg><span class="feature-number">03</span></div><h3>متابعة منظمة</h3><p>حالة طلبك في مكان واحد</p></div>
+          <div class="feature"><div class="feature-heading"><svg class="i"><use href="#i-award"/></svg><span class="feature-number">04</span></div><h3>توثيق للأثر</h3><p>ساعات وشهادات المشاركة</p></div>
         </section>
 
-        <section class="public-opportunities" id="opportunities">
-          <div class="public-section-heading">
-            <div><span class="section-kicker">فرصتك تبدأ من هنا</span><h2>فرص تطوعية متاحة</h2><p>اطّلع على تفاصيل المبادرات المعتمدة واختر الفرصة الأقرب لاهتماماتك.</p></div>
-            <button type="button" class="browse-all-button" id="browseAllButton" aria-expanded="false" hidden>عرض جميع المبادرات <span>←</span></button>
+        <section class="opportunities section container reveal" id="opportunities">
+          <div class="section-heading">
+            <div><span class="kicker"><span></span> فرصتك تبدأ من هنا</span><h2>فرص صغيرة. <span>أثر كبير.</span></h2><p>اكتشف المبادرات المعتمدة، واختر الفرصة الأقرب لاهتماماتك.</p></div>
+            <button type="button" class="section-label browse-all-button" id="browseAllButton" aria-expanded="false" hidden>عرض جميع المبادرات</button>
           </div>
           <div class="public-initiative-grid" id="publicInitiativeGrid">
             <div class="public-empty-state">
-              <span class="empty-state-icon" aria-hidden="true">✳</span>
-              <strong>الفرص القادمة تظهر هنا</strong>
-              <p>سيتم عرض المبادرات التطوعية المعتمدة بمجرد نشرها من فريق المنصة.</p>
+              <div class="empty-art"><svg class="i"><use href="#i-sprout"/></svg><span class="empty-spark">✧</span></div>
+              <span class="coming-tag">قريبًا، فرص جديدة</span>
+              <strong>مساحة تنتظر أثرَك</strong>
+              <p>نعمل على تجهيز فرص تطوعية ملهمة. ستظهر المبادرات هنا بمجرد اعتمادها ونشرها من فريق المنصة.</p>
+              <div class="empty-decor decor-one"></div><div class="empty-decor decor-two"></div>
             </div>
           </div>
         </section>
 
-        <section class="public-how-it-works" id="how-it-works" aria-labelledby="howItWorksHeading">
-          <div class="public-section-heading">
-            <div><span class="section-kicker">خطوات واضحة</span><h2 id="howItWorksHeading">ابدأ رحلتك التطوعية بسهولة</h2><p>من اختيار الفرصة حتى توثيق مشاركتك، كل شيء في مكان واحد.</p></div>
-          </div>
-          <div class="how-it-works-grid">
-            <article class="how-it-works-card"><span class="how-step">01</span><div class="how-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm-7 8a7 7 0 0 1 14 0"/></svg></div><h3>أنشئ حسابك</h3><p>سجّل كمتطوع وعرّفنا باهتماماتك ومعلوماتك الأساسية.</p></article>
-            <article class="how-it-works-card"><span class="how-step">02</span><div class="how-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg></div><h3>اختر فرصتك</h3><p>تعرّف على المبادرات المعتمدة وقدّم طلب المشاركة المناسب لك.</p></article>
-            <article class="how-it-works-card"><span class="how-step">03</span><div class="how-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.3-7-9a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 4.7-7 9-7 9Z"/></svg></div><h3>شارك أثرَك</h3><p>تابع حالة طلبك وساعاتك وشهاداتك من حسابك الشخصي.</p></article>
+        <section class="steps-section" id="how-it-works" aria-labelledby="howItWorksHeading">
+          <div class="container reveal">
+            <div class="section-heading">
+              <div><span class="kicker"><span></span> خطوات بسيطة، بداية مختلفة</span><h2 id="howItWorksHeading">رحلتك إلى الأثر، <span>أوضح مما تتخيّل.</span></h2></div>
+              <p class="heading-side-text">من اختيار الفرصة حتى توثيق مشاركتك،<br />نرافقك في كل خطوة.</p>
+            </div>
+            <div class="steps-grid">
+              <article class="step"><div class="step-top"><span class="step-icon"><svg class="i"><use href="#i-plus"/></svg></span><span class="step-number">01</span></div><h3>أنشئ حسابك</h3><p>سجّل كمتطوع، وعرّفنا باهتماماتك ومهاراتك. كل رحلة تبدأ بالتعارف.</p><span class="step-footer">البداية منك<svg class="i"><use href="#i-arrow-left"/></svg></span></article>
+              <article class="step"><div class="step-top"><span class="step-icon"><svg class="i"><use href="#i-sprout"/></svg></span><span class="step-number">02</span></div><h3>اختر فرصتك</h3><p>استكشف المبادرات المعتمدة، وقدّم طلب المشاركة في الفرصة التي تشبهك.</p><span class="step-footer">فرصة تناسب شغفك<svg class="i"><use href="#i-arrow-left"/></svg></span></article>
+              <article class="step"><div class="step-top"><span class="step-icon"><svg class="i"><use href="#i-heart"/></svg></span><span class="step-number">03</span></div><h3>شارك أثرَك</h3><p>شارك، تعلّم، واترك بصمتك. تابع ساعاتك وشهاداتك من حسابك الشخصي.</p><span class="step-footer">أثر يبقى معك<svg class="i"><use href="#i-arrow-left"/></svg></span></article>
+            </div>
           </div>
         </section>
 
-        <section class="public-team-join panel" id="teamJoinSection" aria-labelledby="teamJoinHeading">
-          <div class="public-section-heading">
-            <div><span class="section-kicker">الفرق التطوعية</span><h2 id="teamJoinHeading">اطلب الانضمام إلى فريق</h2><p>اختر اسم الفريق الذي ترغب بالانضمام إليه، وسنرسل طلبك إلى قائده.</p></div>
-          </div>
-          <form id="teamJoinForm" class="team-join-form">
-            <label class="field-label" for="teamJoinSelect">اسم الفريق</label>
-            <select class="dialog-input" id="teamJoinSelect" required>
-              <option value="">جارٍ تحميل الفرق...</option>
-            </select>
-            <button class="primary-button" type="submit">إرسال طلب الانضمام</button>
-          </form>
-          <div class="member-guest-note" id="memberGuestNote">
-            <span class="member-guest-icon" aria-hidden="true">✦</span>
-            <div>
-              <strong>تابع رحلتك التطوعية من مكان واحد</strong>
-              <p>سجّل الدخول لعرض طلبات انضمامك وتنبيهاتك وساعاتك وشهاداتك.</p>
+        <section class="teams-section section container reveal" id="teamJoinSection" aria-labelledby="teamJoinHeading">
+          <div class="teams-grid">
+            <div class="teams-intro">
+              <span class="kicker"><span></span> العطاء يجمعنا</span>
+              <h2 id="teamJoinHeading">يدًا بيد،<br /><span>نصنع المزيد.</span></h2>
+              <p>الرحلة أجمل مع من يشاركك الشغف. اختر فريقًا تطوعيًا وسنرسل طلبك إلى قائده.</p>
+              <form id="teamJoinForm" class="team-join-form">
+                <label class="field-label" for="teamJoinSelect">اسم الفريق</label>
+                <div class="team-join-row">
+                  <select class="dialog-input" id="teamJoinSelect" required>
+                    <option value="">جارٍ تحميل الفرق...</option>
+                  </select>
+                  <button class="button button-primary" type="submit">إرسال طلب الانضمام</button>
+                </div>
+              </form>
+              <div class="teams-note"><svg class="i"><use href="#i-users"/></svg><span>مجتمع يشاركك الاهتمام والطموح</span></div>
             </div>
-            <button class="primary-button" type="button" data-auth="login">تسجيل الدخول</button>
+            <div class="journey-card">
+              <div class="journey-heading"><span class="note-icon"><svg class="i"><use href="#i-leaf"/></svg></span><div><h3>رحلتك، في مكان واحد</h3><p>كل خطوة تقرّبك من أثر جديد</p></div></div>
+              <div class="journey-row"><svg class="i"><use href="#i-users"/></svg><div><h4>طلبات الانضمام</h4><p>تابع طلباتك وحالتها لدى قائد الفريق</p></div><svg class="i row-check"><use href="#i-check"/></svg></div>
+              <div class="journey-row"><svg class="i"><use href="#i-bell"/></svg><div><h4>التنبيهات والتحديثات</h4><p>ابقَ على اطلاع برسائل فريقك والمنصة</p></div><svg class="i row-check"><use href="#i-check"/></svg></div>
+              <div class="journey-row"><svg class="i"><use href="#i-award"/></svg><div><h4>ساعاتك وشهاداتك</h4><p>احتفظ بسجل مشاركاتك وإنجازاتك</p></div><svg class="i row-check"><use href="#i-check"/></svg></div>
+              <div class="journey-login" id="memberGuestNote"><svg class="i"><use href="#i-shield"/></svg><span>سجّل الدخول لعرض رحلتك الشخصية</span><button type="button" data-auth="login" aria-label="تسجيل الدخول لعرض رحلتك"><svg class="i"><use href="#i-arrow-left"/></svg></button></div>
+            </div>
           </div>
           <div class="member-records" id="memberRecords" hidden>
             <article class="member-record-card">
@@ -148,31 +200,33 @@
           </div>
         </section>
 
-        <section class="public-join-banner" id="about">
-          <div><span class="section-kicker">مكانك بيننا</span><h2>العطاء أجمل حين نعيشه معًا</h2><p>انضم إلى مجتمع منصة الوحدة التطوعية، واكتشف كيف يمكن لوقتك ومهاراتك أن تصنع فرقًا.</p></div>
-          <button class="primary-button" type="button" data-auth="register" id="bannerPrimaryCta">أنشئ حساب متطوع <span>←</span></button>
-          <span class="banner-decoration">✳</span>
+        <section class="community-section container reveal" id="about">
+          <div class="community-star" aria-hidden="true">✳</div>
+          <div>
+            <span class="hero-eyebrow">مكانك بيننا</span>
+            <h2>العطاء أجمل<br />حين نعيشه <span>معًا.</span></h2>
+            <p>مهما كانت مهارتك، ومهما كان وقتك، هناك مكان لأثرك.<br />انضم إلى مجتمع وحدة التطوع، وابدأ حكايتك معنا.</p>
+            <button class="button button-lime" type="button" data-auth="register" id="bannerPrimaryCta">كن جزءًا من الأثر <svg class="i"><use href="#i-arrow-up-left"/></svg></button>
+          </div>
+          <span class="community-caption">كل يدٍ معطاءة، تصنع فرقًا.</span>
         </section>
       </main>
       <p class="firebase-setup-notice" id="firebaseSetupNotice" hidden>الخدمات غير متاحة مؤقتًا. إعداد Firebase مطلوب لتفعيل التسجيل ومتابعة الفرص والطلبات.</p>
-      <footer class="public-footer">
-        <div class="footer-brand-block">
-          <a class="brand footer-brand" href="#home" aria-label="الوحدة التطوعية، الرئيسية">
-            <img class="brand-mark-img" src="logo-mark.png" alt="" width="370" height="136" aria-hidden="true" />
-            <span class="brand-copy"><strong>الوحدة التطوعية</strong><small>Nabd Volunteering Association</small></span>
+      <footer class="container site-footer">
+        <div class="footer-top">
+          <a class="brand" href="#home" aria-label="وحدة التطوع، الرئيسية">
+            <img src="logo-mark.png?v=2" width="400" height="335" alt="" />
+            <span><strong>وحدة التطوع</strong><small>منصة إدارة العمل التطوعي</small></span>
           </a>
-          <p>منصة تجمع الفرص التطوعية والفرق والمبادرات في مكان واحد، لصناعة أثر مستدام في المجتمع.</p>
+          <nav aria-label="روابط أسفل الصفحة">
+            <a href="#opportunities">الفرص التطوعية</a>
+            <a href="#how-it-works">كيف تبدأ؟</a>
+            <a href="#teamJoinSection">الفرق</a>
+            <a href="#about">عن المنصة</a>
+          </nav>
+          <a class="back-top" href="#home">إلى الأعلى <svg class="i"><use href="#i-arrow-up-left"/></svg></a>
         </div>
-        <nav class="footer-nav" aria-label="روابط الفوتر">
-          <a href="#opportunities">الفرص التطوعية</a>
-          <a href="#how-it-works">كيف تبدأ؟</a>
-          <a href="#teamJoinSection">الفرق</a>
-          <a href="#about">عن المنصة</a>
-        </nav>
-        <div class="footer-meta">
-          <span>© 2026 منصة الوحدة التطوعية</span>
-          <span>صُنع بكل <b>♥</b> لأثرٍ يدوم</span>
-        </div>
+        <div class="footer-bottom"><span>© 2026 وحدة التطوع. جميع الحقوق محفوظة.</span><span>صُنع بشغف، لأثرٍ يستحق <svg class="i"><use href="#i-heart"/></svg></span></div>
       </footer>
     </div>
 
@@ -180,8 +234,8 @@
       <div class="auth-layout">
         <aside class="auth-showcase" aria-hidden="true">
           <div class="auth-showcase-brand">
-            <span class="showcase-mark"><img src="logo-mark.png" alt="" width="370" height="136" /></span>
-            <span class="showcase-brand-copy"><strong>الوحدة التطوعية</strong><small>Nabd Volunteering Association</small></span>
+            <span class="showcase-mark"><img src="logo-mark.png?v=2" alt="" width="400" height="335" /></span>
+            <span class="showcase-brand-copy"><strong>وحدة التطوع</strong><small>منصة إدارة العمل التطوعي</small></span>
           </div>
           <div class="auth-showcase-copy">
             <span class="showcase-kicker"><i></i> مجتمع يصنع الأثر</span>
@@ -199,12 +253,12 @@
           </div>
         </aside>
         <section class="auth-card" aria-labelledby="authTitle">
-          <a class="brand auth-brand" id="authBrandHome" href="#home" aria-label="منصة الوحدة التطوعية، الرئيسية">
-            <img class="brand-mark-img" src="logo-mark.png" alt="" width="370" height="136" aria-hidden="true" />
-            <span class="brand-copy"><strong>الوحدة التطوعية</strong><small>Nabd Volunteering Association</small></span>
+          <a class="brand auth-brand" id="authBrandHome" href="#home" aria-label="منصة وحدة التطوع، الرئيسية">
+            <img class="brand-mark-img" src="logo-mark.png?v=2" alt="" width="400" height="335" aria-hidden="true" />
+            <span class="brand-copy"><strong>وحدة التطوع</strong><small>منصة إدارة العمل التطوعي</small></span>
           </a>
           <span class="auth-kicker">مجتمع يصنع الأثر</span>
-          <h1 id="authTitle">أهلًا بك في منصة الوحدة التطوعية</h1>
+          <h1 id="authTitle">أهلًا بك في منصة وحدة التطوع</h1>
           <p class="auth-subtitle">سجّل دخولك لمتابعة فرصك ومشاركاتك التطوعية.</p>
           <a class="auth-home-link" id="authHomeButton" href="#home">← العودة للرئيسية</a>
         <form id="loginForm" class="auth-form">
@@ -224,7 +278,7 @@
           <label class="field-label" for="registerName">الاسم الكامل</label>
           <input id="registerName" class="dialog-input" autocomplete="name" placeholder="اكتب اسمك الكامل" required />
           <label class="field-label" for="registerUsername">اسم المستخدم</label>
-          <input id="registerUsername" class="dialog-input" type="text" autocomplete="username" minlength="3" maxlength="32" pattern="[A-Za-z0-9._\-]{3,32}" aria-describedby="registerUsernameHelp" required />
+          <input id="registerUsername" class="dialog-input" type="text" autocomplete="username" minlength="3" maxlength="32" pattern="[A-Za-z0-9._\-]{3,32}" aria-describedby="registerUsernameHelp" placeholder="مثال: ahmed.ali" dir="ltr" required />
           <small id="registerUsernameHelp">من 3 إلى 32 خانة: أحرف إنجليزية أو أرقام أو . أو _ أو -</small>
           <label class="field-label" for="registerEmail">البريد الإلكتروني</label>
           <input id="registerEmail" class="dialog-input" type="email" autocomplete="email" placeholder="name@example.com" required />
