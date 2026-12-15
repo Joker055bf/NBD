@@ -35,6 +35,27 @@
       let sy = 0;
       let sw = image.naturalWidth;
       let sh = image.naturalHeight;
+      if (crop === "logo") {
+        // Logos (PNG, SVG, WebP...) are shown whole on a white square so no edge is cut by the circle.
+        const side = Math.max(sw, sh);
+        const size = Math.min(maxSide, side);
+        for (let attempt = 0; attempt < 6; attempt += 1) {
+          const canvas = document.createElement("canvas");
+          canvas.width = Math.round(size * (1 - attempt * 0.12));
+          canvas.height = canvas.width;
+          const context = canvas.getContext("2d");
+          context.fillStyle = "#ffffff";
+          context.fillRect(0, 0, canvas.width, canvas.height);
+          const inner = canvas.width * 0.72; // the circle shows the middle of the square
+          const scale = inner / side;
+          const w = sw * scale;
+          const h = sh * scale;
+          context.drawImage(image, (canvas.width - w) / 2, (canvas.height - h) / 2, w, h);
+          const result = canvas.toDataURL("image/jpeg", 0.85 - attempt * 0.05);
+          if (result.length <= limit) return result;
+        }
+        throw new Error("ما قدرنا نصغّر الشعار كفاية. جرّب ملف ثاني.");
+      }
       if (crop === "square") {
         const side = Math.min(sw, sh);
         sx = (sw - side) / 2;
@@ -116,7 +137,7 @@
       <div class="honor-photo-row">
         <span class="honor-photo" data-honor-photo></span>
         <input type="file" accept="image/*" hidden data-honor-file />
-        <button type="button" class="secondary-button" data-honor-pick>صورة (اختياري)</button>
+        <button type="button" class="secondary-button" data-honor-pick>صورة أو شعار (اختياري)</button>
         <button type="button" class="secondary-button is-danger-text" data-honor-unpick hidden>إزالة</button>
       </div>`;
     card.querySelector("strong").textContent = honor.title;
@@ -125,7 +146,10 @@
     card.querySelector("[data-honor-pick]").addEventListener("click", () => file.click());
     file.addEventListener("change", async () => {
       try {
-        pendingImages[honor.key] = await shrinkImage(file.files[0], { maxSide: 360, limit: 190000, crop: "square" });
+        const picked = file.files[0];
+        // Photos fill the circle; logos and transparent images are kept whole.
+        const isPhoto = /^image\/(jpeg|jpg|heic|heif)$/i.test(picked?.type || "");
+        pendingImages[honor.key] = await shrinkImage(picked, { maxSide: 360, limit: 190000, crop: isPhoto ? "square" : "logo" });
         setPhoto(card, pendingImages[honor.key]);
       } catch (error) {
         toast(error.message);
