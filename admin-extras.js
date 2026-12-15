@@ -143,12 +143,78 @@
     }
   }
 
+
+  const ACCOUNT_TYPES = {
+    admin: {
+      name: "المؤسس",
+      icon: '<svg viewBox="0 0 24 24"><path d="m3 8 4.5 4L12 5l4.5 7L21 8l-2 11H5z"/></svg>',
+      perms: ["كل الصلاحيات", "نشر المبادرات", "إدارة الحسابات والرتب", "الفرق والتقارير والشهادات", "الخطابات والأرشيف"]
+    },
+    executive: {
+      name: "الإدارة التنفيذية",
+      icon: '<svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>',
+      perms: ["ملخص الأداء العام", "إدارة رتب المستخدمين", "خطابات الإدارة التنفيذية", "الاطلاع على الأرشيف"]
+    },
+    staff: {
+      name: "إدارة العمل التطوعي",
+      icon: '<svg viewBox="0 0 24 24"><path d="M9 4h6l1 2h3v15H5V6h3z"/><path d="m9 13 2 2 4-4"/></svg>',
+      perms: ["إضافة الفرق", "قبول طلبات المشاركة", "مراجعة المبادرات والتقارير", "الساعات والشهادات", "الخطابات والأرشيف"]
+    },
+    leader: {
+      name: "قائد الفريق",
+      icon: '<svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3 20a6 6 0 0 1 12 0M16 5a3 3 0 0 1 0 6M18 20a6 6 0 0 0-3-5"/></svg>',
+      perms: ["إدارة أعضاء فريقك", "طلبات الانضمام والمشاركة", "طلب مبادرات لفريقك", "تقارير الإغلاق", "طلب الشهادات"]
+    }
+  };
+
+  function renderAccountType() {
+    const card = document.getElementById("accountTypeCard");
+    const dashboard = document.getElementById("adminDashboard");
+    const chip = document.getElementById("adminTopbarChip");
+    const sessionRole = document.getElementById("adminSessionRole");
+    const role = typeof currentRole === "string" ? currentRole : "";
+    const type = ACCOUNT_TYPES[role];
+    const signedIn = dashboard && !dashboard.hidden && type;
+    document.body.dataset.accountRole = signedIn ? role : "";
+    if (!card) return;
+    card.hidden = !signedIn;
+    sessionRole.hidden = !signedIn;
+    if (!signedIn) {
+      if (chip) chip.textContent = "بوابة الإدارة";
+      return;
+    }
+    card.dataset.role = role;
+    document.getElementById("accountTypeIcon").innerHTML = type.icon;
+    document.getElementById("accountTypeName").textContent = type.name;
+    const perms = document.getElementById("accountTypePerms");
+    perms.replaceChildren(...type.perms.map((text) => {
+      const item = document.createElement("li");
+      item.textContent = text;
+      return item;
+    }));
+    const scope = document.getElementById("accountTypeScope");
+    const teamName = role === "leader" ? document.getElementById("leaderTeamName")?.textContent.trim() : "";
+    scope.hidden = !teamName;
+    scope.textContent = teamName ? `فريق: ${teamName}` : "";
+    sessionRole.textContent = type.name;
+    sessionRole.dataset.role = role;
+    if (chip) chip.textContent = `بوابة الإدارة · ${type.name}`;
+  }
+
   function init() {
     document.querySelectorAll(".admin-dashboard .admin-table-wrap").forEach(addTableTools);
     const dashboard = document.getElementById("adminDashboard");
     if (dashboard) {
-      new MutationObserver(scheduleBadges).observe(dashboard, { attributes: true, attributeFilter: ["hidden"] });
+      new MutationObserver(() => {
+        scheduleBadges();
+        renderAccountType();
+      }).observe(dashboard, { attributes: true, attributeFilter: ["hidden"] });
     }
+    ["dashboardRoleLabel", "leaderTeamName"].forEach((id) => {
+      const node = document.getElementById(id);
+      if (node) new MutationObserver(renderAccountType).observe(node, { childList: true, characterData: true, subtree: true });
+    });
+    renderAccountType();
     scheduleBadges();
   }
 

@@ -2404,3 +2404,137 @@ html[data-theme="dark"] .admin-body .admin-back-link:hover {
   .table-tools-export { margin-inline-start: 0; }
 }
 .table-tools[hidden] { display: none; }
+
+/* ---------- Account type ---------- */
+
+.account-type-card {
+  --role: #2f7d55;
+  --role-soft: #e9f4ec;
+  display: grid;
+  grid-template-columns: auto minmax(160px, auto) 1fr;
+  align-items: center;
+  gap: 16px 18px;
+  margin: 0 0 18px;
+  padding: 16px 18px;
+  border: 1px solid var(--admin-line, #e3ebe5);
+  border-inline-start: 4px solid var(--role);
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 10px 24px -20px rgba(28, 58, 38, .45);
+}
+
+.account-type-card[hidden] { display: none; }
+.account-type-card[data-role="admin"] { --role: #8a5a12; --role-soft: #fbf1df; }
+.account-type-card[data-role="executive"] { --role: #2b5c9e; --role-soft: #e7eef9; }
+.account-type-card[data-role="staff"] { --role: #2f7d55; --role-soft: #e9f4ec; }
+.account-type-card[data-role="leader"] { --role: #b45309; --role-soft: #fdf0e1; }
+
+.account-type-icon {
+  display: grid;
+  place-items: center;
+  width: 50px;
+  height: 50px;
+  border-radius: 14px;
+  background: var(--role-soft);
+  color: var(--role);
+}
+
+.account-type-icon svg {
+  width: 24px;
+  height: 24px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.account-type-copy,
+.account-type-perms {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+
+.account-type-card small {
+  color: var(--admin-muted, #6b7a70);
+  font-size: 11.5px;
+  font-weight: 500;
+}
+
+.account-type-copy strong {
+  color: var(--role);
+  font-size: 19px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+#accountTypeScope {
+  color: #3d4f43;
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.account-type-perms {
+  padding-inline-start: 18px;
+  border-inline-start: 1px solid var(--admin-line, #e3ebe5);
+}
+
+.account-type-perms ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 4px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.account-type-perms li {
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--role-soft);
+  color: var(--role);
+  font-size: 11.5px;
+  font-weight: 600;
+}
+
+.admin-session-role {
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: #e9f4ec;
+  color: #2f7d55;
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.admin-session-role[hidden] { display: none; }
+.admin-session-role[data-role="admin"] { background: #fbf1df; color: #8a5a12; }
+.admin-session-role[data-role="executive"] { background: #e7eef9; color: #2b5c9e; }
+.admin-session-role[data-role="leader"] { background: #fdf0e1; color: #b45309; }
+
+html[data-theme="dark"] .account-type-card {
+  background: #18211c;
+  border-color: #2c3a31;
+}
+
+html[data-theme="dark"] .account-type-card[data-role] { --role-soft: rgba(255, 255, 255, .07); }
+html[data-theme="dark"] .account-type-card[data-role="admin"] { --role: #e0b45f; }
+html[data-theme="dark"] .account-type-card[data-role="executive"] { --role: #8db4ec; }
+html[data-theme="dark"] .account-type-card[data-role="staff"] { --role: #8fd1aa; }
+html[data-theme="dark"] .account-type-card[data-role="leader"] { --role: #f0a860; }
+html[data-theme="dark"] #accountTypeScope { color: #c9d8ce; }
+html[data-theme="dark"] .account-type-perms { border-color: #2c3a31; }
+
+@media (max-width: 760px) {
+  .account-type-card {
+    grid-template-columns: auto 1fr;
+  }
+  .account-type-perms {
+    grid-column: 1 / -1;
+    padding-inline-start: 0;
+    padding-top: 12px;
+    border-inline-start: 0;
+    border-top: 1px solid var(--admin-line, #e3ebe5);
+  }
+}

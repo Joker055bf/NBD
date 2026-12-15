@@ -22,7 +22,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="styles.css?v=3" />
-    <link rel="stylesheet" href="admin-theme.css?v=6" />
+    <link rel="stylesheet" href="admin-theme.css?v=7" />
     <script defer src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
     <script defer src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
     <script defer src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
@@ -31,7 +31,7 @@
     <script defer src="firebase-config.js"></script>
     <script defer src="certificate-pdf.js?v=2"></script>
     <script defer src="admin.js?v=6"></script>
-    <script defer src="admin-extras.js?v=2"></script>
+    <script defer src="admin-extras.js?v=3"></script>
   </head>
   <body class="admin-body">
     <header class="admin-topbar">
@@ -39,7 +39,7 @@
         <img class="brand-mark-img" src="logo-mark.png?v=2" alt="" width="400" height="335" aria-hidden="true" />
         <span class="brand-copy"><strong>وحدة التطوع</strong><small>منصة إدارة العمل التطوعي</small></span>
       </a>
-      <span class="admin-topbar-chip">بوابة الإدارة</span>
+      <span class="admin-topbar-chip" id="adminTopbarChip">بوابة الإدارة</span>
       <a href="https://nbda-1ee36.web.app/" class="admin-back-link">العودة للموقع العام <span>←</span></a>
       <button type="button" class="admin-settings-button" id="adminSettingsButton" data-i18n-label="الإعدادات" aria-label="الإعدادات">
         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h0a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h0a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v0a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>
@@ -93,7 +93,19 @@
             </div>
           </nav>
           <div class="dashboard-heading-copy"><span class="section-kicker" id="dashboardRoleLabel">إدارة الجمعية</span><h1>لوحة التحكم</h1><p id="dashboardRoleDescription">إدارة المبادرات والحسابات وطلبات المشاركة.</p></div>
-          <div class="admin-session"><span class="admin-session-name" id="adminSessionName"></span><button type="button" id="adminLogoutButton">تسجيل الخروج</button></div>
+          <div class="admin-session"><span class="admin-session-name" id="adminSessionName"></span><span class="admin-session-role" id="adminSessionRole" hidden></span><button type="button" id="adminLogoutButton">تسجيل الخروج</button></div>
+        </div>
+        <div class="account-type-card" id="accountTypeCard" hidden>
+          <span class="account-type-icon" id="accountTypeIcon" aria-hidden="true"></span>
+          <div class="account-type-copy">
+            <small>نوع الحساب</small>
+            <strong id="accountTypeName"></strong>
+            <span id="accountTypeScope" hidden></span>
+          </div>
+          <div class="account-type-perms">
+            <small>صلاحياتك</small>
+            <ul id="accountTypePerms"></ul>
+          </div>
         </div>
         <section class="admin-stat-row" data-role-panel="admin" aria-label="ملخص إداري">
           <article>
