@@ -732,9 +732,9 @@ function errorMessage(error) {
     "functions/already-exists": "اسم المستخدم مستخدم مسبقًا.",
     "functions/unauthenticated": "اسم المستخدم أو كلمة المرور غير صحيحة.",
     "functions/invalid-argument": "تحقق من البيانات المدخلة.",
-    "functions/internal": "تعذر إكمال العملية بسبب إعدادات الخادم. تأكد من نشر دوال Firebase وتهيئة أسماء المستخدمين.",
-    internal: "تعذر إكمال العملية بسبب إعدادات الخادم. تأكد من نشر دوال Firebase وتهيئة أسماء المستخدمين.",
-    "functions/not-found": "خدمة تسجيل الدخول غير منشورة بعد. انشر دوال Firebase ثم حاول مجددًا.",
+    "functions/internal": "الدخول باسم المستخدم غير مفعّل حاليًا. استخدم بريدك الإلكتروني.",
+    internal: "الدخول باسم المستخدم غير مفعّل حاليًا. استخدم بريدك الإلكتروني.",
+    "functions/not-found": "الدخول باسم المستخدم غير مفعّل حاليًا. استخدم بريدك الإلكتروني.",
     "functions/failed-precondition": "لم تكتمل تهيئة الحسابات بعد. تواصل مع إدارة المنصة.",
     "functions/deadline-exceeded": "استغرق الطلب وقتًا أطول من المتوقع. حاول مرة أخرى.",
     "functions/unavailable": "الخدمة غير متاحة مؤقتًا. تحقق من الاتصال وحاول لاحقًا.",
@@ -806,7 +806,8 @@ async function verifyAdmin(user) {
         showToast(`توجد حسابات بلا بريد إلكتروني صالح، ولم تُهيّأ أسماؤها: ${result.data.skipped}.`);
       }
     } catch (error) {
-      showToast(`تعذر تهيئة أسماء المستخدمين للحسابات الحالية: ${errorMessage(error)}`);
+      // Background maintenance that needs Cloud Functions; the dashboard works without it.
+      console.warn("Username backfill is unavailable.", error);
     }
   }
   return true;
