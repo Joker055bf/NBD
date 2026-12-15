@@ -248,7 +248,7 @@ service cloud.firestore {
           || isVolunteerWorkStaff()
           || leadsTeam(resource.data.teamId)
         );
-      allow update: if leadsTeam(resource.data.teamId)
+      allow update: if (leadsTeam(resource.data.teamId) || isAdmin())
         && resource.data.status == 'pending'
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status'])
         && request.resource.data.status in ['accepted', 'rejected'];
@@ -415,7 +415,11 @@ service cloud.firestore {
             )
           )
         );
-      allow delete: if isAdmin();
+      // Admins, or the volunteer themself while the request is still pending.
+      allow delete: if isAdmin()
+        || (signedIn()
+          && resource.data.volunteerUid == request.auth.uid
+          && resource.data.status == 'pending');
     }
 
     match /reports/{reportId} {
@@ -726,7 +730,24 @@ service cloud.firestore {
         && request.resource.data.type in ['alert', 'warning']
         && exists(/databases/$(database)/documents/volunteers/$(request.resource.data.recipientUid))
         && get(/databases/$(database)/documents/volunteers/$(request.resource.data.recipientUid)).data.role == 'volunteer'
-        && get(/databases/$(database)/documents/volunteers/$(request.resource.data.recipientUid)).data.teamId == myTeamId();
+        && get(/databases/$(database)/documents/volunteers/$(request.resource.data.recipientUid)).data.teamId == myTeamId()
+        || (
+          // The founder may alert or warn any volunteer.
+          isAdmin()
+          && request.resource.data.createdBy == request.auth.uid
+          && request.resource.data.keys().hasAll([
+            'teamId', 'createdBy', 'recipientUid', 'message', 'type', 'createdAt'
+          ])
+          && request.resource.data.keys().hasOnly([
+            'teamId', 'createdBy', 'recipientUid', 'message', 'type', 'createdAt'
+          ])
+          && request.resource.data.teamId is string
+          && request.resource.data.recipientUid is string
+          && request.resource.data.message is string
+          && request.resource.data.message.size() <= 2000
+          && request.resource.data.type in ['alert', 'warning']
+          && exists(/databases/$(database)/documents/volunteers/$(request.resource.data.recipientUid))
+        );
       allow read: if isAdmin()
         || (signedIn() && resource.data.recipientUid == request.auth.uid)
         || leadsTeam(resource.data.teamId);

@@ -32,6 +32,7 @@
     <script defer src="certificate-pdf.js?v=2"></script>
     <script defer src="admin.js?v=7"></script>
     <script defer src="admin-extras.js?v=4"></script>
+    <script defer src="admin-founder.js?v=1"></script>
   </head>
   <body class="admin-body">
     <header class="admin-topbar">
@@ -162,6 +163,22 @@
             <button type="button" class="admin-filter-button" data-initiative-filter="deleted">المحذوفة</button>
           </div>
           <div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>المبادرة</th><th>الفريق</th><th>الموعد</th><th>الحالة</th><th>النشر</th><th>الإجراء</th></tr></thead><tbody id="adminInitiativeRows"></tbody></table><p class="admin-empty" id="initiativesEmpty">لا توجد مبادرات محفوظة.</p></div>
+        </section>
+
+        <section class="role-dashboard-grid founder-control-grid" data-role-panel="admin">
+          <article class="admin-panel" id="founderJoinRequestsPanel">
+            <div class="admin-panel-heading"><div><h2>طلبات الانضمام لكل الفرق</h2><p>اقبل أو ارفض طلبات الانضمام لأي فريق بدل قائده.</p></div></div>
+            <div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>المتطوع</th><th>الفريق</th><th>الحالة</th><th>الإجراء</th></tr></thead><tbody id="founderJoinRequestRows"></tbody></table><p class="admin-empty" id="founderJoinRequestsEmpty">لا توجد طلبات انضمام.</p></div>
+          </article>
+          <article class="admin-panel" id="founderNotificationPanel">
+            <div class="admin-panel-heading"><div><h2>تنبيه أو تحذير لأي متطوع</h2><p>يوصل للمتطوع في صفحته على الموقع العام.</p></div></div>
+            <form id="founderNotificationForm" class="role-form-grid">
+              <label class="field-label role-field-full">المتطوع<select class="dialog-input" name="recipientUid" id="founderNotificationRecipient" required></select></label>
+              <label class="field-label">النوع<select class="dialog-input" name="type" required><option value="alert">تنبيه</option><option value="warning">تحذير</option></select></label>
+              <label class="field-label role-field-full">النص<textarea class="dialog-input" name="message" rows="3" maxlength="2000" required></textarea></label>
+              <button class="primary-button auth-submit" type="submit">إرسال</button>
+            </form>
+          </article>
         </section>
 
         <section class="role-dashboard-grid" data-role-panel="leader">

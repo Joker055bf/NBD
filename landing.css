@@ -395,3 +395,22 @@ html { scroll-behavior: smooth; scroll-padding-top: 104px; }
 @media (max-width: 760px) {
   .site .member-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+
+.site .participation-status-cell { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+
+.site .record-cancel-button {
+  min-height: 28px;
+  padding: 0 10px;
+  border: 1px solid oklch(0.88 0.04 30);
+  border-radius: 999px;
+  background: #fff;
+  color: oklch(0.5 0.14 30);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background .16s ease;
+}
+
+.site .record-cancel-button:hover { background: oklch(0.97 0.02 30); }
+.site .record-cancel-button:disabled { opacity: .6; cursor: default; }

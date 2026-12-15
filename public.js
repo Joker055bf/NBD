@@ -471,7 +471,7 @@ async function renderMyParticipation() {
     (b.createdAt?.toMillis?.() || 0) - (a.createdAt?.toMillis?.() || 0)
   );
   const titles = await Promise.all(requests.map((request) =>
-    request.initiativeTitle ? request.initiativeTitle : resolveInitiativeTitle(request.initiativeId)
+    request.initiativeName || request.initiativeTitle || resolveInitiativeTitle(request.initiativeId)
   ));
   rows.replaceChildren();
   empty.hidden = requests.length > 0;
@@ -481,10 +481,19 @@ async function renderMyParticipation() {
     const title = document.createElement("td");
     title.textContent = titles[index] || "فرصة تطوعية";
     const statusCell = document.createElement("td");
+    statusCell.className = "participation-status-cell";
     const badge = document.createElement("span");
     badge.className = `record-badge record-badge-${status}`;
     badge.textContent = participationStatusLabels[status] || status;
     statusCell.append(badge);
+    if (status === "pending" && request.id) {
+      const cancel = document.createElement("button");
+      cancel.type = "button";
+      cancel.className = "record-cancel-button";
+      cancel.textContent = "إلغاء الطلب";
+      cancel.addEventListener("click", () => cancelParticipationRequest(request, titles[index], cancel));
+      statusCell.append(cancel);
+    }
     const date = document.createElement("td");
     date.textContent = formatDateValue(request.createdAt);
     row.append(title, statusCell, date);
@@ -492,6 +501,22 @@ async function renderMyParticipation() {
   });
   document.getElementById("mySummaryAccepted").textContent =
     String(requests.filter((request) => request.status === "accepted").length);
+}
+
+async function cancelParticipationRequest(request, title, button) {
+  if (!requireFirebase() || !currentUser) return;
+  if (!window.confirm(`إلغاء طلب مشاركتك في "${title || "هذه الفرصة"}"؟\nتقدر تسجل فيها مرة ثانية ما دام التسجيل مفتوح.`)) return;
+  button.disabled = true;
+  button.textContent = "جارٍ الإلغاء...";
+  try {
+    await db.collection("participationRequests").doc(request.id).delete();
+    showToast("تم إلغاء طلب المشاركة.");
+    await loadMyParticipationRequests(currentUser);
+  } catch (error) {
+    button.disabled = false;
+    button.textContent = "إلغاء الطلب";
+    showToast(firebaseError(error));
+  }
 }
 
 async function renderMySummaryTeam() {
