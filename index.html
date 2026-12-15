@@ -24,14 +24,14 @@
     />
     <link rel="stylesheet" href="styles.css?v=20261215a" />
     <link rel="stylesheet" href="public-theme.css?v=20261215a" />
-    <link rel="stylesheet" href="landing.css?v=20261216g" />
+    <link rel="stylesheet" href="landing.css?v=20261216h" />
     <script defer src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
     <script defer src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
     <script defer src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
     <script defer src="https://www.gstatic.com/firebasejs/10.14.1/firebase-functions-compat.js"></script>
     <script defer src="firebase-config.js?v=20261215a"></script>
     <script defer src="certificate-pdf.js?v=20261215a"></script>
-    <script defer src="public.js?v=20261216e"></script>
+    <script defer src="public.js?v=20261216h"></script>
   </head>
   <body>
     <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
@@ -145,7 +145,7 @@
           <div class="opportunity-filters" id="opportunityFilters" hidden>
             <label class="filter-search"><span class="sr-only">ابحث في الفرص</span><input type="search" id="opportunitySearch" placeholder="ابحث باسم الفرصة أو المكان أو الفريق" /></label>
             <label><span class="sr-only">المجال</span><select id="opportunityCategory"><option value="">كل المجالات</option></select></label>
-            <label><span class="sr-only">الموعد</span><select id="opportunityWhen"><option value="">كل المواعيد</option><option value="week">خلال أسبوع</option><option value="month">خلال شهر</option></select></label>
+            <label><span class="sr-only">الموعد</span><select id="opportunityWhen"><option value="">كل المواعيد</option><option value="soon">عاجلة (خلال 3 أيام)</option><option value="week">خلال أسبوع</option><option value="month">خلال شهر</option></select></label>
           </div>
           <p class="opportunity-no-match" id="opportunityNoMatch" hidden>ما فيه فرص تطابق بحثك. جرّب كلمات أو مجال ثاني.</p>
           <div class="public-initiative-grid" id="publicInitiativeGrid">
@@ -209,6 +209,10 @@
               <div class="member-summary-item"><span>مشاركات مقبولة</span><strong id="mySummaryAccepted">0</strong></div>
               <div class="member-summary-item"><span>فريقك</span><strong id="mySummaryTeam">—</strong><button type="button" class="leave-team-button" id="leaveTeamButton" hidden>مغادرة الفريق</button></div>
             </div>
+            <article class="member-record-card member-badges">
+              <div class="member-record-heading"><h3>أوسمتك</h3><p id="myBadgesHint">كل مشاركة وساعة تقربك من وسام جديد.</p></div>
+              <ul class="badge-list" id="myBadges"></ul>
+            </article>
             <article class="member-record-card member-upcoming">
               <div class="member-record-heading"><h3>مشاركاتي القادمة</h3><p>الفرص اللي انقبلت فيها، مرتبة حسب الموعد.</p></div>
               <ul class="upcoming-list" id="myUpcomingList"></ul>
@@ -431,6 +435,9 @@
           </select>
           <label class="field-label" for="volunteerProfileNationality">الجنسية</label>
           <input class="dialog-input" id="volunteerProfileNationality" maxlength="80" />
+          <fieldset class="interest-picker" id="volunteerInterests">
+            <legend class="field-label">المجالات اللي تهمك <small>نقترح لك الفرص المناسبة</small></legend>
+          </fieldset>
           <button class="primary-button auth-submit" type="submit">حفظ البيانات الشخصية</button>
         </form>
         <section class="volunteer-credentials-form" aria-labelledby="volunteerCredentialsTitle">

@@ -145,3 +145,105 @@
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
   else init();
 })();
+
+
+// Volunteer ratings of opportunities, grouped per opportunity.
+(function () {
+  const ROLES = ["admin", "staff", "executive"];
+  let loadedFor = "";
+  const role = () => (typeof currentRole === "string" ? currentRole : "");
+
+  function panel() {
+    let element = document.getElementById("feedbackPanel");
+    if (element) return element;
+    element = document.createElement("article");
+    element.className = "admin-panel feedback-panel";
+    element.id = "feedbackPanel";
+    element.hidden = true;
+    element.innerHTML = `
+      <div class="admin-panel-heading"><div><h2>تقييمات المتطوعين للفرص</h2><p>بعد ما تخلص الفرصة، يقيّمها المتطوع من 5 نجوم ويكتب ملاحظاته. استفد منها في تحسين الفرص الجاية.</p></div>
+        <button type="button" class="secondary-button" data-feedback-refresh>تحديث</button></div>
+      <div class="feedback-summary" data-feedback-summary></div>
+      <p class="admin-empty" data-feedback-empty>ما وصلت تقييمات بعد.</p>`;
+    const anchor = document.getElementById("contactInboxPanel") || document.getElementById("honorsPanel") || document.getElementById("hoursStatsPanel");
+    anchor?.after(element);
+    element.querySelector("[data-feedback-refresh]").addEventListener("click", () => load(true));
+    return element;
+  }
+
+  const stars = (value) => "★".repeat(Math.round(value)) + "☆".repeat(5 - Math.round(value));
+
+  async function load(force = false) {
+    const element = panel();
+    const dashboard = document.getElementById("adminDashboard");
+    const allowed = dashboard && !dashboard.hidden && ROLES.includes(role())
+      && typeof signedInAdmin !== "undefined" && signedInAdmin && typeof db !== "undefined";
+    element.hidden = !allowed;
+    if (!allowed) { loadedFor = ""; return; }
+    const key = `${signedInAdmin.uid}:${role()}`;
+    if (!force && loadedFor === key) return;
+    loadedFor = key;
+    try {
+      const snapshot = await db.collection("initiativeFeedback").orderBy("createdAt", "desc").limit(300).get();
+      render(snapshot.docs.map((item) => item.data()));
+    } catch (error) {
+      console.warn("Feedback could not be loaded.", error);
+      loadedFor = "";
+    }
+  }
+
+  function render(items) {
+    const element = panel();
+    const box = element.querySelector("[data-feedback-summary]");
+    element.querySelector("[data-feedback-empty]").hidden = items.length > 0;
+    const groups = new Map();
+    items.forEach((item) => {
+      const group = groups.get(item.initiativeId) || { name: item.initiativeName || "فرصة تطوعية", ratings: [], comments: [] };
+      group.ratings.push(Number(item.rating) || 0);
+      if (item.comment) group.comments.push({ text: item.comment, rating: item.rating, who: item.volunteerName || "متطوع" });
+      groups.set(item.initiativeId, group);
+    });
+    box.replaceChildren(...[...groups.values()].map((group) => {
+      const average = group.ratings.reduce((a, b) => a + b, 0) / group.ratings.length;
+      const card = document.createElement("details");
+      card.className = "feedback-card";
+      const summary = document.createElement("summary");
+      const name = document.createElement("strong");
+      name.textContent = group.name;
+      const score = document.createElement("span");
+      score.className = "feedback-score";
+      score.textContent = `${stars(average)} ${average.toFixed(1)}`;
+      const count = document.createElement("small");
+      count.textContent = `${group.ratings.length} تقييم · ${group.comments.length} ملاحظة`;
+      summary.append(name, score, count);
+      card.append(summary);
+      group.comments.forEach((comment) => {
+        const line = document.createElement("p");
+        line.className = "feedback-comment";
+        line.textContent = `${"★".repeat(comment.rating)} — ${comment.text} (${comment.who})`;
+        card.append(line);
+      });
+      if (!group.comments.length) {
+        const none = document.createElement("p");
+        none.className = "feedback-comment";
+        none.textContent = "ما فيه ملاحظات مكتوبة.";
+        card.append(none);
+      }
+      return card;
+    }));
+  }
+
+  function init() {
+    const dashboard = document.getElementById("adminDashboard");
+    if (!dashboard) return;
+    const refresh = () => setTimeout(() => load(), 500);
+    new MutationObserver(refresh).observe(dashboard, { attributes: true, attributeFilter: ["hidden"] });
+    const label = document.getElementById("dashboardRoleLabel");
+    if (label) new MutationObserver(refresh).observe(label, { childList: true, characterData: true, subtree: true });
+    refresh();
+  }
+
+  window.NabdFeedback = { reload: () => load(true) };
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
+  else init();
+})();

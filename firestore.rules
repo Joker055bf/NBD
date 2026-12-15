@@ -145,7 +145,10 @@ service cloud.firestore {
           signedIn()
           && request.auth.uid == volunteerId
           && request.resource.data.diff(resource.data).affectedKeys()
-            .hasOnly(['displayName', 'email', 'phone', 'gender', 'nationality'])
+            .hasOnly(['displayName', 'email', 'phone', 'gender', 'nationality', 'interests'])
+          && (!('interests' in request.resource.data)
+            || (request.resource.data.interests is list
+              && request.resource.data.interests.size() <= 10))
           && (!('displayName' in request.resource.data)
             || (request.resource.data.displayName is string
               && request.resource.data.displayName.size() >= 2
@@ -168,6 +171,15 @@ service cloud.firestore {
           && resource.data.role == request.resource.data.role
           && (!('teamId' in resource.data) || resource.data.teamId == myTeamId())
           && request.resource.data.teamId == myTeamId()
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['teamId'])
+        )
+        || (
+          // A volunteer may leave their own team.
+          signedIn()
+          && request.auth.uid == volunteerId
+          && resource.data.role == 'volunteer'
+          && ('teamId' in resource.data)
+          && !('teamId' in request.resource.data)
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['teamId'])
         )
         || (
@@ -219,6 +231,13 @@ service cloud.firestore {
               && getAfter(/databases/$(database)/documents/volunteers/$(request.resource.data.leaderUid)).data.teamId == teamId
             )
           )
+        )
+        || (
+          // A team leader may update their own team's description.
+          leadsTeam(teamId)
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['description'])
+          && request.resource.data.description is string
+          && request.resource.data.description.size() <= 500
         );
       allow delete: if isAdmin();
     }
@@ -305,6 +324,24 @@ service cloud.firestore {
       allow delete: if isAdmin();
     }
 
+    // A small JPEG stored inline (resized in the browser), at most ~450 KB.
+    // An animated GIF is kept as-is, so it gets a little more room (still under the 1 MiB document limit).
+    // A video is stored as an https link (YouTube or a direct video file).
+    function validCoverImage(data) {
+      return (!('coverImage' in data)
+          || data.coverImage == ''
+          || (data.coverImage is string
+            && ((data.coverImage.size() <= 450000
+                && data.coverImage.matches('^data:image/jpeg;base64,[A-Za-z0-9+/=]+$'))
+              || (data.coverImage.size() <= 700000
+                && data.coverImage.matches('^data:image/gif;base64,[A-Za-z0-9+/=]+$')))))
+        && (!('coverVideo' in data)
+          || data.coverVideo == ''
+          || (data.coverVideo is string
+            && data.coverVideo.size() <= 500
+            && data.coverVideo.matches('^https://[^\\s"<>]+$')));
+    }
+
     match /initiatives/{initiativeId} {
       allow read: if resource.data.published == true
         || isAdmin()
@@ -321,8 +358,9 @@ service cloud.firestore {
           'title', 'description', 'category', 'date', 'location', 'hours',
           'status', 'published', 'createdBy', 'createdAt', 'teamId', 'teamName',
           'leaderUid', 'requiredVolunteers', 'tasks', 'attachments',
-          'approvedRequestId'
+          'approvedRequestId', 'time', 'coverImage', 'coverVideo'
         ])
+        && validCoverImage(request.resource.data)
         || (
           isVolunteerWorkStaff()
           && request.resource.data.keys().hasAll([
@@ -334,7 +372,7 @@ service cloud.firestore {
             'title', 'description', 'category', 'date', 'location', 'hours',
             'status', 'published', 'createdBy', 'createdAt', 'teamId', 'teamName',
             'leaderUid', 'requiredVolunteers', 'tasks', 'attachments',
-            'approvedRequestId'
+            'approvedRequestId', 'time'
           ])
           && request.resource.data.createdBy == request.auth.uid
           && request.resource.data.status == 'approved'
@@ -348,8 +386,15 @@ service cloud.firestore {
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
             'title', 'description', 'category', 'date', 'location', 'hours',
             'status', 'published', 'teamId', 'teamName', 'leaderUid',
-            'requiredVolunteers', 'tasks', 'attachments'
+            'requiredVolunteers', 'tasks', 'attachments', 'time', 'coverImage', 'coverVideo'
           ])
+          && validCoverImage(request.resource.data)
+        )
+        || (
+          // The executive office and the team's leader may set or remove the cover picture.
+          (isExecutive() || leadsTeam(resource.data.teamId))
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['coverImage', 'coverVideo'])
+          && validCoverImage(request.resource.data)
         )
         || (
           leadsTeam(resource.data.teamId)
@@ -362,6 +407,14 @@ service cloud.firestore {
               && request.resource.data.status == 'closed'
               && request.resource.data.published == false)
           )
+        )
+        || (
+          // Head of volunteer work may pause or resume an open opportunity.
+          isVolunteerWorkStaff()
+          && resource.data.status == 'open'
+          && request.resource.data.status == 'open'
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['published'])
+          && request.resource.data.published is bool
         );
       allow delete: if isAdmin();
     }
@@ -739,8 +792,27 @@ service cloud.firestore {
         && get(/databases/$(database)/documents/volunteers/$(request.resource.data.recipientUid)).data.role == 'volunteer'
         && get(/databases/$(database)/documents/volunteers/$(request.resource.data.recipientUid)).data.teamId == myTeamId()
         || (
-          // The founder may alert or warn any volunteer.
-          isAdmin()
+          // A team leader may remind volunteers accepted in one of their team's initiatives.
+          isTeamLeader()
+          && request.resource.data.createdBy == request.auth.uid
+          && request.resource.data.teamId == myTeamId()
+          && request.resource.data.keys().hasAll([
+            'teamId', 'createdBy', 'recipientUid', 'message', 'type', 'createdAt', 'participationRequestId'
+          ])
+          && request.resource.data.keys().hasOnly([
+            'teamId', 'createdBy', 'recipientUid', 'message', 'type', 'createdAt', 'participationRequestId'
+          ])
+          && request.resource.data.message is string
+          && request.resource.data.message.size() <= 2000
+          && request.resource.data.type == 'alert'
+          && exists(/databases/$(database)/documents/participationRequests/$(request.resource.data.participationRequestId))
+          && get(/databases/$(database)/documents/participationRequests/$(request.resource.data.participationRequestId)).data.volunteerUid == request.resource.data.recipientUid
+          && get(/databases/$(database)/documents/participationRequests/$(request.resource.data.participationRequestId)).data.status == 'accepted'
+          && get(/databases/$(database)/documents/initiatives/$(get(/databases/$(database)/documents/participationRequests/$(request.resource.data.participationRequestId)).data.initiativeId)).data.teamId == myTeamId()
+        )
+        || (
+          // The founder and the head of volunteer work may alert or warn any volunteer.
+          (isAdmin() || isVolunteerWorkStaff())
           && request.resource.data.createdBy == request.auth.uid
           && request.resource.data.keys().hasAll([
             'teamId', 'createdBy', 'recipientUid', 'message', 'type', 'createdAt'
@@ -758,7 +830,125 @@ service cloud.firestore {
       allow read: if isAdmin()
         || (signedIn() && resource.data.recipientUid == request.auth.uid)
         || leadsTeam(resource.data.teamId);
+      // The recipient may mark a notification as read.
+      allow update: if signedIn()
+        && resource.data.recipientUid == request.auth.uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['readAt'])
+        && request.resource.data.readAt == request.time;
       allow delete: if isAdmin();
+    }
+
+    // Honor board shown to visitors: best team, best volunteer, best initiatives team.
+    function validHonor(data, key) {
+      return !(key in data)
+        || (data[key] is map
+          && data[key].keys().hasOnly(['name', 'reason', 'image'])
+          && data[key].name is string
+          && data[key].name.size() <= 120
+          && (!('reason' in data[key])
+            || (data[key].reason is string && data[key].reason.size() <= 400))
+          && (!('image' in data[key])
+            || data[key].image == ''
+            || (data[key].image is string
+              && data[key].image.size() <= 200000
+              && data[key].image.matches('^data:image/jpeg;base64,[A-Za-z0-9+/=]+$'))));
+    }
+
+    match /publicHighlights/{docId} {
+      allow read: if docId == 'current';
+      allow write: if docId == 'current'
+        && (isAdmin() || isVolunteerWorkStaff() || isExecutive())
+        && request.resource.data.keys().hasOnly([
+          'period', 'bestTeam', 'bestVolunteer', 'bestInitiativeTeam', 'updatedAt', 'updatedBy'
+        ])
+        && request.resource.data.updatedBy == request.auth.uid
+        && request.resource.data.updatedAt == request.time
+        && (!('period' in request.resource.data)
+          || (request.resource.data.period is string && request.resource.data.period.size() <= 60))
+        && validHonor(request.resource.data, 'bestTeam')
+        && validHonor(request.resource.data, 'bestVolunteer')
+        && validHonor(request.resource.data, 'bestInitiativeTeam');
+    }
+
+    // Public photo gallery of initiatives. Team leaders may add photos for their own team.
+    match /galleryPhotos/{photoId} {
+      allow read: if true;
+      allow create: if signedIn()
+        && (isAdmin() || isVolunteerWorkStaff() || isExecutive()
+          || (isTeamLeader() && request.resource.data.teamId == myTeamId()))
+        && request.resource.data.keys().hasAll(['image', 'createdBy', 'createdAt'])
+        && request.resource.data.keys().hasOnly([
+          'image', 'caption', 'initiativeTitle', 'teamId', 'teamName', 'createdBy', 'createdAt'
+        ])
+        && request.resource.data.createdBy == request.auth.uid
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.image is string
+        && request.resource.data.image.size() <= 450000
+        && request.resource.data.image.matches('^data:image/jpeg;base64,[A-Za-z0-9+/=]+$')
+        && (!('caption' in request.resource.data)
+          || (request.resource.data.caption is string && request.resource.data.caption.size() <= 200))
+        && (!('initiativeTitle' in request.resource.data)
+          || (request.resource.data.initiativeTitle is string && request.resource.data.initiativeTitle.size() <= 160))
+        && (!('teamName' in request.resource.data)
+          || (request.resource.data.teamName is string && request.resource.data.teamName.size() <= 120));
+      allow delete: if isAdmin() || isVolunteerWorkStaff() || isExecutive()
+        || (signedIn() && resource.data.createdBy == request.auth.uid);
+    }
+
+    // A volunteer's rating of an opportunity they took part in. One per participation.
+    match /initiativeFeedback/{participationRequestId} {
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['initiativeId', 'initiativeName', 'volunteerUid', 'volunteerName', 'rating', 'comment', 'createdAt'])
+        && request.resource.data.keys().hasAll(['initiativeId', 'volunteerUid', 'rating', 'createdAt'])
+        && request.resource.data.volunteerUid == request.auth.uid
+        && request.resource.data.rating is int
+        && request.resource.data.rating >= 1 && request.resource.data.rating <= 5
+        && (!('comment' in request.resource.data)
+          || (request.resource.data.comment is string && request.resource.data.comment.size() <= 400))
+        && (!('initiativeName' in request.resource.data)
+          || (request.resource.data.initiativeName is string && request.resource.data.initiativeName.size() <= 200))
+        && (!('volunteerName' in request.resource.data)
+          || (request.resource.data.volunteerName is string && request.resource.data.volunteerName.size() <= 100))
+        && request.resource.data.createdAt == request.time
+        && exists(/databases/$(database)/documents/participationRequests/$(participationRequestId))
+        && get(/databases/$(database)/documents/participationRequests/$(participationRequestId)).data.status == 'accepted'
+        && get(/databases/$(database)/documents/participationRequests/$(participationRequestId)).data.volunteerUid == request.auth.uid
+        && get(/databases/$(database)/documents/participationRequests/$(participationRequestId)).data.initiativeId == request.resource.data.initiativeId;
+      allow read: if signedIn()
+        && (resource.data.volunteerUid == request.auth.uid || canReadAllOperationalData());
+      allow delete: if isAdmin();
+    }
+
+    // Messages from the public contact form. Anyone may send; only the management can read them.
+    match /contactMessages/{messageId} {
+      allow create: if request.resource.data.keys().hasOnly(['name', 'email', 'message', 'status', 'createdAt'])
+        && request.resource.data.keys().hasAll(['name', 'email', 'message', 'status', 'createdAt'])
+        && request.resource.data.name is string
+        && request.resource.data.name.size() >= 2 && request.resource.data.name.size() <= 80
+        && request.resource.data.email is string
+        && request.resource.data.email.size() <= 120
+        && request.resource.data.email.matches('^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$')
+        && request.resource.data.message is string
+        && request.resource.data.message.size() >= 10 && request.resource.data.message.size() <= 1500
+        && request.resource.data.status == 'new'
+        && request.resource.data.createdAt == request.time;
+      allow read, delete: if isAdmin() || isVolunteerWorkStaff() || isExecutive();
+      allow update: if (isAdmin() || isVolunteerWorkStaff() || isExecutive())
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status'])
+        && request.resource.data.status in ['new', 'done'];
+    }
+
+    // Aggregate impact numbers shown to visitors. Written by staff roles from the statistics panel.
+    match /publicStats/{statId} {
+      allow read: if statId == 'summary';
+      allow write: if statId == 'summary'
+        && (isAdmin() || isVolunteerWorkStaff() || isExecutive())
+        && request.resource.data.keys().hasOnly(['hours', 'volunteers', 'initiatives', 'teams', 'updatedAt'])
+        && request.resource.data.hours is number && request.resource.data.hours >= 0
+        && request.resource.data.volunteers is int && request.resource.data.volunteers >= 0
+        && request.resource.data.initiatives is int && request.resource.data.initiatives >= 0
+        && request.resource.data.teams is int && request.resource.data.teams >= 0
+        && request.resource.data.updatedAt == request.time;
     }
   }
 }

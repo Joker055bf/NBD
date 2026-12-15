@@ -346,6 +346,7 @@ function openVolunteerSettings() {
   document.getElementById("volunteerProfilePhone").value = currentProfile.phone || "";
   document.getElementById("volunteerProfileGender").value = currentProfile.gender || "";
   document.getElementById("volunteerProfileNationality").value = currentProfile.nationality || "";
+  renderInterestPicker();
   document.getElementById("volunteerUsername").value = currentProfile.username || "";
   document.getElementById("volunteerNewUsername").value = currentProfile.username || "";
   document.getElementById("volunteerUsernamePassword").value = "";
@@ -511,6 +512,7 @@ async function renderMyParticipation() {
   const rows = document.getElementById("myParticipationRows");
   const empty = document.getElementById("myParticipationEmpty");
   if (!rows) return;
+  await loadMyFeedback();
   const requests = [...myParticipationRequests].sort((a, b) =>
     (b.createdAt?.toMillis?.() || 0) - (a.createdAt?.toMillis?.() || 0)
   );
@@ -544,6 +546,22 @@ async function renderMyParticipation() {
       cancel.addEventListener("click", () => cancelParticipationRequest(request, titles[index], cancel));
       statusCell.append(cancel);
     }
+    if (status === "accepted" && request.id && participationEnded(request.initiativeId)) {
+      const rated = myFeedback.get(request.id);
+      if (rated) {
+        const stars = document.createElement("small");
+        stars.className = "record-rated";
+        stars.textContent = `تقييمك: ${"★".repeat(rated.rating)}${"☆".repeat(5 - rated.rating)}`;
+        statusCell.append(stars);
+      } else {
+        const rate = document.createElement("button");
+        rate.type = "button";
+        rate.className = "record-rate-button";
+        rate.textContent = "قيّم الفرصة";
+        rate.addEventListener("click", () => openFeedbackDialog(request, titles[index]));
+        statusCell.append(rate);
+      }
+    }
     const date = document.createElement("td");
     date.textContent = formatDateValue(request.createdAt);
     row.append(title, statusCell, date);
@@ -551,6 +569,7 @@ async function renderMyParticipation() {
   });
   document.getElementById("mySummaryAccepted").textContent =
     String(requests.filter((request) => request.status === "accepted").length);
+  renderMyBadges();
   // Make sure accepted opportunities are loaded so their date and place are known.
   await Promise.all(requests
     .filter((request) => request.status === "accepted" && !findInitiative(request.initiativeId))
@@ -867,6 +886,7 @@ async function loadMyCertificates(user) {
   document.getElementById("mySummaryHours").textContent = String(
     issued.reduce((sum, item) => sum + (Number(item.data().hours) || 0), 0)
   );
+  renderMyBadges();
   certificates.forEach((item) => {
     const certificate = item.data();
     const status = certificate.status || "issued";
@@ -1268,9 +1288,11 @@ document.getElementById("volunteerProfileForm").addEventListener("submit", async
       email: currentUser.email,
       phone: phone || firebase.firestore.FieldValue.delete(),
       gender: gender || firebase.firestore.FieldValue.delete(),
-      nationality: nationality || firebase.firestore.FieldValue.delete()
+      nationality: nationality || firebase.firestore.FieldValue.delete(),
+      interests: chosenInterests()
     });
-    currentProfile = { ...currentProfile, displayName, email: currentUser.email, phone, gender, nationality };
+    currentProfile = { ...currentProfile, displayName, email: currentUser.email, phone, gender, nationality, interests: chosenInterests() };
+    if (typeof renderInitiativeGrid === "function" && publicInitiatives.length) renderInitiativeGrid();
     renderProfileReminder();
     try {
       await currentUser.updateProfile({ displayName });
@@ -1354,6 +1376,12 @@ function renderPublishedInitiative(initiative, index) {
   cover.className = `initiative-card-cover ${theme}`;
   cover.innerHTML = `<span class="cover-symbol">${symbol}</span><span class="cover-tag"></span><span class="cover-number">${String(index + 1).padStart(2, "0")}</span>`;
   cover.querySelector(".cover-tag").textContent = initiative.category || "تطوع";
+  if (isSuggested(initiative)) {
+    const suggested = document.createElement("span");
+    suggested.className = "suggested-tag";
+    suggested.textContent = "★ مقترحة لك";
+    cover.append(suggested);
+  }
   if (renderCoverVideo(cover, initiative)) {
     // A video replaces the picture.
   } else if (typeof initiative.coverImage === "string"
@@ -1536,7 +1564,7 @@ function matchesOpportunityFilters(initiative, filters) {
     const today = new Date();
     today.setHours(0, 0, 0, 0);
     const limit = new Date(today);
-    limit.setDate(limit.getDate() + (filters.when === "week" ? 7 : 31));
+    limit.setDate(limit.getDate() + ({ soon: 3, week: 7 }[filters.when] || 31));
     if (start < today || start > limit) return false;
   }
   return true;
@@ -1572,6 +1600,8 @@ function renderInitiativeGrid() {
   const filters = opportunityFilterState();
   const filtering = Boolean(filters.text || filters.category || filters.when);
   const matching = publicInitiatives.filter((initiative) => matchesOpportunityFilters(initiative, filters));
+  // Opportunities in the volunteer's chosen fields come first (stable order otherwise).
+  if (myInterests().length) matching.sort((a, b) => Number(isSuggested(b)) - Number(isSuggested(a)));
   if (noMatch) noMatch.hidden = matching.length > 0;
   const visible = showAllInitiatives || filtering ? matching : matching.slice(0, 3);
   visible.forEach((initiative, index) => {
@@ -1928,3 +1958,191 @@ document.getElementById("contactName")?.addEventListener("focus", () => {
   if (currentProfile?.displayName && !nameField.value) nameField.value = currentProfile.displayName;
   if (currentUser?.email && !emailField.value) emailField.value = currentUser.email;
 }, { once: true });
+
+
+// ---------- Interests and suggested opportunities ----------
+const INTEREST_OPTIONS = [
+  ["البيئة", ["بيئ", "تشجير", "نظاف", "زراع"]],
+  ["الصحة", ["صح", "طب", "تبرع بالدم", "إسعاف", "وعي"]],
+  ["التعليم", ["تعليم", "تعلي", "تدريب", "دورة", "مدرس"]],
+  ["المجتمع", ["مجتمع", "أسر", "حي", "خيري", "رعاية"]],
+  ["الإغاثة", ["إغاث", "سلال", "إفطار", "توزيع", "كسوة"]],
+  ["الرياضة", ["رياض", "مارثون", "ماراثون", "مشي"]],
+  ["الثقافة والفعاليات", ["ثقاف", "فعالي", "مهرجان", "معرض", "تنظيم"]],
+  ["التقنية والإعلام", ["تقن", "إعلام", "تصميم", "تصوير", "محتوى"]]
+];
+
+function myInterests() {
+  return Array.isArray(currentProfile?.interests) ? currentProfile.interests : [];
+}
+
+function isSuggested(initiative) {
+  const interests = myInterests();
+  if (!interests.length || !initiative) return false;
+  const text = [initiative.category, initiative.title, initiative.description].filter(Boolean).join(" ");
+  return INTEREST_OPTIONS.some(([name, words]) =>
+    interests.includes(name) && (text.includes(name) || words.some((word) => text.includes(word))));
+}
+
+function renderInterestPicker() {
+  const box = document.getElementById("volunteerInterests");
+  if (!box) return;
+  box.querySelectorAll("label").forEach((label) => label.remove());
+  const chosen = myInterests();
+  INTEREST_OPTIONS.forEach(([name]) => {
+    const label = document.createElement("label");
+    label.className = "interest-chip";
+    const input = document.createElement("input");
+    input.type = "checkbox";
+    input.value = name;
+    input.checked = chosen.includes(name);
+    label.append(input, document.createTextNode(name));
+    box.append(label);
+  });
+}
+
+function chosenInterests() {
+  return [...document.querySelectorAll("#volunteerInterests input:checked")].map((input) => input.value).slice(0, 10);
+}
+
+// ---------- Achievement badges ----------
+const BADGES = [
+  { id: "first", icon: "🌱", name: "أول خطوة", hint: "أول مشاركة مقبولة", test: (s) => s.accepted >= 1 },
+  { id: "team", icon: "🤝", name: "روح الفريق", hint: "انضم لفريق تطوعي", test: (s) => s.team },
+  { id: "h10", icon: "⏱️", name: "10 ساعات", hint: "10 ساعات معتمدة", test: (s) => s.hours >= 10 },
+  { id: "p5", icon: "🔥", name: "مثابر", hint: "5 مشاركات مقبولة", test: (s) => s.accepted >= 5 },
+  { id: "h25", icon: "🏅", name: "25 ساعة", hint: "25 ساعة معتمدة", test: (s) => s.hours >= 25 },
+  { id: "h50", icon: "🥇", name: "50 ساعة", hint: "50 ساعة معتمدة", test: (s) => s.hours >= 50 },
+  { id: "h100", icon: "🏆", name: "صانع أثر", hint: "100 ساعة معتمدة", test: (s) => s.hours >= 100 }
+];
+
+function renderMyBadges() {
+  const list = document.getElementById("myBadges");
+  if (!list) return;
+  const stats = {
+    hours: Number(document.getElementById("mySummaryHours")?.textContent) || 0,
+    accepted: Number(document.getElementById("mySummaryAccepted")?.textContent) || 0,
+    team: Boolean(currentProfile?.teamId)
+  };
+  const earned = BADGES.filter((badge) => badge.test(stats));
+  const next = BADGES.find((badge) => !badge.test(stats));
+  list.replaceChildren(...BADGES.map((badge) => {
+    const item = document.createElement("li");
+    const has = badge.test(stats);
+    item.className = `badge-item${has ? " is-earned" : ""}`;
+    item.title = has ? `حصلت عليه: ${badge.hint}` : `لم تحصل عليه بعد: ${badge.hint}`;
+    item.innerHTML = '<span class="badge-icon"></span><strong></strong><small></small>';
+    item.querySelector(".badge-icon").textContent = has ? badge.icon : "🔒";
+    item.querySelector("strong").textContent = badge.name;
+    item.querySelector("small").textContent = badge.hint;
+    return item;
+  }));
+  const hint = document.getElementById("myBadgesHint");
+  if (hint) {
+    hint.textContent = next
+      ? `عندك ${earned.length} من ${BADGES.length} أوسمة. الوسام الجاي: ${next.name} (${next.hint}).`
+      : "ما شاء الله! حصلت على كل الأوسمة.";
+  }
+}
+
+// ---------- Rating an opportunity after taking part ----------
+const myFeedback = new Map();
+
+async function loadMyFeedback() {
+  if (!db || !currentUser) return;
+  try {
+    const snapshot = await db.collection("initiativeFeedback").where("volunteerUid", "==", currentUser.uid).get();
+    myFeedback.clear();
+    snapshot.docs.forEach((item) => myFeedback.set(item.id, item.data()));
+  } catch (error) {
+    console.warn("Feedback could not be loaded.", error);
+  }
+}
+
+function participationEnded(initiativeId) {
+  const initiative = findInitiative(initiativeId);
+  if (!initiative) return false;
+  if (initiative.status && initiative.status !== "open") return true;
+  const start = initiativeStart(initiative);
+  return Boolean(start && start < new Date());
+}
+
+function openFeedbackDialog(request, title) {
+  let dialog = document.getElementById("feedbackDialog");
+  if (!dialog) {
+    dialog = document.createElement("dialog");
+    dialog.id = "feedbackDialog";
+    dialog.className = "feedback-dialog";
+    dialog.innerHTML = `
+      <form method="dialog" class="feedback-form">
+        <h3>قيّم الفرصة</h3>
+        <p class="feedback-title"></p>
+        <div class="feedback-stars" role="radiogroup" aria-label="التقييم"></div>
+        <label class="field-label" for="feedbackComment">ملاحظاتك (اختياري)</label>
+        <textarea class="dialog-input" id="feedbackComment" rows="3" maxlength="400" placeholder="وش عجبك؟ وش ممكن يتحسن؟"></textarea>
+        <p class="feedback-status" role="status"></p>
+        <div class="feedback-actions">
+          <button type="button" class="button button-primary" data-feedback-send>إرسال التقييم</button>
+          <button type="button" class="button" data-feedback-close>إلغاء</button>
+        </div>
+      </form>`;
+    (document.querySelector(".site") || document.body).append(dialog);
+    const stars = dialog.querySelector(".feedback-stars");
+    for (let value = 1; value <= 5; value += 1) {
+      const star = document.createElement("button");
+      star.type = "button";
+      star.className = "feedback-star";
+      star.dataset.value = String(value);
+      star.setAttribute("role", "radio");
+      star.setAttribute("aria-label", `${value} من 5`);
+      star.textContent = "★";
+      star.addEventListener("click", () => {
+        dialog.dataset.rating = String(value);
+        stars.querySelectorAll(".feedback-star").forEach((item) => {
+          const on = Number(item.dataset.value) <= value;
+          item.classList.toggle("is-on", on);
+          item.setAttribute("aria-checked", String(Number(item.dataset.value) === value));
+        });
+      });
+      stars.append(star);
+    }
+    dialog.querySelector("[data-feedback-close]").addEventListener("click", () => dialog.close());
+  }
+  dialog.dataset.rating = "";
+  dialog.querySelectorAll(".feedback-star").forEach((item) => item.classList.remove("is-on"));
+  dialog.querySelector(".feedback-title").textContent = title || "فرصة تطوعية";
+  dialog.querySelector("#feedbackComment").value = "";
+  const status = dialog.querySelector(".feedback-status");
+  status.textContent = "";
+  const send = dialog.querySelector("[data-feedback-send]");
+  send.onclick = async () => {
+    const rating = Number(dialog.dataset.rating);
+    if (!rating) {
+      status.textContent = "اختر عدد النجوم أول.";
+      return;
+    }
+    send.disabled = true;
+    try {
+      const comment = dialog.querySelector("#feedbackComment").value.trim().slice(0, 400);
+      const payload = {
+        initiativeId: request.initiativeId,
+        initiativeName: String(title || "").slice(0, 200),
+        volunteerUid: currentUser.uid,
+        volunteerName: String(currentProfile?.displayName || "").slice(0, 100),
+        rating,
+        createdAt: firebase.firestore.FieldValue.serverTimestamp()
+      };
+      if (comment) payload.comment = comment;
+      await db.collection("initiativeFeedback").doc(request.id).set(payload);
+      myFeedback.set(request.id, payload);
+      dialog.close();
+      showToast("شكرًا! وصلنا تقييمك ويساعدنا نحسّن الفرص الجاية.");
+      renderMyParticipation();
+    } catch (error) {
+      status.textContent = firebaseError(error);
+    } finally {
+      send.disabled = false;
+    }
+  };
+  dialog.showModal();
+}

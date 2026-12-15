@@ -2814,3 +2814,13 @@ html[data-theme="dark"] .gallery-admin-item figcaption { color: #d9e6dd; }
 html[data-theme="dark"] .inbox-item { background: #1b2a20; border-color: rgba(255,255,255,.1); }
 html[data-theme="dark"] .inbox-item.is-new { background: #2b2116; }
 html[data-theme="dark"] .inbox-item p { color: #d9e6dd; }
+
+/* Volunteer feedback */
+.feedback-summary { display: grid; gap: 8px; }
+.feedback-card { border: 1px solid rgba(43, 61, 49, .12); border-radius: 14px; background: #fff; }
+.feedback-card summary { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; padding: 12px 16px; cursor: pointer; }
+.feedback-card summary strong { font-size: 14.5px; }
+.feedback-score { color: #d39a00; font-weight: 700; letter-spacing: 1px; }
+.feedback-card summary small { color: #6b7a70; margin-inline-start: auto; }
+.feedback-comment { margin: 0; padding: 8px 16px; border-top: 1px solid rgba(43, 61, 49, .08); font-size: 13.5px; line-height: 1.8; }
+html[data-theme="dark"] .feedback-card { background: #1b2a20; border-color: rgba(255,255,255,.1); }
