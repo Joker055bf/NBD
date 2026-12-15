@@ -8,6 +8,27 @@ if (auth && typeof auth.setPersistence === "function") {
   } catch (error) {}
 }
 const db = firebaseReady ? firebase.firestore() : null;
+// "Remember me on this device": keep the session after the browser closes, and pre-fill the last sign-in name.
+const REMEMBER_KEY = "nbd-last-login";
+function applyRememberChoice(remember) {
+  if (!auth?.setPersistence) return Promise.resolve();
+  const modes = firebase.auth.Auth?.Persistence || {};
+  return auth.setPersistence(remember ? (modes.LOCAL || "local") : (modes.SESSION || "session")).catch(() => {});
+}
+function rememberSignIn(identifier, remember) {
+  try {
+    if (remember) localStorage.setItem(REMEMBER_KEY, identifier);
+    else localStorage.removeItem(REMEMBER_KEY);
+  } catch (error) {}
+}
+(function prefillRememberedSignIn() {
+  try {
+    const saved = localStorage.getItem(REMEMBER_KEY);
+    const field = document.getElementById("loginUsername");
+    if (saved && field && !field.value) field.value = saved;
+  } catch (error) {}
+})();
+
 const functions = firebaseReady ? firebase.app().functions("us-central1") : null;
 const publicSite = document.getElementById("publicSite");
 const authScreen = document.getElementById("authScreen");
@@ -1170,6 +1191,9 @@ document.getElementById("loginForm").addEventListener("submit", async (event) =>
   const form = event.currentTarget;
   const identifier = document.getElementById("loginUsername").value.trim();
   const password = document.getElementById("loginPassword").value;
+  const rememberDevice = document.getElementById("loginRemember")?.checked !== false;
+  await applyRememberChoice(rememberDevice);
+  rememberSignIn(identifier, rememberDevice);
   setFormBusy(form, true, "جارٍ تسجيل الدخول...");
   try {
     let credential;

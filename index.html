@@ -11,6 +11,11 @@
     <title>وحدة التطوع | منصة إدارة العمل التطوعي</title>
     <link rel="icon" type="image/png" href="favicon.png?v=2" />
     <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <meta name="theme-color" content="#2b5c3e" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="وحدة التطوع" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -19,14 +24,14 @@
     />
     <link rel="stylesheet" href="styles.css?v=20261215a" />
     <link rel="stylesheet" href="public-theme.css?v=20261215a" />
-    <link rel="stylesheet" href="landing.css?v=20261215g" />
+    <link rel="stylesheet" href="landing.css?v=20261215h" />
     <script defer src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
     <script defer src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
     <script defer src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
     <script defer src="https://www.gstatic.com/firebasejs/10.14.1/firebase-functions-compat.js"></script>
     <script defer src="firebase-config.js?v=20261215a"></script>
     <script defer src="certificate-pdf.js?v=20261215a"></script>
-    <script defer src="public.js?v=20261215g"></script>
+    <script defer src="public.js?v=20261215h"></script>
   </head>
   <body>
     <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
@@ -300,10 +305,11 @@
           <a class="auth-home-link" id="authHomeButton" href="#home">← العودة للرئيسية</a>
         <form id="loginForm" class="auth-form">
           <label class="field-label" for="loginUsername">البريد الإلكتروني أو اسم المستخدم</label>
-          <input id="loginUsername" class="dialog-input" type="text" autocomplete="username" minlength="3" maxlength="254" placeholder="البريد الإلكتروني أو اسم المستخدم" required />
+          <input id="loginUsername" class="dialog-input" type="text" autocomplete="username" autocapitalize="off" spellcheck="false" inputmode="email" minlength="3" maxlength="254" placeholder="البريد الإلكتروني أو اسم المستخدم" required />
           <small class="login-field-hint">استخدم بريدك الإلكتروني أو اسم المستخدم المسجل في حسابك.</small>
           <label class="field-label" for="loginPassword">كلمة المرور</label>
           <input id="loginPassword" class="dialog-input" type="password" autocomplete="current-password" placeholder="أدخل كلمة المرور" required />
+          <label class="remember-device"><input type="checkbox" id="loginRemember" checked /> <span>تذكرني على هذا الجهاز</span></label>
           <button class="primary-button auth-submit" type="submit">تسجيل الدخول</button>
           <nav class="volunteer-login-help" aria-label="مساعدة تسجيل الدخول">
             <a href="admin-recovery.html?mode=username">نسيت اسم المستخدم؟</a>

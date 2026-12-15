@@ -8,6 +8,27 @@ if (auth && typeof auth.setPersistence === "function") {
   } catch (error) {}
 }
 const db = firebaseReady ? firebase.firestore() : null;
+// "Remember me on this device": keep the session after the browser closes, and pre-fill the last sign-in name.
+const REMEMBER_KEY = "nbd-admin-last-login";
+function applyRememberChoice(remember) {
+  if (!auth?.setPersistence) return Promise.resolve();
+  const modes = firebase.auth.Auth?.Persistence || {};
+  return auth.setPersistence(remember ? (modes.LOCAL || "local") : (modes.SESSION || "session")).catch(() => {});
+}
+function rememberSignIn(identifier, remember) {
+  try {
+    if (remember) localStorage.setItem(REMEMBER_KEY, identifier);
+    else localStorage.removeItem(REMEMBER_KEY);
+  } catch (error) {}
+}
+(function prefillRememberedSignIn() {
+  try {
+    const saved = localStorage.getItem(REMEMBER_KEY);
+    const field = document.getElementById("adminUsername");
+    if (saved && field && !field.value) field.value = saved;
+  } catch (error) {}
+})();
+
 const storage = firebaseReady && typeof firebase.storage === "function" ? firebase.storage() : null;
 const functions = firebaseReady ? firebase.app().functions("us-central1") : null;
 const loginPanel = document.getElementById("adminLoginPanel");
@@ -848,6 +869,9 @@ document.getElementById("adminLoginForm").addEventListener("submit", async (even
   }
   const username = document.getElementById("adminUsername").value.trim();
   const password = document.getElementById("adminPassword").value;
+  const rememberDevice = document.getElementById("adminRemember")?.checked !== false;
+  await applyRememberChoice(rememberDevice);
+  rememberSignIn(username, rememberDevice);
   if (!username || !password) {
     showToast("أدخل البريد الإلكتروني أو اسم المستخدم وكلمة المرور.");
     return;
@@ -4397,7 +4421,22 @@ document.getElementById("staffTeamForm").addEventListener("submit", async (event
 if (!firebaseReady) {
   showToast("أضف إعدادات Firebase إلى firebase-config.js لتفعيل تسجيل الدخول.");
 } else {
+  // Until Firebase restores a saved sign-in, show a short "checking" note instead of the login form.
+  loginPanel.hidden = true;
+  const sessionCheck = document.createElement("p");
+  sessionCheck.className = "admin-session-check";
+  sessionCheck.textContent = "جارٍ التحقق من تسجيل الدخول…";
+  loginPanel.before(sessionCheck);
+  const sessionCheckTimer = setTimeout(() => {
+    sessionCheck.remove();
+    if (!signedInAdmin) loginPanel.hidden = false;
+  }, 6000);
+  const endSessionCheck = () => {
+    clearTimeout(sessionCheckTimer);
+    sessionCheck.remove();
+  };
   auth.onAuthStateChanged(async (user) => {
+    endSessionCheck();
     if (!user) {
       signedInAdmin = null;
       signedInProfile = null;
@@ -4409,6 +4448,7 @@ if (!firebaseReady) {
     try {
       await verifyAdmin(user);
     } catch (error) {
+      if (!signedInAdmin) loginPanel.hidden = false;
       showToast(errorMessage(error));
     }
   });

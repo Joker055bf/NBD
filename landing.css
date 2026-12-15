@@ -591,3 +591,5 @@ html { scroll-behavior: smooth; scroll-padding-top: 104px; }
 .site .impact-strip strong { font-size: 30px; font-weight: 700; color: var(--l-primary); letter-spacing: -.5px; }
 .site .impact-strip span { color: var(--l-muted-fg); font-size: 13.5px; }
 @media (max-width: 760px) { .site .impact-strip { grid-template-columns: repeat(2, 1fr); } .site .impact-strip strong { font-size: 24px; } }
+.remember-device { display: flex; align-items: center; gap: 8px; margin: 2px 0 12px; font-size: 13.5px; color: oklch(0.38 0.03 150); cursor: pointer; }
+.remember-device input { width: 18px; height: 18px; accent-color: oklch(0.42 0.1 155); }
