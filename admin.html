@@ -22,7 +22,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="styles.css?v=3" />
-    <link rel="stylesheet" href="admin-theme.css?v=12" />
+    <link rel="stylesheet" href="admin-theme.css?v=13" />
     <script defer src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
     <script defer src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
     <script defer src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
@@ -30,8 +30,8 @@
     <script defer src="https://www.gstatic.com/firebasejs/10.14.1/firebase-functions-compat.js"></script>
     <script defer src="firebase-config.js"></script>
     <script defer src="certificate-pdf.js?v=2"></script>
-    <script defer src="admin.js?v=11"></script>
-    <script defer src="admin-extras.js?v=6"></script>
+    <script defer src="admin.js?v=12"></script>
+    <script defer src="admin-extras.js?v=7"></script>
     <script defer src="admin-founder.js?v=3"></script>
   </head>
   <body class="admin-body">
@@ -195,7 +195,7 @@
 
         <section class="role-dashboard-grid" data-role-panel="leader">
           <article class="admin-panel role-summary-panel">
-            <div class="admin-panel-heading"><div><h2 id="leaderTeamName">فريقي</h2><p id="leaderTeamDescription">بيانات الفريق وأعضاؤه وطلباته.</p></div></div>
+            <div class="admin-panel-heading"><div><h2 id="leaderTeamName">فريقي</h2><p id="leaderTeamDescription">بيانات الفريق وأعضاؤه وطلباته.</p></div><button type="button" class="secondary-button" id="leaderEditDescription">تعديل الوصف</button></div>
             <div class="role-summary-stats"><span>الأعضاء <strong id="leaderMemberCount">0</strong></span><span>طلبات الانضمام <strong id="leaderJoinRequestCount">0</strong></span></div>
           </article>
           <article class="admin-panel" id="leaderJoinRequestsPanel">
@@ -332,7 +332,7 @@
           </article>
           <article class="admin-panel" id="staffCertificatesPanel">
             <div class="admin-panel-heading"><div><h2>المتطوعون والساعات والشهادات</h2><p>بيانات المتطوعين وسجلات الشهادات. يكتب ساعات التطوع الإدارة التنفيذية أو المؤسس قبل الاعتماد.</p></div></div>
-            <div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>المتطوع</th><th>البريد</th><th>الفريق</th><th>الدور</th></tr></thead><tbody id="staffVolunteerRows"></tbody></table><p class="admin-empty" id="staffVolunteersEmpty">لا يوجد متطوعون.</p></div>
+            <div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>المتطوع</th><th>البريد</th><th>الفريق</th><th>الدور</th><th>الملف</th></tr></thead><tbody id="staffVolunteerRows"></tbody></table><p class="admin-empty" id="staffVolunteersEmpty">لا يوجد متطوعون.</p></div>
             <div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>المتطوع</th><th>المبادرة</th><th>تاريخ المبادرة</th><th>الساعات</th><th>الحالة</th><th>رقم الشهادة</th><th>الإجراء</th></tr></thead><tbody id="staffCertificateRows"></tbody></table><p class="admin-empty" id="staffCertificatesEmpty">لا توجد شهادات.</p></div>
           </article>
           <article class="admin-panel" id="staffLettersPanel">
@@ -405,6 +405,20 @@
         <span>بوابة الإدارة · صلاحيات محددة</span>
         <a href="https://nbda-1ee36.web.app/">الموقع العام</a>
       </footer>
+      <dialog class="admin-dialog profile-dialog" id="volunteerProfileDialog" aria-labelledby="volunteerProfileName">
+        <div class="admin-dialog-form">
+          <div class="profile-head">
+            <div><h2 id="volunteerProfileName">ملف المتطوع</h2><p id="volunteerProfileMeta"></p></div>
+            <button type="button" class="secondary-button" id="volunteerProfileClose">إغلاق</button>
+          </div>
+          <div class="profile-kpis" id="volunteerProfileKpis"></div>
+          <h3>المشاركات</h3>
+          <ul class="profile-list" id="volunteerProfileParticipation"></ul>
+          <h3>الشهادات</h3>
+          <ul class="profile-list" id="volunteerProfileCertificates"></ul>
+        </div>
+      </dialog>
+
       <dialog class="admin-dialog" id="initiativeEditDialog" aria-labelledby="initiativeEditDialogTitle">
         <form class="admin-dialog-form" id="initiativeEditForm">
           <div class="admin-dialog-heading">

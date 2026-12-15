@@ -99,6 +99,82 @@
   }
 
   let badgeTimer = 0;
+  // "What needs you now": one card listing every section with pending items.
+  function renderTodo() {
+    const dashboard = document.getElementById("adminDashboard");
+    let card = document.getElementById("adminTodoCard");
+    if (!card) {
+      card = document.createElement("section");
+      card.id = "adminTodoCard";
+      card.className = "admin-todo-card";
+      card.setAttribute("aria-live", "polite");
+      const anchor = document.getElementById("accountTypeCard");
+      if (!anchor) return;
+      anchor.before(card);
+    }
+    if (!dashboard || dashboard.hidden) {
+      card.hidden = true;
+      return;
+    }
+    const items = [...document.querySelectorAll("#adminQuickMenu [data-admin-section]")]
+      .map((button) => {
+        const badge = button.querySelector(".admin-nav-badge");
+        const label = [...button.childNodes]
+          .filter((node) => !(node.classList && node.classList.contains("admin-nav-badge")))
+          .map((node) => node.textContent).join("").trim();
+        const roleLabel = typeof adminNavigationLabels === "object"
+          ? adminNavigationLabels[currentRole]?.[button.dataset.adminSection] : "";
+        return { button, label: roleLabel || label, count: badge ? parseInt(badge.textContent, 10) || 0 : 0 };
+      })
+      .filter((item) => item.count > 0);
+    // Panels that hold pending work but have no menu button of their own.
+    const extraPanels = {
+      admin: [["staffInitiativeRequestsPanel", "طلبات المبادرات"], ["founderJoinRequestsPanel", "طلبات الانضمام للفرق"]],
+      staff: [["staffParticipationPanel", "طلبات المشاركة"]]
+    }[typeof currentRole === "string" ? currentRole : ""] || [];
+    extraPanels.forEach(([id, label]) => {
+      const panel = document.getElementById(id);
+      if (!panel || panel.closest("[hidden]")) return;
+      const count = panel.querySelectorAll("tbody .status-pill.status-pending").length;
+      if (!count) return;
+      items.push({
+        label,
+        count,
+        button: { click: () => panel.scrollIntoView({ behavior: "smooth", block: "start" }) }
+      });
+    });
+    card.hidden = false;
+    card.replaceChildren();
+    const title = document.createElement("h2");
+    title.textContent = items.length ? "المطلوب منك الآن" : "ما فيه شي ينتظرك الحين";
+    card.append(title);
+    if (!items.length) {
+      card.classList.add("is-clear");
+      const note = document.createElement("p");
+      note.textContent = "كل الطلبات تمت مراجعتها. أي طلب جديد بيظهر هنا.";
+      card.append(note);
+      return;
+    }
+    card.classList.remove("is-clear");
+    const list = document.createElement("div");
+    list.className = "admin-todo-list";
+    items.forEach((item) => {
+      const action = document.createElement("button");
+      action.type = "button";
+      action.className = "admin-todo-item";
+      const count = document.createElement("strong");
+      count.textContent = item.count > 99 ? "99+" : String(item.count);
+      const label = document.createElement("span");
+      label.textContent = item.label;
+      const go = document.createElement("em");
+      go.textContent = "راجعها ←";
+      action.append(count, label, go);
+      action.addEventListener("click", () => item.button.click());
+      list.append(action);
+    });
+    card.append(list);
+  }
+
   function scheduleBadges() {
     clearTimeout(badgeTimer);
     badgeTimer = setTimeout(updateBadges, 150);
@@ -127,6 +203,7 @@
     });
     const total = [...document.querySelectorAll("#adminQuickMenu .admin-nav-badge")]
       .reduce((sum, badge) => sum + (parseInt(badge.textContent, 10) || 0), 0);
+    renderTodo();
     const toggle = document.querySelector("[aria-controls='adminQuickMenu']");
     if (toggle) {
       let dot = toggle.querySelector(".admin-nav-badge");
@@ -228,6 +305,7 @@
         <div class="hours-stats-controls">
           <label class="hours-period"><span>الفترة</span><select class="dialog-input hours-period-select">${periodOptions}</select></label>
           <button type="button" class="secondary-button hours-stats-refresh">تحديث</button>
+          <button type="button" class="secondary-button hours-stats-print">طباعة التقرير</button>
         </div></div>
       <div class="hours-stats-kpis">
         <div><span>إجمالي الساعات</span><strong data-stat="hours">0</strong></div>
@@ -248,10 +326,34 @@
     const anchor = document.getElementById("accountTypeCard");
     anchor?.after(panel);
     panel.querySelector(".hours-stats-refresh").addEventListener("click", () => loadHoursStats(true));
+    panel.querySelector(".hours-stats-print").addEventListener("click", printStatsReport);
     panel.querySelector(".hours-period-select").addEventListener("change", () => {
       if (statsData) renderHoursStats();
     });
     return panel;
+  }
+
+  function printStatsReport() {
+    const panel = statsPanel();
+    const select = panel.querySelector(".hours-period-select");
+    const period = select.options[select.selectedIndex]?.text || "";
+    let header = panel.querySelector(".print-report-header");
+    if (!header) {
+      header = document.createElement("div");
+      header.className = "print-report-header";
+      panel.prepend(header);
+    }
+    const today = new Intl.DateTimeFormat("ar-SA-u-ca-gregory-nu-latn", { dateStyle: "long" }).format(new Date());
+    header.innerHTML = "<strong>وحدة التطوع</strong><span></span>";
+    header.querySelector("span").textContent = `تقرير الأداء · ${period} · ${today}`;
+    document.body.classList.add("printing-stats");
+    const done = () => {
+      document.body.classList.remove("printing-stats");
+      window.removeEventListener("afterprint", done);
+    };
+    window.addEventListener("afterprint", done);
+    window.print();
+    setTimeout(done, 1500);
   }
 
   function toDate(value) {

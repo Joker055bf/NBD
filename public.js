@@ -435,6 +435,26 @@ function setSignedInHeader(user, profile) {
   });
 }
 
+document.getElementById("leaveTeamButton")?.addEventListener("click", async (event) => {
+  const button = event.currentTarget;
+  if (!currentUser || !currentProfile?.teamId) return;
+  const teamName = document.getElementById("mySummaryTeam").textContent;
+  if (!window.confirm(`متأكد تبي تغادر ${teamName}؟ تقدر تطلب الانضمام لفريق ثاني بعدها.`)) return;
+  button.disabled = true;
+  try {
+    await db.collection("volunteers").doc(currentUser.uid)
+      .update({ teamId: firebase.firestore.FieldValue.delete() });
+    delete currentProfile.teamId;
+    await renderMySummaryTeam();
+    showShareNotice("غادرت الفريق.");
+  } catch (error) {
+    console.warn("Leaving the team failed.", error);
+    showShareNotice("ما قدرنا نكمل الطلب. حاول مرة ثانية.");
+  } finally {
+    button.disabled = false;
+  }
+});
+
 async function loadMyRecords(user) {
   const results = await Promise.allSettled([
     renderMySummaryTeam(),
@@ -626,6 +646,8 @@ async function renderMySummaryTeam() {
   const target = document.getElementById("mySummaryTeam");
   if (!target) return;
   const teamId = currentProfile?.teamId;
+  const leaveButton = document.getElementById("leaveTeamButton");
+  if (leaveButton) leaveButton.hidden = true;
   if (!teamId) {
     target.textContent = "بدون فريق";
     return;
@@ -633,6 +655,7 @@ async function renderMySummaryTeam() {
   try {
     const team = await db.collection("teams").doc(teamId).get();
     target.textContent = team.exists ? (team.data().name || "فريقك") : "—";
+    if (leaveButton) leaveButton.hidden = (currentProfile.role || "volunteer") !== "volunteer";
   } catch (error) {
     console.warn("Team name could not be loaded.", error);
     target.textContent = "—";
@@ -1312,7 +1335,16 @@ function renderPublishedInitiative(initiative, index) {
   joinButton.type = "button";
   joinButton.className = "initiative-join-button";
   joinButton.innerHTML = `سجّل للمشاركة ${ARROW_ICON}`;
-  content.append(meta, title, description, details, more, joinButton);
+  const actions = document.createElement("div");
+  actions.className = "card-actions";
+  const shareButton = document.createElement("button");
+  shareButton.type = "button";
+  shareButton.className = "card-share-button";
+  shareButton.textContent = "مشاركة";
+  shareButton.setAttribute("aria-label", `مشاركة فرصة ${initiative.title || ""}`);
+  shareButton.addEventListener("click", () => shareOpportunity(initiative));
+  actions.append(joinButton, shareButton);
+  content.append(meta, title, description, details, more, actions);
   article.append(cover, content);
   return article;
 }
@@ -1334,10 +1366,51 @@ function formatInitiativeDate(value) {
   return Number.isNaN(date.getTime()) ? value : formatArabicDate(date);
 }
 
+function opportunityFilterState() {
+  return {
+    text: (document.getElementById("opportunitySearch")?.value || "").trim().toLowerCase(),
+    category: document.getElementById("opportunityCategory")?.value || "",
+    when: document.getElementById("opportunityWhen")?.value || ""
+  };
+}
+
+function matchesOpportunityFilters(initiative, filters) {
+  if (filters.category && (initiative.category || "") !== filters.category) return false;
+  if (filters.text) {
+    const haystack = [initiative.title, initiative.description, initiative.location, initiative.teamName, initiative.category]
+      .filter(Boolean).join(" ").toLowerCase();
+    if (!haystack.includes(filters.text)) return false;
+  }
+  if (filters.when) {
+    const start = initiativeStart(initiative);
+    if (!start) return false;
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    const limit = new Date(today);
+    limit.setDate(limit.getDate() + (filters.when === "week" ? 7 : 31));
+    if (start < today || start > limit) return false;
+  }
+  return true;
+}
+
+function syncOpportunityCategories() {
+  const select = document.getElementById("opportunityCategory");
+  if (!select) return;
+  const current = select.value;
+  const categories = [...new Set(publicInitiatives.map((item) => item.category).filter(Boolean))]
+    .sort((a, b) => a.localeCompare(b, "ar"));
+  select.replaceChildren(new Option("كل المجالات", ""), ...categories.map((category) => new Option(category, category)));
+  select.value = categories.includes(current) ? current : "";
+}
+
 function renderInitiativeGrid() {
   const grid = document.getElementById("publicInitiativeGrid");
   const browseButton = document.getElementById("browseAllButton");
+  const filtersBar = document.getElementById("opportunityFilters");
+  const noMatch = document.getElementById("opportunityNoMatch");
   grid.replaceChildren();
+  if (filtersBar) filtersBar.hidden = publicInitiatives.length < 2;
+  if (noMatch) noMatch.hidden = true;
   if (!publicInitiatives.length) {
     const empty = document.createElement("div");
     empty.className = "public-empty-state";
@@ -1346,18 +1419,83 @@ function renderInitiativeGrid() {
     if (browseButton) browseButton.hidden = true;
     return;
   }
-  const visible = showAllInitiatives ? publicInitiatives : publicInitiatives.slice(0, 3);
+  syncOpportunityCategories();
+  const filters = opportunityFilterState();
+  const filtering = Boolean(filters.text || filters.category || filters.when);
+  const matching = publicInitiatives.filter((initiative) => matchesOpportunityFilters(initiative, filters));
+  if (noMatch) noMatch.hidden = matching.length > 0;
+  const visible = showAllInitiatives || filtering ? matching : matching.slice(0, 3);
   visible.forEach((initiative, index) => {
     grid.append(renderPublishedInitiative(initiative, index));
   });
   if (browseButton) {
-    browseButton.hidden = publicInitiatives.length <= 3;
+    browseButton.hidden = filtering || publicInitiatives.length <= 3;
     browseButton.setAttribute("aria-expanded", String(showAllInitiatives));
     browseButton.innerHTML = showAllInitiatives
       ? "عرض أقل"
       : `عرض جميع المبادرات (${publicInitiatives.length}) ${ARROW_ICON}`;
   }
   applyInitiativeButtonStates();
+  openSharedOpportunity();
+}
+
+["opportunitySearch", "opportunityCategory", "opportunityWhen"].forEach((id) => {
+  const control = document.getElementById(id);
+  control?.addEventListener(id === "opportunitySearch" ? "input" : "change", () => renderInitiativeGrid());
+});
+
+let sharedOpportunityHandled = false;
+function openSharedOpportunity() {
+  if (sharedOpportunityHandled) return;
+  const match = /^#opportunity-(.+)$/.exec(window.location.hash);
+  if (!match) return;
+  const id = decodeURIComponent(match[1]);
+  if (!findInitiative(id)) return;
+  sharedOpportunityHandled = true;
+  if (!document.querySelector(`[data-initiative-id="${CSS.escape(id)}"]`)) {
+    showAllInitiatives = true;
+    renderInitiativeGrid();
+  }
+  const card = document.querySelector(`[data-initiative-id="${CSS.escape(id)}"]`);
+  if (!card) return;
+  const details = card.querySelector(".card-more");
+  if (details) details.open = true;
+  card.classList.add("is-shared");
+  setTimeout(() => card.scrollIntoView({ behavior: "smooth", block: "center" }), 300);
+}
+
+async function shareOpportunity(initiative) {
+  const url = `${window.location.origin}${window.location.pathname}#opportunity-${encodeURIComponent(initiative.id)}`;
+  const text = `فرصة تطوعية: ${initiative.title || ""}${initiative.date ? ` — ${formatInitiativeDate(initiative.date)}` : ""}`;
+  if (navigator.share) {
+    try {
+      await navigator.share({ title: initiative.title || "فرصة تطوعية", text, url });
+      return;
+    } catch (error) {
+      if (error?.name === "AbortError") return;
+    }
+  }
+  try {
+    await navigator.clipboard.writeText(`${text}\n${url}`);
+    showShareNotice("تم نسخ رابط الفرصة.");
+  } catch (error) {
+    window.open(`https://wa.me/?text=${encodeURIComponent(`${text}\n${url}`)}`, "_blank", "noopener");
+  }
+}
+
+function showShareNotice(message) {
+  let notice = document.getElementById("shareNotice");
+  if (!notice) {
+    notice = document.createElement("div");
+    notice.id = "shareNotice";
+    notice.className = "share-notice";
+    notice.setAttribute("role", "status");
+    document.body.append(notice);
+  }
+  notice.textContent = message;
+  notice.classList.add("is-visible");
+  clearTimeout(showShareNotice.timer);
+  showShareNotice.timer = setTimeout(() => notice.classList.remove("is-visible"), 2400);
 }
 
 function renderInitiativeSkeletons() {

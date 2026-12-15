@@ -20,6 +20,8 @@ let leaderTeam = null;
 let leaderMembers = [];
 let leaderInitiatives = [];
 let leaderNotificationTargets = [];
+let staffParticipation = [];
+let staffCertificatesCache = [];
 let leaderParticipants = [];
 let leaderCertificates = [];
 let leaderReports = [];
@@ -2323,6 +2325,102 @@ function prepareInitiativeRevision(item) {
   form.scrollIntoView({ behavior: "smooth", block: "center" });
 }
 
+function openParticipantsList(initiative, participants) {
+  let dialog = document.getElementById("participantsDialog");
+  if (!dialog) {
+    dialog = document.createElement("dialog");
+    dialog.id = "participantsDialog";
+    dialog.className = "admin-dialog profile-dialog";
+    dialog.innerHTML = `
+      <div class="admin-dialog-form">
+        <div class="profile-head">
+          <div><h2></h2><p></p></div>
+          <button type="button" class="secondary-button" data-close>إغلاق</button>
+        </div>
+        <div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>المتطوع</th><th>الجوال</th><th>البريد</th></tr></thead><tbody></tbody></table></div>
+        <div class="reason-actions"><button type="button" class="secondary-button" data-copy>نسخ أرقام الجوالات</button></div>
+      </div>`;
+    document.body.append(dialog);
+    dialog.querySelector("[data-close]").addEventListener("click", () => dialog.close());
+  }
+  dialog.querySelector("h2").textContent = `المشاركون في ${initiative.title || "المبادرة"}`;
+  dialog.querySelector("p").textContent = `${participants.length} متطوع مقبول${initiative.date ? ` · ${initiative.date}` : ""}${initiative.time ? ` · ${initiative.time}` : ""}`;
+  const body = dialog.querySelector("tbody");
+  body.replaceChildren(...participants.map((request) => {
+    const data = request.data();
+    const row = document.createElement("tr");
+    rowCell(row, data.volunteerName || "متطوع");
+    const phoneCell = document.createElement("td");
+    if (data.volunteerPhone) {
+      const link = document.createElement("a");
+      link.href = `tel:${data.volunteerPhone}`;
+      link.textContent = data.volunteerPhone;
+      link.dir = "ltr";
+      phoneCell.append(link);
+    } else {
+      phoneCell.textContent = "—";
+    }
+    row.append(phoneCell);
+    rowCell(row, data.volunteerEmail || "—");
+    return row;
+  }));
+  const phones = participants.map((request) => request.data().volunteerPhone).filter(Boolean);
+  const copy = dialog.querySelector("[data-copy]");
+  copy.hidden = !phones.length;
+  copy.onclick = async () => {
+    try {
+      await navigator.clipboard.writeText(phones.join("\n"));
+      showToast(`تم نسخ ${phones.length} رقم.`);
+    } catch (error) {
+      showToast("ما قدرنا ننسخ الأرقام.");
+    }
+  };
+  if (typeof labelAdminTableCells === "function") labelAdminTableCells();
+  dialog.showModal();
+}
+
+document.getElementById("leaderEditDescription")?.addEventListener("click", async () => {
+  if (!leaderTeam) return;
+  let dialog = document.getElementById("teamDescriptionDialog");
+  if (!dialog) {
+    dialog = document.createElement("dialog");
+    dialog.id = "teamDescriptionDialog";
+    dialog.className = "admin-dialog reason-dialog";
+    dialog.innerHTML = `
+      <form class="admin-dialog-form">
+        <h2>وصف الفريق</h2>
+        <p class="reason-subject">يظهر للمتطوعين عند طلب الانضمام.</p>
+        <textarea class="dialog-input" rows="4" maxlength="500"></textarea>
+        <div class="reason-actions">
+          <button type="button" class="secondary-button" data-cancel>إلغاء</button>
+          <button type="submit" class="primary-button">حفظ</button>
+        </div>
+      </form>`;
+    document.body.append(dialog);
+    dialog.querySelector("[data-cancel]").addEventListener("click", () => dialog.close());
+    dialog.querySelector("form").addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const save = dialog.querySelector("button[type=submit]");
+      const description = dialog.querySelector("textarea").value.trim().slice(0, 500);
+      save.disabled = true;
+      try {
+        await db.collection("teams").doc(leaderTeam.id).update({ description });
+        leaderTeam.description = description;
+        document.getElementById("leaderTeamDescription").textContent =
+          description || "بيانات الفريق وأعضاؤه وطلباته.";
+        dialog.close();
+        showToast("تم حفظ وصف الفريق.");
+      } catch (error) {
+        showToast(errorMessage(error));
+      } finally {
+        save.disabled = false;
+      }
+    });
+  }
+  dialog.querySelector("textarea").value = leaderTeam.description || "";
+  dialog.showModal();
+});
+
 function renderLeaderInitiatives(initiatives) {
   const rows = document.getElementById("leaderInitiativesRows");
   rows.replaceChildren();
@@ -2331,9 +2429,19 @@ function renderLeaderInitiatives(initiatives) {
     const initiative = item.data();
     const row = document.createElement("tr");
     rowCell(row, initiative.title);
-    rowCell(row, initiative.date);
+    rowCell(row, [initiative.date, initiative.time].filter(Boolean).join(" · "));
     statusCell(row, initiative.status);
     const action = document.createElement("td");
+    action.className = "table-action-cell";
+    const participants = leaderParticipants.filter((request) => request.data().initiativeId === item.id);
+    if (participants.length) {
+      const listButton = document.createElement("button");
+      listButton.type = "button";
+      listButton.className = "role-save-button";
+      listButton.textContent = `المشاركون (${participants.length})`;
+      listButton.addEventListener("click", () => openParticipantsList(initiative, participants));
+      action.append(listButton);
+    }
     if (initiative.status === "approved") {
       const button = document.createElement("button");
       button.type = "button";
@@ -2356,7 +2464,7 @@ function renderLeaderInitiatives(initiatives) {
       button.textContent = "إعداد تقرير الإغلاق";
       button.addEventListener("click", () => prepareClosureReport(item));
       action.append(button);
-    } else {
+    } else if (!participants.length) {
       action.textContent = "—";
     }
     row.append(action);
@@ -2499,6 +2607,8 @@ async function loadStaffDashboard() {
   staffTeams = teams.docs;
   staffVolunteers = volunteers.docs;
   staffInitiatives = initiatives.docs;
+  staffParticipation = participation.docs;
+  staffCertificatesCache = certificates.docs;
   setSelectOptions(
     document.getElementById("staffTeamLeader"),
     staffVolunteers.map((item) => ({
@@ -2917,9 +3027,87 @@ function renderStaffVolunteers(volunteers) {
     rowCell(row, user.email);
     rowCell(row, user.teamId ? teamLabel(staffTeams, user.teamId) : "بدون فريق");
     rowCell(row, roleLabels[user.role] || "متطوع");
+    const profileCell = document.createElement("td");
+    profileCell.className = "table-action-cell";
+    const profileButton = document.createElement("button");
+    profileButton.type = "button";
+    profileButton.className = "role-save-button";
+    profileButton.textContent = "عرض الملف";
+    profileButton.addEventListener("click", () => openVolunteerProfile(item));
+    profileCell.append(profileButton);
+    row.append(profileCell);
     rows.append(row);
   });
 }
+
+function openVolunteerProfile(item) {
+  const user = item.data();
+  const dialog = document.getElementById("volunteerProfileDialog");
+  const participation = staffParticipation.filter((request) => request.data().volunteerUid === item.id);
+  const certificates = staffCertificatesCache.filter((certificate) => certificate.data().volunteerUid === item.id);
+  const issuedHours = certificates
+    .filter((certificate) => (certificate.data().status || "issued") === "issued")
+    .reduce((sum, certificate) => sum + (Number(certificate.data().hours) || 0), 0);
+  document.getElementById("volunteerProfileName").textContent = user.displayName || "متطوع";
+  document.getElementById("volunteerProfileMeta").textContent = [
+    roleLabels[user.role] || "متطوع",
+    user.teamId ? teamLabel(staffTeams, user.teamId) : "بدون فريق",
+    user.phone,
+    user.email
+  ].filter(Boolean).join(" · ");
+  const kpis = [
+    ["الساعات المعتمدة", issuedHours],
+    ["الشهادات", certificates.length],
+    ["مشاركات مقبولة", participation.filter((request) => request.data().status === "accepted").length],
+    ["طلبات قيد المراجعة", participation.filter((request) => request.data().status === "pending").length]
+  ];
+  document.getElementById("volunteerProfileKpis").replaceChildren(...kpis.map(([label, value]) => {
+    const box = document.createElement("div");
+    const span = document.createElement("span");
+    span.textContent = label;
+    const strong = document.createElement("strong");
+    strong.textContent = String(value);
+    box.append(span, strong);
+    return box;
+  }));
+  const fill = (id, entries, emptyText) => {
+    const list = document.getElementById(id);
+    list.replaceChildren();
+    if (!entries.length) {
+      const empty = document.createElement("li");
+      empty.className = "profile-empty";
+      empty.textContent = emptyText;
+      list.append(empty);
+      return;
+    }
+    entries.forEach(([title, status, statusClass]) => {
+      const entry = document.createElement("li");
+      const name = document.createElement("span");
+      name.textContent = title;
+      const pill = document.createElement("span");
+      pill.className = `status-pill status-${statusClass}`;
+      pill.textContent = status;
+      entry.append(name, pill);
+      list.append(entry);
+    });
+  };
+  const initiativeTitle = (id, fallback) =>
+    staffInitiatives.find((initiative) => initiative.id === id)?.data().title || fallback || "مبادرة";
+  fill("volunteerProfileParticipation", participation.map((request) => {
+    const data = request.data();
+    return [initiativeTitle(data.initiativeId, data.initiativeName), roleStatusLabel(data.status), data.status || "default"];
+  }), "ما سجّل في أي فرصة بعد.");
+  fill("volunteerProfileCertificates", certificates.map((certificate) => {
+    const data = certificate.data();
+    const status = data.status || "issued";
+    return [`${initiativeTitle(data.initiativeId, data.initiativeName)} · ${Number(data.hours) || 0} ساعة`, roleStatusLabel(status), status];
+  }), "ما عنده شهادات بعد.");
+  dialog.showModal();
+}
+
+document.getElementById("volunteerProfileClose")?.addEventListener("click", () => {
+  document.getElementById("volunteerProfileDialog").close();
+});
 
 function readCertificateHours(input) {
   const value = Number(input.value);
