@@ -94,7 +94,7 @@ const roleDescriptions = {
   admin: "إدارة المنصة وجميع مساراتها.",
   leader: "إدارة فريقك ومبادراته وتقاريره.",
   staff: "إدارة الفرق ومراجعة المبادرات والتقارير والساعات.",
-  executive: "متابعة الأداء العام وإدارة رتب المستخدمين المحددة."
+  executive: "قبول طلبات المشاركة ومتابعة الأداء العام وإدارة رتب المستخدمين المحددة."
 };
 
 function showToast(message) {
@@ -174,7 +174,7 @@ const adminNavigationLabels = {
     initiatives: "المبادرات",
     teams: "الفرق",
     users: "إدارة الرتب",
-    requests: "طلبات المبادرات",
+    requests: "طلبات المشاركة",
     reports: "التقارير",
     certificates: "الشهادات",
     letters: "الخطابات",
