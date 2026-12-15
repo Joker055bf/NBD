@@ -895,6 +895,56 @@ service cloud.firestore {
         || (signedIn() && resource.data.createdBy == request.auth.uid);
     }
 
+    // Secret code behind an opportunity's attendance QR. Only the organisers can see it.
+    match /checkinCodes/{initiativeId} {
+      allow read, create, update: if signedIn()
+        && (canReadAllOperationalData()
+          || (isTeamLeader()
+            && exists(/databases/$(database)/documents/initiatives/$(initiativeId))
+            && get(/databases/$(database)/documents/initiatives/$(initiativeId)).data.teamId == myTeamId()))
+        && (request.method == 'get' || request.method == 'list' || (
+          request.resource.data.keys().hasOnly(['code', 'updatedBy', 'updatedAt'])
+          && request.resource.data.code is string
+          && request.resource.data.code.size() >= 8 && request.resource.data.code.size() <= 40
+          && request.resource.data.updatedBy == request.auth.uid
+          && request.resource.data.updatedAt == request.time));
+    }
+
+    // A volunteer's attendance, recorded by scanning the opportunity's QR. One per participation.
+    match /attendance/{participationRequestId} {
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['initiativeId', 'teamId', 'volunteerUid', 'volunteerName', 'code', 'checkedInAt'])
+        && request.resource.data.volunteerUid == request.auth.uid
+        && request.resource.data.checkedInAt == request.time
+        && request.resource.data.volunteerName is string && request.resource.data.volunteerName.size() <= 100
+        && exists(/databases/$(database)/documents/participationRequests/$(participationRequestId))
+        && get(/databases/$(database)/documents/participationRequests/$(participationRequestId)).data.status == 'accepted'
+        && get(/databases/$(database)/documents/participationRequests/$(participationRequestId)).data.volunteerUid == request.auth.uid
+        && get(/databases/$(database)/documents/participationRequests/$(participationRequestId)).data.initiativeId == request.resource.data.initiativeId
+        && exists(/databases/$(database)/documents/checkinCodes/$(request.resource.data.initiativeId))
+        && get(/databases/$(database)/documents/checkinCodes/$(request.resource.data.initiativeId)).data.code == request.resource.data.code
+        && get(/databases/$(database)/documents/initiatives/$(request.resource.data.initiativeId)).data.get('teamId', '') == request.resource.data.teamId;
+      allow read: if signedIn()
+        && (resource.data.volunteerUid == request.auth.uid
+          || canReadAllOperationalData()
+          || (isTeamLeader() && resource.data.teamId == myTeamId()));
+      allow delete: if isAdmin() || isVolunteerWorkStaff();
+    }
+
+    // Public proof that a certificate is genuine. Looked up by its number only; never listed.
+    match /certificateVerifications/{certificateNumber} {
+      allow get: if true;
+      allow list: if false;
+      allow create, update: if (isAdmin() || isVolunteerWorkStaff())
+        && request.resource.data.keys().hasOnly(['volunteerName', 'initiativeTitle', 'initiativeDate', 'hours', 'issuedAt'])
+        && request.resource.data.volunteerName is string && request.resource.data.volunteerName.size() <= 100
+        && request.resource.data.initiativeTitle is string && request.resource.data.initiativeTitle.size() <= 160
+        && request.resource.data.initiativeDate is string && request.resource.data.initiativeDate.size() <= 10
+        && request.resource.data.hours is number && request.resource.data.hours > 0 && request.resource.data.hours <= 1000
+        && certificateNumber.size() <= 40;
+      allow delete: if isAdmin() || isVolunteerWorkStaff();
+    }
+
     // A volunteer's rating of an opportunity they took part in. One per participation.
     match /initiativeFeedback/{participationRequestId} {
       allow create: if signedIn()

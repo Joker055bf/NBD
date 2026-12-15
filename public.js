@@ -62,10 +62,13 @@ function formatDateValue(value) {
 }
 
 function showToast(message) {
-  toast.textContent = message;
-  toast.classList.add("show");
   window.clearTimeout(toastTimer);
-  toastTimer = window.setTimeout(() => toast.classList.remove("show"), 3500);
+  const shownFor = window.NabdToast ? window.NabdToast(toast, message, 3500) : null;
+  if (!shownFor) {
+    toast.textContent = message;
+    toast.classList.add("show");
+  }
+  toastTimer = window.setTimeout(() => toast.classList.remove("show"), shownFor || 3500);
 }
 
 function setFormBusy(form, isBusy, busyLabel) {
@@ -500,6 +503,7 @@ async function loadMyParticipationRequests(user) {
   myParticipationRequests = snapshot.docs.map((item) => ({ id: item.id, ...item.data() }));
   applyInitiativeButtonStates();
   await renderMyParticipation();
+  processPendingCheckin();
 }
 
 const participationStatusLabels = {
@@ -2145,4 +2149,63 @@ function openFeedbackDialog(request, title) {
     }
   };
   dialog.showModal();
+}
+
+
+// ---------- QR attendance ----------
+// The organisers' QR opens https://…/#checkin-<initiativeId>-<code>.
+const CHECKIN_KEY = "nbd-pending-checkin";
+
+(function captureCheckinLink() {
+  const match = /^#checkin-([A-Za-z0-9]+)-([a-z0-9]{8,40})$/.exec(window.location.hash || "");
+  if (!match) return;
+  try { sessionStorage.setItem(CHECKIN_KEY, JSON.stringify({ initiativeId: match[1], code: match[2] })); } catch (error) {}
+  history.replaceState(null, "", window.location.pathname + window.location.search);
+  setTimeout(() => {
+    if (!currentUser) {
+      showToast("سجّل دخولك عشان نسجّل حضورك في المبادرة.");
+      if (typeof openAuth === "function") openAuth("login");
+    }
+  }, 1200);
+})();
+
+let checkinBusy = false;
+async function processPendingCheckin() {
+  if (checkinBusy || !db || !currentUser) return;
+  let pending;
+  try { pending = JSON.parse(sessionStorage.getItem(CHECKIN_KEY) || "null"); } catch (error) { pending = null; }
+  if (!pending) return;
+  checkinBusy = true;
+  try {
+    sessionStorage.removeItem(CHECKIN_KEY);
+    const request = myParticipationRequests.find((item) =>
+      item.initiativeId === pending.initiativeId && item.status === "accepted");
+    const title = await resolveInitiativeTitle(pending.initiativeId);
+    if (!request) {
+      showToast(`ما لقينا مشاركة مقبولة لك في "${title}". تأكد إن طلبك انقبل، أو كلّم قائد الفريق.`);
+      return;
+    }
+    const ref = db.collection("attendance").doc(request.id);
+    try {
+      const existing = await ref.get();
+      if (existing.exists) {
+        showToast(`تم تسجيل حضورك في "${title}" من قبل ✓`);
+        return;
+      }
+    } catch (error) {}
+    await ref.set({
+      initiativeId: pending.initiativeId,
+      teamId: findInitiative(pending.initiativeId)?.teamId || "",
+      volunteerUid: currentUser.uid,
+      volunteerName: String(currentProfile?.displayName || "").slice(0, 100),
+      code: pending.code,
+      checkedInAt: firebase.firestore.FieldValue.serverTimestamp()
+    });
+    showToast(`تم تسجيل حضورك في "${title}". أهلًا فيك! 🌿`);
+  } catch (error) {
+    console.warn("Check-in failed.", error);
+    showToast("تعذر تسجيل الحضور. الرمز قديم أو غير صحيح، اطلب من المنظم رمز جديد.");
+  } finally {
+    checkinBusy = false;
+  }
 }

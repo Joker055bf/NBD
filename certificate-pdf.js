@@ -29,6 +29,20 @@
     const issuedDate = escapeHtml(formatDate(certificate.issuedAt));
     const number = escapeHtml(certificate.certificateNumber);
     const hours = Number(certificate.hours) || 0;
+    const verifyUrl = certificate.certificateNumber
+      ? `https://nbda-1ee36.web.app/verify.html?n=${encodeURIComponent(certificate.certificateNumber)}`
+      : "";
+    let qrSvg = "";
+    if (verifyUrl && typeof window.qrcode === "function") {
+      try {
+        const code = window.qrcode(0, "M");
+        code.addData(verifyUrl);
+        code.make();
+        qrSvg = code.createSvgTag({ cellSize: 3, margin: 0, scalable: true });
+      } catch (error) {
+        qrSvg = "";
+      }
+    }
     return `<!doctype html>
 <html lang="ar" dir="rtl">
 <head>
@@ -168,6 +182,10 @@
     font-weight: 600;
   }
   .hours strong { font-size: 20pt; }
+  .verify-line { margin-top: 4px; font-size: 11px; opacity: .8; }
+  .verify-qr { display: grid; justify-items: center; gap: 3px; }
+  .verify-qr svg { width: 74px; height: 74px; padding: 4px; background: #fff; border-radius: 6px; }
+  .verify-qr small { font-size: 10px; color: #5b6b60; }
   .footer {
     display: flex;
     align-items: flex-end;
@@ -231,7 +249,9 @@
         <div class="meta">
           <div>رقم الشهادة: <b>${number || "—"}</b></div>
           <div>تاريخ الإصدار: <b>${issuedDate || "—"}</b></div>
+          ${verifyUrl ? `<div class="verify-line">للتحقق: <span dir="ltr">${escapeHtml(verifyUrl.replace(/^https?:\/\//, ""))}</span></div>` : ""}
         </div>
+        ${qrSvg ? `<div class="verify-qr" title="امسح للتحقق من الشهادة">${qrSvg}<small>امسح للتحقق</small></div>` : ""}
         <div class="signature">
           <div class="line"></div>
           <span>إدارة العمل التطوعي</span>

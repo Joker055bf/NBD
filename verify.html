@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>التحقق من شهادة تطوعية | وحدة التطوع</title>
+    <meta name="description" content="تحقق من صحة شهادة تطوعية صادرة من وحدة التطوع برقم الشهادة." />
+    <link rel="icon" href="logo-mark.png?v=2" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <style>
+      :root { --green: #17482f; --deep: #0f3321; --mint: #eef6ef; --ink: #1d2b22; --muted: #66756b; }
+      * { box-sizing: border-box; }
+      body { margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 24px 16px; background: radial-gradient(circle at 20% 0%, #dcebdf, #f5f7f2 55%); color: var(--ink); font-family: "IBM Plex Sans Arabic", "Segoe UI", Tahoma, sans-serif; }
+      main { width: min(480px, 100%); }
+      .brand { display: flex; align-items: center; justify-content: center; gap: 10px; margin-bottom: 18px; color: var(--green); text-decoration: none; font-weight: 700; font-size: 18px; }
+      .brand img { width: 40px; height: 40px; }
+      .card { padding: 26px 24px; border: 1px solid rgba(23, 72, 47, .1); border-radius: 22px; background: #fff; box-shadow: 0 24px 60px -30px rgba(16, 36, 24, .35); }
+      h1 { margin: 0 0 6px; font-size: 22px; }
+      p.sub { margin: 0 0 18px; color: var(--muted); font-size: 14px; }
+      form { display: flex; gap: 8px; }
+      input { flex: 1; min-width: 0; height: 46px; padding: 0 14px; border: 1px solid #d5ddd7; border-radius: 12px; font: inherit; font-size: 15px; direction: ltr; text-align: center; text-transform: uppercase; letter-spacing: 1px; }
+      input:focus { outline: 2px solid #9cc7ab; border-color: var(--green); }
+      button { height: 46px; padding: 0 18px; border: 0; border-radius: 12px; background: var(--green); color: #fff; font: inherit; font-weight: 600; cursor: pointer; }
+      button:disabled { opacity: .6; }
+      .result { margin-top: 18px; }
+      .result:empty { display: none; }
+      .ok, .bad { padding: 18px; border-radius: 16px; }
+      .ok { background: var(--mint); border: 1px solid #bfdcc7; }
+      .bad { background: #fdf0ec; border: 1px solid #f0c9bd; color: #8c3a25; }
+      .status { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; font-weight: 700; font-size: 16px; }
+      .status i { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; font-style: normal; color: #fff; background: #1e7a43; }
+      .bad .status i { background: #c2492f; }
+      dl { display: grid; grid-template-columns: auto 1fr; gap: 8px 14px; margin: 0; font-size: 14px; }
+      dt { color: var(--muted); }
+      dd { margin: 0; font-weight: 600; }
+      .foot { margin-top: 16px; text-align: center; font-size: 13px; }
+      .foot a { color: var(--green); }
+    </style>
+  </head>
+  <body>
+    <main>
+      <a class="brand" href="./"><img src="logo-mark.png?v=2" alt="" />وحدة التطوع</a>
+      <section class="card">
+        <h1>التحقق من شهادة تطوعية</h1>
+        <p class="sub">اكتب رقم الشهادة المطبوع عليها (مثل NBD-2026-ABC123)، أو امسح رمز QR اللي على الشهادة.</p>
+        <form id="verifyForm">
+          <input id="verifyNumber" aria-label="رقم الشهادة" placeholder="NBD-2026-XXXXXX" maxlength="40" autocomplete="off" required />
+          <button type="submit">تحقق</button>
+        </form>
+        <div class="result" id="verifyResult" aria-live="polite"></div>
+      </section>
+      <p class="foot"><a href="./">العودة للموقع</a></p>
+    </main>
+    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+    <script src="firebase-config.js"></script>
+    <script>
+      (function () {
+        const form = document.getElementById("verifyForm");
+        const input = document.getElementById("verifyNumber");
+        const result = document.getElementById("verifyResult");
+        let db = null;
+        try {
+          const config = window.firebaseConfig || window.FIREBASE_CONFIG;
+          const app = firebase.apps.length ? firebase.app() : firebase.initializeApp(config);
+          db = app.firestore();
+        } catch (error) {
+          console.warn(error);
+        }
+
+        function row(list, label, value) {
+          const dt = document.createElement("dt");
+          dt.textContent = label;
+          const dd = document.createElement("dd");
+          dd.textContent = value;
+          list.append(dt, dd);
+        }
+
+        function formatDate(value) {
+          const date = value?.toDate ? value.toDate() : (value ? new Date(value) : null);
+          if (!date || Number.isNaN(date.getTime())) return value || "—";
+          return new Intl.DateTimeFormat("ar-SA-u-ca-gregory-nu-latn", { day: "numeric", month: "long", year: "numeric" }).format(date);
+        }
+
+        function show(kind, title, data) {
+          const box = document.createElement("div");
+          box.className = kind;
+          const status = document.createElement("div");
+          status.className = "status";
+          const icon = document.createElement("i");
+          icon.textContent = kind === "ok" ? "✓" : "!";
+          status.append(icon, document.createTextNode(title));
+          box.append(status);
+          if (data) {
+            const list = document.createElement("dl");
+            row(list, "اسم المتطوع", data.volunteerName || "—");
+            row(list, "المبادرة", data.initiativeTitle || "—");
+            row(list, "تاريخ المبادرة", formatDate(data.initiativeDate));
+            row(list, "الساعات", `${Number(data.hours) || 0} ساعة`);
+            row(list, "تاريخ الإصدار", formatDate(data.issuedAt));
+            box.append(list);
+          }
+          result.replaceChildren(box);
+        }
+
+        async function check(number) {
+          const value = String(number || "").trim().toUpperCase();
+          if (!value) return;
+          input.value = value;
+          if (!/^[A-Z0-9-]{4,40}$/.test(value)) return show("bad", "رقم الشهادة غير صحيح. تأكد منه وحاول مرة ثانية.");
+          if (!db) return show("bad", "الخدمة غير متاحة الحين. حاول بعدين.");
+          const button = form.querySelector("button");
+          button.disabled = true;
+          result.textContent = "جارٍ التحقق…";
+          try {
+            const doc = await db.collection("certificateVerifications").doc(value).get();
+            if (doc.exists) show("ok", "شهادة صحيحة وصادرة من وحدة التطوع", doc.data());
+            else show("bad", "ما لقينا شهادة بهذا الرقم. تأكد من الرقم أو تواصل معنا.");
+          } catch (error) {
+            console.warn(error);
+            show("bad", "ما قدرنا نتحقق الحين. حاول مرة ثانية.");
+          } finally {
+            button.disabled = false;
+          }
+        }
+
+        form.addEventListener("submit", (event) => {
+          event.preventDefault();
+          check(input.value);
+          history.replaceState(null, "", `?n=${encodeURIComponent(input.value.trim().toUpperCase())}`);
+        });
+        const initial = new URLSearchParams(location.search).get("n");
+        if (initial) check(initial);
+      })();
+    </script>
+  </body>
+</html>

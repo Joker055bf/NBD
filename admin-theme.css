@@ -2761,7 +2761,9 @@ html[data-theme="dark"] .remember-device { color: #d9e6dd; }
 .cover-dialog .reason-actions { flex-wrap: wrap; }
 .cover-dialog .is-danger-text { color: #a74d36; margin-inline-end: auto; }
 html[data-theme="dark"] .cover-preview { background-color: #1b2a20; }
-.cover-dialog .reason-actions .primary-button { background: #2b5c3e; }
+.cover-dialog .reason-actions .primary-button,
+.checkin-dialog .reason-actions .primary-button,
+#participantsDialog .reason-actions .primary-button { background: #2b5c3e; }
 
 /* Honor board and gallery editor */
 .honors-editor { margin-bottom: 22px; }
@@ -2824,3 +2826,12 @@ html[data-theme="dark"] .inbox-item p { color: #d9e6dd; }
 .feedback-card summary small { color: #6b7a70; margin-inline-start: auto; }
 .feedback-comment { margin: 0; padding: 8px 16px; border-top: 1px solid rgba(43, 61, 49, .08); font-size: 13.5px; line-height: 1.8; }
 html[data-theme="dark"] .feedback-card { background: #1b2a20; border-color: rgba(255,255,255,.1); }
+
+/* QR attendance */
+.row-extra-buttons { display: inline-flex; flex-wrap: wrap; gap: 6px; }
+.checkin-dialog { width: min(440px, calc(100vw - 24px)); }
+.checkin-qr { display: grid; place-items: center; margin: 8px auto; padding: 12px; width: 260px; max-width: 100%; aspect-ratio: 1; border-radius: 16px; background: #fff; border: 1px solid rgba(43, 61, 49, .12); }
+.checkin-qr svg { width: 100%; height: 100%; }
+.checkin-steps { margin: 6px 0; padding-inline-start: 20px; color: #4d5e53; font-size: 13.5px; line-height: 1.9; }
+.checkin-count { margin: 4px 0 0; font-weight: 600; color: #1f5f40; }
+.checkin-count:empty { display: none; }

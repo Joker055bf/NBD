@@ -169,10 +169,13 @@ const roleDescriptions = {
 };
 
 function showToast(message) {
-  toast.textContent = message;
-  toast.classList.add("show");
   window.clearTimeout(toastTimer);
-  toastTimer = window.setTimeout(() => toast.classList.remove("show"), 4000);
+  const shownFor = window.NabdToast ? window.NabdToast(toast, message, 4000) : null;
+  if (!shownFor) {
+    toast.textContent = message;
+    toast.classList.add("show");
+  }
+  toastTimer = window.setTimeout(() => toast.classList.remove("show"), shownFor || 4000);
 }
 
 const adminNavigationTargets = {
@@ -1387,7 +1390,111 @@ function coverButton(item, reload) {
   button.className = "role-save-button";
   button.textContent = item.data().coverImage || item.data().coverVideo ? "تغيير الصورة/الفيديو" : "صورة أو فيديو";
   button.addEventListener("click", () => openCoverDialog(item, reload));
-  return button;
+  const qr = document.createElement("button");
+  qr.type = "button";
+  qr.className = "role-save-button";
+  qr.textContent = "QR الحضور";
+  qr.title = "اعرض رمز QR يمسحه المتطوعين لتسجيل حضورهم";
+  qr.addEventListener("click", () => openCheckinDialog(item));
+  const group = document.createElement("span");
+  group.className = "row-extra-buttons";
+  group.append(button, qr);
+  return group;
+}
+
+// ---------- QR attendance ----------
+function randomCheckinCode() {
+  const bytes = new Uint8Array(12);
+  crypto.getRandomValues(bytes);
+  return Array.from(bytes, (value) => "abcdefghjkmnpqrstuvwxyz23456789"[value % 31]).join("");
+}
+
+async function openCheckinDialog(item, renew = false) {
+  const initiative = item.data();
+  let dialog = document.getElementById("checkinDialog");
+  if (!dialog) {
+    dialog = document.createElement("dialog");
+    dialog.id = "checkinDialog";
+    dialog.className = "admin-dialog checkin-dialog";
+    dialog.innerHTML = `
+      <div class="admin-dialog-form">
+        <div class="profile-head"><div><h2>QR تسجيل الحضور</h2><p data-checkin-title></p></div>
+          <button type="button" class="secondary-button" data-close>إغلاق</button></div>
+        <div class="checkin-qr" data-checkin-qr></div>
+        <ol class="checkin-steps">
+          <li>اعرض الرمز على الشاشة أو اطبعه في مكان المبادرة.</li>
+          <li>المتطوع يمسحه بكاميرا جواله ويسجّل دخوله.</li>
+          <li>يتسجّل حضوره تلقائيًا، وتشوفه في "قائمة المشاركين".</li>
+        </ol>
+        <p class="checkin-count" data-checkin-count></p>
+        <div class="reason-actions">
+          <button type="button" class="secondary-button" data-checkin-renew>رمز جديد</button>
+          <button type="button" class="secondary-button" data-checkin-copy>نسخ الرابط</button>
+          <button type="button" class="primary-button" data-checkin-print>طباعة</button>
+        </div>
+      </div>`;
+    document.body.append(dialog);
+    dialog.querySelector("[data-close]").addEventListener("click", () => dialog.close());
+  }
+  dialog.querySelector("[data-checkin-title]").textContent = initiative.title || "المبادرة";
+  const box = dialog.querySelector("[data-checkin-qr]");
+  box.textContent = "جارٍ تجهيز الرمز…";
+  if (!dialog.open) dialog.showModal();
+  try {
+    const ref = db.collection("checkinCodes").doc(item.id);
+    let code = "";
+    if (!renew) {
+      const current = await ref.get();
+      code = current.exists ? current.data().code : "";
+    }
+    if (!code) {
+      code = randomCheckinCode();
+      await ref.set({ code, updatedBy: signedInAdmin.uid, updatedAt: firebase.firestore.FieldValue.serverTimestamp() });
+    }
+    const url = `https://nbda-1ee36.web.app/#checkin-${item.id}-${code}`;
+    if (typeof window.qrcode === "function") {
+      const qr = window.qrcode(0, "M");
+      qr.addData(url);
+      qr.make();
+      box.innerHTML = qr.createSvgTag({ cellSize: 6, margin: 2, scalable: true });
+    } else {
+      box.textContent = url;
+    }
+    dialog.querySelector("[data-checkin-copy]").onclick = async () => {
+      try {
+        await navigator.clipboard.writeText(url);
+        showToast("تم نسخ رابط تسجيل الحضور.");
+      } catch (error) {
+        window.prompt("انسخ الرابط:", url);
+      }
+    };
+    dialog.querySelector("[data-checkin-renew]").onclick = () => {
+      if (window.confirm("رمز جديد يوقف الرمز القديم. متأكد؟")) openCheckinDialog(item, true);
+    };
+    dialog.querySelector("[data-checkin-print]").onclick = () => {
+      const page = window.open("", "_blank");
+      if (!page) return showToast("اسمح بالنوافذ المنبثقة عشان تطبع.");
+      page.document.write(`<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>QR الحضور</title>
+        <style>body{font-family:"IBM Plex Sans Arabic",Tahoma,sans-serif;text-align:center;padding:40px;color:#17482f}
+        svg{width:340px;height:340px}h1{margin:0 0 6px}p{color:#555;font-size:18px}</style></head>
+        <body><h1>سجّل حضورك</h1><p></p>${box.innerHTML}<p>امسح الرمز بكاميرا جوالك</p>
+        <script>document.querySelector("p").textContent=${JSON.stringify(initiative.title || "")};setTimeout(()=>print(),300)<\/script></body></html>`);
+      page.document.close();
+    };
+    if (renew) showToast("تم إنشاء رمز جديد. الرمز القديم ما عاد يشتغل.");
+    const count = dialog.querySelector("[data-checkin-count]");
+    count.textContent = "";
+    try {
+      const snapshot = await attendanceQuery(item.id, initiative.teamId).get();
+      count.textContent = `سجّل حضوره حتى الآن: ${snapshot.size} متطوع`;
+    } catch (error) {
+      console.warn("Attendance count failed.", error);
+    }
+  } catch (error) {
+    box.textContent = "";
+    dialog.close();
+    showToast(errorMessage(error));
+  }
 }
 
 function openInitiativeEdit(item) {
@@ -2518,7 +2625,7 @@ function openParticipantsList(initiative, participants) {
           <div><h2></h2><p></p></div>
           <button type="button" class="secondary-button" data-close>إغلاق</button>
         </div>
-        <div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>المتطوع</th><th>الجوال</th><th>البريد</th></tr></thead><tbody></tbody></table></div>
+        <div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>المتطوع</th><th>الجوال</th><th>البريد</th><th>الحضور</th></tr></thead><tbody></tbody></table></div>
         <div class="participants-remind">
           <label class="field-label">تذكير المشاركين<textarea class="dialog-input" rows="2" maxlength="2000" data-remind-text></textarea></label>
         </div>
@@ -2549,8 +2656,13 @@ function openParticipantsList(initiative, participants) {
     }
     row.append(phoneCell);
     rowCell(row, data.volunteerEmail || "—");
+    const attend = document.createElement("td");
+    attend.dataset.attendFor = request.id;
+    attend.textContent = "—";
+    row.append(attend);
     return row;
   }));
+  markAttendance(dialog, participants);
   const phones = participants.map((request) => request.data().volunteerPhone).filter(Boolean);
   const copy = dialog.querySelector("[data-copy]");
   copy.hidden = !phones.length;
@@ -2824,6 +2936,7 @@ async function loadStaffDashboard() {
   staffInitiatives = initiatives.docs;
   staffParticipation = participation.docs;
   staffCertificatesCache = certificates.docs;
+  backfillCertificateVerifications(certificates.docs);
   setSelectOptions(
     document.getElementById("staffTeamLeader"),
     staffVolunteers.map((item) => ({
@@ -3450,6 +3563,7 @@ function renderStaffCertificates(certificates) {
             reviewNote: note.value.trim(),
             updatedAt: firebase.firestore.FieldValue.serverTimestamp()
           });
+          await publishCertificateVerification(certificateNumber, { ...item.data(), hours: value });
           showToast(`تم إصدار الشهادة برقم ${certificateNumber}.`);
           await loadStaffDashboard();
         } catch (error) {
@@ -4613,4 +4727,70 @@ if (!firebaseReady) {
       showToast(errorMessage(error));
     }
   });
+}
+
+
+// ---------- Public certificate verification ----------
+async function publishCertificateVerification(certificateNumber, certificate) {
+  if (!certificateNumber) return;
+  try {
+    const issuedAt = certificate.issuedAt?.toDate ? certificate.issuedAt.toDate() : new Date();
+    await db.collection("certificateVerifications").doc(certificateNumber).set({
+      volunteerName: String(certificate.volunteerName || "").slice(0, 100),
+      initiativeTitle: String(certificate.initiativeTitle || "").slice(0, 160),
+      initiativeDate: String(certificate.initiativeDate || "").slice(0, 10),
+      hours: Number(certificate.hours) || 1,
+      issuedAt: firebase.firestore.Timestamp.fromDate(issuedAt)
+    });
+    try {
+      const done = new Set(JSON.parse(localStorage.getItem("nbd-verify-synced") || "[]"));
+      done.add(certificateNumber);
+      localStorage.setItem("nbd-verify-synced", JSON.stringify([...done].slice(-2000)));
+    } catch (error) {}
+  } catch (error) {
+    console.warn("Certificate verification was not published.", error);
+  }
+}
+
+// Certificates issued before verification existed get their public record once.
+async function backfillCertificateVerifications(docs) {
+  if (!["admin", "staff"].includes(currentRole)) return;
+  let done;
+  try { done = new Set(JSON.parse(localStorage.getItem("nbd-verify-synced") || "[]")); } catch (error) { done = new Set(); }
+  const missing = docs
+    .map((item) => item.data())
+    .filter((item) => item.status === "issued" && item.certificateNumber && Number(item.hours) > 0 && !done.has(item.certificateNumber));
+  for (const certificate of missing.slice(0, 40)) {
+    await publishCertificateVerification(certificate.certificateNumber, certificate);
+  }
+}
+
+
+async function markAttendance(dialog, participants) {
+  const initiativeId = participants[0]?.data().initiativeId;
+  if (!initiativeId) return;
+  try {
+    const snapshot = await attendanceQuery(initiativeId, leaderTeam?.id).get();
+    const present = new Map(snapshot.docs.map((item) => [item.id, item.data()]));
+    dialog.querySelectorAll("[data-attend-for]").forEach((cell) => {
+      const record = present.get(cell.dataset.attendFor);
+      cell.textContent = "";
+      const pill = document.createElement("span");
+      pill.className = `status-pill status-${record ? "accepted" : "pending"}`;
+      const time = record?.checkedInAt?.toDate
+        ? new Intl.DateTimeFormat("ar-SA-u-nu-latn", { timeStyle: "short" }).format(record.checkedInAt.toDate())
+        : "";
+      pill.textContent = record ? `حضر ✓ ${time}` : "لم يسجّل";
+      cell.append(pill);
+    });
+  } catch (error) {
+    console.warn("Attendance could not be loaded.", error);
+  }
+}
+
+// Leaders may only read their own team's attendance, so their query must say so.
+function attendanceQuery(initiativeId, teamId) {
+  let query = db.collection("attendance").where("initiativeId", "==", initiativeId);
+  if (currentRole === "leader") query = query.where("teamId", "==", teamId || leaderTeam?.id || "");
+  return query;
 }
