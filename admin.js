@@ -191,6 +191,7 @@ const adminNavigationTargets = {
     archive: "#letterArchivePanel",
     designs: "#certDesignPanel",
     honors: "#honorsPanel",
+    partners: "#partnersPanel",
     inbox: "#contactInboxPanel",
     feedback: "#feedbackPanel"
   },
@@ -214,6 +215,7 @@ const adminNavigationTargets = {
     archive: "#letterArchivePanel",
     designs: "#certDesignPanel",
     honors: "#honorsPanel",
+    partners: "#partnersPanel",
     inbox: "#contactInboxPanel",
     feedback: "#feedbackPanel"
   },
@@ -228,6 +230,7 @@ const adminNavigationTargets = {
     archive: "#executiveLetterArchivePanel",
     designs: "#certDesignPanel",
     honors: "#honorsPanel",
+    partners: "#partnersPanel",
     inbox: "#contactInboxPanel",
     feedback: "#feedbackPanel"
   }
@@ -244,6 +247,7 @@ const adminNavigationLabels = {
     letters: "الخطابات الواردة",
     designs: "تصميم الشهادات",
     honors: "لوحة الشرف",
+    partners: "شركاء النجاح",
     inbox: "رسائل التواصل",
     feedback: "تقييمات الفرص"
   },
@@ -267,6 +271,7 @@ const adminNavigationLabels = {
     archive: "أرشيف الخطابات",
     designs: "تصميم الشهادات",
     honors: "لوحة الشرف",
+    partners: "شركاء النجاح",
     inbox: "رسائل التواصل",
     feedback: "تقييمات الفرص"
   },
@@ -281,6 +286,7 @@ const adminNavigationLabels = {
     archive: "أرشيف الخطابات",
     designs: "تصميم الشهادات",
     honors: "لوحة الشرف",
+    partners: "شركاء النجاح",
     inbox: "رسائل التواصل",
     feedback: "تقييمات الفرص"
   }

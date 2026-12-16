@@ -2903,3 +2903,15 @@ html[data-theme="dark"] .certdesign-template, html[data-theme="dark"] .certdesig
     box-shadow: var(--admin-shadow);
   }
 }
+
+/* Partners of success: admin panel */
+.partners-form { display: grid; gap: 8px; max-width: 520px; }
+.partners-form-actions { display: flex; justify-content: flex-start; margin-top: 4px; }
+.partner-preview { margin: 4px 0 0; width: 200px; height: 120px; display: flex; align-items: center; justify-content: center; padding: 10px; border: 1px dashed var(--admin-line); border-radius: 12px; background: #fff; }
+.partner-preview img { max-width: 100%; max-height: 100%; object-fit: contain; }
+.partners-list-title { margin: 22px 0 10px; font-size: 14px; }
+.partners-list { display: grid; gap: 8px; }
+.partner-row { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border: 1px solid var(--admin-line); border-radius: 12px; background: #fff; }
+.partner-row img { width: 64px; height: 44px; flex: none; object-fit: contain; border: 1px solid #eef3ee; border-radius: 8px; background: #fff; }
+.partner-row-copy { flex: 1; min-width: 0; display: grid; gap: 2px; }
+.partner-row-copy small { overflow: hidden; color: var(--admin-muted); text-overflow: ellipsis; white-space: nowrap; }
