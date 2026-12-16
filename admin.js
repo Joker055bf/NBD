@@ -192,6 +192,7 @@ const adminNavigationTargets = {
     designs: "#certDesignPanel",
     honors: "#honorsPanel",
     partners: "#partnersPanel",
+    messages: "#staffMessagesPanel",
     badges: "#manualBadgesPanel",
     inbox: "#contactInboxPanel",
     feedback: "#feedbackPanel"
@@ -204,7 +205,8 @@ const adminNavigationTargets = {
     certificates: "#leaderCertificatesPanel",
     letters: "#leaderLettersPanel",
     designs: "#certDesignPanel",
-    honors: "#honorsPanel"
+    honors: "#honorsPanel",
+    messages: "#staffMessagesPanel"
   },
   staff: {
     initiatives: "#staffOpportunitiesPanel",
@@ -232,6 +234,7 @@ const adminNavigationTargets = {
     designs: "#certDesignPanel",
     honors: "#honorsPanel",
     partners: "#partnersPanel",
+    messages: "#staffMessagesPanel",
     inbox: "#contactInboxPanel",
     feedback: "#feedbackPanel"
   }
@@ -249,6 +252,7 @@ const adminNavigationLabels = {
     designs: "تصميم الشهادات",
     honors: "لوحة الشرف",
     partners: "شركاء النجاح",
+    messages: "الرسائل الداخلية",
     badges: "الأوسمة اليدوية",
     inbox: "رسائل التواصل",
     feedback: "تقييمات الفرص"
@@ -261,7 +265,8 @@ const adminNavigationLabels = {
     certificates: "شهاداتي",
     letters: "خطاباتي",
     designs: "تصميم الشهادات",
-    honors: "لوحة الشرف"
+    honors: "لوحة الشرف",
+    messages: "الرسائل الداخلية"
   },
   staff: {
     initiatives: "الفرص التطوعية",
@@ -289,6 +294,7 @@ const adminNavigationLabels = {
     designs: "تصميم الشهادات",
     honors: "لوحة الشرف",
     partners: "شركاء النجاح",
+    messages: "الرسائل الداخلية",
     inbox: "رسائل التواصل",
     feedback: "تقييمات الفرص"
   }

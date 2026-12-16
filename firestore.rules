@@ -1075,6 +1075,37 @@ service cloud.firestore {
         && request.resource.data.updatedAt == request.time;
     }
 
+    // Messages between the founder (admin), executive management and team leaders.
+    // A message goes to a role group (toUid == '') or to one person (toUid = their uid).
+    match /staffMessages/{messageId} {
+      allow read: if signedIn() && (
+        isAdmin()
+        || resource.data.fromUid == request.auth.uid
+        || resource.data.toUid == request.auth.uid
+        || (resource.data.toUid == '' && (
+          (resource.data.toRole == 'admin' && isAdmin())
+          || (resource.data.toRole == 'executive' && isExecutive())
+          || (resource.data.toRole == 'leader' && isTeamLeader())
+        ))
+      );
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['fromUid', 'fromName', 'fromRole', 'toRole', 'toUid', 'subject', 'body', 'createdAt'])
+        && request.resource.data.keys().hasAll(['fromUid', 'fromName', 'fromRole', 'toRole', 'toUid', 'subject', 'body', 'createdAt'])
+        && request.resource.data.fromUid == request.auth.uid
+        && ((request.resource.data.fromRole == 'admin' && isAdmin())
+          || (request.resource.data.fromRole == 'executive' && isExecutive())
+          || (request.resource.data.fromRole == 'leader' && isTeamLeader()))
+        && request.resource.data.toRole in ['admin', 'executive', 'leader']
+        && request.resource.data.toUid is string
+        && request.resource.data.toUid.size() <= 128
+        && request.resource.data.fromName is string && request.resource.data.fromName.size() >= 1 && request.resource.data.fromName.size() <= 120
+        && request.resource.data.subject is string && request.resource.data.subject.size() >= 2 && request.resource.data.subject.size() <= 120
+        && request.resource.data.body is string && request.resource.data.body.size() >= 1 && request.resource.data.body.size() <= 2000
+        && request.resource.data.createdAt == request.time;
+      allow update: if false;
+      allow delete: if isAdmin() || resource.data.fromUid == request.auth.uid;
+    }
+
     // Partners of success, shown under the call-to-action on the public site.
     // Anyone may read; the management and staff roles add or remove them.
     match /partners/{partnerId} {
