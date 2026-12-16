@@ -442,94 +442,6 @@
   background: #f4faf4;
 }
 
-.admin-quick-menu {
-  position: absolute;
-  top: calc(100% + 8px);
-  inset-inline-start: 0;
-  z-index: 9;
-  display: none;
-  flex-direction: column;
-  align-items: stretch;
-  gap: 6px;
-  width: min(320px, calc(100vw - 32px));
-  max-height: min(72vh, 600px);
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  padding: 8px;
-  border: 1px solid var(--admin-line);
-  border-radius: 14px;
-  background: #fff;
-  box-shadow: 0 24px 50px -18px rgba(20, 48, 30, .35);
-}
-
-.admin-quick-menu.is-open {
-  display: flex;
-}
-
-.admin-quick-menu.is-open .admin-nav-row {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 4px;
-  min-height: 0;
-  padding: 0;
-}
-
-.admin-quick-menu.is-open .admin-nav-row + .admin-nav-row {
-  border-top: 1px solid var(--admin-line);
-  padding-top: 6px;
-}
-
-.admin-nav-row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 4px;
-  min-height: 42px;
-  padding: 1px 3px;
-}
-
-.admin-nav-row + .admin-nav-row {
-  border-top: 1px dashed #e7efe8;
-}
-
-.admin-quick-menu button {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  min-height: 38px;
-  padding: 0 13px;
-  border: 1px solid transparent;
-  border-radius: 9px;
-  color: #5f7065;
-  background: transparent;
-  font-size: 11.5px;
-  font-weight: 500;
-  white-space: nowrap;
-  text-align: right;
-  transition: background .16s ease, color .16s ease, border-color .16s ease;
-}
-
-.admin-quick-menu button:hover {
-  color: #256e4a;
-  background: #f2f8f3;
-}
-
-.admin-quick-menu button.active {
-  border-color: #d9e9dd;
-  color: #1f6744;
-  background: #eaf4ed;
-  font-weight: 600;
-}
-
-.admin-quick-menu button svg {
-  width: 16px;
-  height: 16px;
-  opacity: .85;
-}
-
-.admin-quick-menu button.active svg {
-  opacity: 1;
-}
 
 .admin-menu-toggle svg,
 .admin-quick-menu svg,
@@ -1406,45 +1318,6 @@
   .admin-menu-toggle {
     display: inline-flex;
   }
-
-  .admin-quick-menu {
-    position: absolute;
-    top: calc(100% + 8px);
-    inset-inline-start: 0;
-    z-index: 7;
-    display: none;
-    width: min(320px, calc(100vw - 32px));
-    max-height: min(72vh, 600px);
-    overflow-y: auto;
-    overscroll-behavior: contain;
-    padding: 8px;
-    border-radius: 14px;
-    box-shadow: 0 24px 50px -18px rgba(20, 48, 30, .35);
-  }
-
-  .admin-quick-menu.is-open {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-  }
-
-  .admin-quick-menu.is-open .admin-nav-row {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 4px;
-    min-height: 0;
-    padding: 0;
-  }
-
-  .admin-quick-menu.is-open .admin-nav-row + .admin-nav-row {
-    border-top: 1px solid var(--admin-line);
-    padding-top: 6px;
-  }
-
-  .admin-quick-menu button {
-    min-height: 42px;
-    background: #f8fbf7;
-  }
 }
 
 @media (max-width: 700px) {
@@ -1534,9 +1407,6 @@
     display: none;
   }
 
-  .admin-quick-menu.is-open .admin-nav-row {
-    grid-template-columns: 1fr;
-  }
 
   .admin-stat-row article {
     padding: 16px;
@@ -2901,8 +2771,9 @@ html[data-theme="dark"] .certdesign-template, html[data-theme="dark"] .certdesig
 /* The role name already shows in the top bar; drop the repeat next to the menu. */
 #adminSessionRole { display: none !important; }
 /* One rhythm for every card on the dashboard. */
-.admin-dashboard { display: grid; gap: 16px; }
-.admin-dashboard > * { margin: 0; }
+.admin-dashboard { display: block; }
+.admin-main { display: grid; gap: 16px; min-width: 0; }
+.admin-main > * { margin: 0; }
 .admin-panel { padding: 20px; border-radius: 14px; }
 .admin-panel-heading { margin-bottom: 14px; }
 .admin-panel-heading p { font-size: 13px; line-height: 1.7; }
@@ -2912,10 +2783,10 @@ html[data-theme="dark"] .certdesign-template, html[data-theme="dark"] .certdesig
 .hours-chart { max-height: 240px; }
 .hours-stats-body { gap: 16px; }
 /* Only the section you opened is on screen, so give it room. */
-.admin-dashboard > section:not([hidden]),
-.admin-dashboard > article:not([hidden]) { animation: admin-section-in .25s ease both; }
+.admin-main > section:not([hidden]),
+.admin-main > article:not([hidden]) { animation: admin-section-in .25s ease both; }
 @keyframes admin-section-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
-@media (prefers-reduced-motion: reduce) { .admin-dashboard > * { animation: none !important; } }
+@media (prefers-reduced-motion: reduce) { .admin-main > * { animation: none !important; } }
 @media (max-width: 760px) {
   .admin-panel { padding: 16px; }
   .admin-panel-heading h2 { font-size: 15px; }
@@ -2923,11 +2794,11 @@ html[data-theme="dark"] .certdesign-template, html[data-theme="dark"] .certdesig
 /* Home reads top to bottom: what needs you, who you are, the numbers. */
 #adminTodoCard { order: 0; }
 #accountTypeCard { order: 1; }
-.admin-dashboard > .admin-stat-row { order: 2; }
-.admin-dashboard > .role-dashboard-grid { order: 2; }
+.admin-main > .admin-stat-row { order: 2; }
+.admin-main > .role-dashboard-grid { order: 2; }
 #hoursStatsPanel { order: 3; }
 /* Inside a section, the account card steps aside so the section gets the focus. */
-.admin-dashboard[data-view="section"] > #accountTypeCard { display: none; }
+.admin-dashboard[data-view="section"] #accountTypeCard { display: none; }
 /* Phones: the numbers sit side by side and the permission list folds away. */
 @media (max-width: 760px) {
   .admin-stat-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
@@ -2936,4 +2807,99 @@ html[data-theme="dark"] .certdesign-template, html[data-theme="dark"] .certdesig
   .admin-stat-row article span { font-size: 11.5px; line-height: 1.5; }
   .account-type-card .account-type-perms { display: none; }
   .account-type-card { padding: 14px; }
+}
+
+/* ---------- Section menu: one clean list, grouped, on every screen ---------- */
+.admin-shell { display: block; }
+.admin-quick-nav { position: relative; z-index: 8; margin: 0 0 16px; }
+.admin-quick-nav .admin-menu-toggle { width: 100%; justify-content: center; min-height: 44px; }
+
+.admin-quick-menu {
+  position: absolute;
+  top: calc(100% + 8px);
+  inset-inline-start: 0;
+  z-index: 9;
+  display: none;
+  flex-direction: column;
+  box-sizing: border-box;
+  width: min(340px, calc(100vw - 32px));
+  max-height: 72vh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 10px;
+  border: 1px solid var(--admin-line);
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 24px 50px -18px rgba(20, 48, 30, .35);
+}
+.admin-quick-menu.is-open { display: flex; }
+
+.admin-quick-menu .admin-nav-row {
+  display: flex;
+  flex: 0 0 auto;
+  flex-direction: column;
+  flex-wrap: nowrap;
+  align-items: stretch;
+  gap: 2px;
+  padding: 0;
+  margin: 0;
+}
+.admin-quick-menu .admin-nav-row + .admin-nav-row {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px dashed #e4ebe3;
+}
+.admin-quick-menu .admin-nav-row::before {
+  content: attr(aria-label);
+  display: block;
+  padding: 4px 10px 6px;
+  color: var(--admin-muted);
+  font-size: 11.5px;
+  font-weight: 700;
+}
+.admin-quick-menu .admin-nav-row:not(:has(button:not([hidden]))) { display: none; }
+
+.admin-quick-menu button {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 9px;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 40px;
+  margin: 0;
+  padding: 0 12px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: transparent;
+  color: #4f6357;
+  font: inherit;
+  font-size: 13.5px;
+  font-weight: 500;
+  text-align: start;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background .16s ease, color .16s ease;
+}
+.admin-quick-menu button[hidden] { display: none !important; }
+.admin-quick-menu button:hover { background: #f3f8f4; color: #1f5f40; }
+.admin-quick-menu button.active { background: #eaf4ed; border-color: #d9e9dd; color: #1f6744; font-weight: 700; }
+.admin-quick-menu button svg { width: 18px; height: 18px; flex: none; opacity: .85; }
+.admin-quick-menu button.active svg { opacity: 1; }
+.admin-quick-menu .admin-nav-label { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.admin-quick-menu .admin-nav-badge { margin-inline-start: auto; }
+
+/* Wide screens: the sections are always visible on the side. */
+@media (min-width: 901px) {
+  .admin-shell { display: grid; grid-template-columns: 252px minmax(0, 1fr); gap: 24px; align-items: start; }
+  .admin-quick-nav { position: sticky; top: 16px; z-index: 5; margin: 0; }
+  .admin-quick-nav .admin-menu-toggle { display: none; }
+  .admin-quick-menu {
+    position: static;
+    display: flex;
+    width: auto;
+    max-height: none;
+    overflow: visible;
+    box-shadow: var(--admin-shadow);
+  }
 }
