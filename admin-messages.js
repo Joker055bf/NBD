@@ -2,13 +2,14 @@
 // A message goes to a whole group (for example "all leaders") or to one person who replies.
 (function () {
   const GROUPS = {
-    admin: { label: "المؤسس", targets: [["executive", "الإدارة التنفيذية"], ["leader", "كل القادة"]] },
-    executive: { label: "الإدارة التنفيذية", targets: [["admin", "المؤسس"], ["leader", "كل القادة"]] },
+    admin: { label: "المؤسس", targets: [["executive", "الإدارة التنفيذية"], ["leader", "كل القادة"], ["person", "شخص محدد"]] },
+    executive: { label: "الإدارة التنفيذية", targets: [["admin", "المؤسس"], ["leader", "كل القادة"], ["person", "شخص محدد"]] },
     leader: { label: "القادة", targets: [["executive", "الإدارة التنفيذية"], ["admin", "المؤسس"]] }
   };
   let loadedFor = "";
   let myName = "";
   let replyTo = null;
+  let people = [];
 
   const role = () => (typeof currentRole === "string" ? currentRole : "");
   const toast = (message) => (typeof showToast === "function" ? showToast(message) : alert(message));
@@ -30,6 +31,7 @@
         <p class="mail-reply-note" data-message-reply hidden></p>
         <label class="field-label" for="messageTo">إلى</label>
         <select class="dialog-input" id="messageTo" data-message-to></select>
+        <select class="dialog-input" id="messagePerson" data-message-person hidden></select>
         <label class="field-label" for="messageSubject">الموضوع</label>
         <input class="dialog-input" id="messageSubject" maxlength="120" required />
         <label class="field-label" for="messageBody">الرسالة</label>
@@ -46,6 +48,9 @@
     anchor?.after(element);
 
     element.querySelector("[data-message-cancel]").addEventListener("click", () => setReply(null));
+    element.querySelector("[data-message-to]").addEventListener("change", (event) => {
+      element.querySelector("[data-message-person]").hidden = event.target.value !== "person";
+    });
     element.querySelector("[data-message-form]").addEventListener("submit", async (event) => {
       event.preventDefault();
       const subject = element.querySelector("#messageSubject").value.trim();
@@ -53,7 +58,13 @@
       if (subject.length < 2) return toast("اكتب موضوع الرسالة (حرفين على الأقل).");
       if (!body) return toast("اكتب نص الرسالة.");
       const select = element.querySelector("[data-message-to]");
-      const target = replyTo ? { toRole: replyTo.toRole, toUid: replyTo.toUid } : { toRole: select.value, toUid: "" };
+      let target = { toRole: select.value, toUid: "" };
+      if (replyTo) target = { toRole: replyTo.toRole, toUid: replyTo.toUid };
+      if (!replyTo && select.value === "person") {
+        const picked = people.find((item) => item.uid === element.querySelector("[data-message-person]").value);
+        if (!picked) return toast("اختر الشخص.");
+        target = { toRole: picked.role, toUid: picked.uid };
+      }
       if (!target.toRole) return toast("اختر المرسل إليه.");
       const button = element.querySelector("[data-message-send]");
       button.disabled = true;
@@ -104,6 +115,15 @@
   function fillTargets() {
     const select = panel().querySelector("[data-message-to]");
     const groups = GROUPS[role()]?.targets || [];
+    const person = panel().querySelector("[data-message-person]");
+    if (person) {
+      person.replaceChildren(...people.map((item) => {
+        const option = document.createElement("option");
+        option.value = item.uid;
+        option.textContent = `${item.name} (${item.role === "executive" ? "تنفيذي" : "قائد"})`;
+        return option;
+      }));
+    }
     select.replaceChildren(...groups.map(([value, label]) => {
       const option = document.createElement("option");
       option.value = value;
@@ -166,6 +186,16 @@
         const own = await db.collection(role() === "admin" ? "adminAccounts" : "volunteers").doc(signedInAdmin.uid).get();
         myName = own.data()?.displayName || own.data()?.email || "";
       }
+      // Admin and executive can see leaders and executives to pick one person.
+      if (role() === "admin" || role() === "executive") {
+        const peopleSnap = await db.collection("volunteers").where("role", "in", ["leader", "executive"]).get();
+        people = peopleSnap.docs
+          .map((item) => ({ uid: item.id, role: item.data().role, name: item.data().displayName || item.data().email || "" }))
+          .filter((item) => item.name && item.uid !== signedInAdmin.uid);
+      } else {
+        people = [];
+      }
+      fillTargets();
       const group = role();
       const [sent, personal, groupSnap] = await Promise.all([
         db.collection("staffMessages").where("fromUid", "==", signedInAdmin.uid).limit(100).get(),
