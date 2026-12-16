@@ -1080,8 +1080,9 @@ service cloud.firestore {
     match /partners/{partnerId} {
       allow read: if true;
       allow create: if (isAdmin() || isVolunteerWorkStaff() || isExecutive())
-        && request.resource.data.keys().hasOnly(['name', 'logo', 'link', 'createdBy', 'createdAt'])
-        && request.resource.data.keys().hasAll(['name', 'logo', 'link', 'createdBy', 'createdAt'])
+        && request.resource.data.keys().hasOnly(['name', 'logo', 'link', 'visible', 'createdBy', 'createdAt'])
+        && request.resource.data.keys().hasAll(['name', 'logo', 'link', 'visible', 'createdBy', 'createdAt'])
+        && request.resource.data.visible is bool
         && request.resource.data.name is string
         && request.resource.data.name.size() >= 2 && request.resource.data.name.size() <= 60
         && request.resource.data.logo is string
@@ -1093,7 +1094,10 @@ service cloud.firestore {
         && request.resource.data.createdBy == request.auth.uid
         && request.resource.data.createdAt == request.time;
       allow delete: if isAdmin() || isVolunteerWorkStaff() || isExecutive();
-      allow update: if false;
+      // Hiding or showing a partner changes only the visible flag.
+      allow update: if (isAdmin() || isVolunteerWorkStaff() || isExecutive())
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['visible'])
+        && request.resource.data.visible is bool;
     }
 
     // Badges the founder creates by hand (for a special contribution, for example).

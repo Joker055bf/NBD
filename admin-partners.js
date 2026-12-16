@@ -97,6 +97,7 @@
           name,
           logo,
           link,
+          visible: true,
           createdBy: signedInAdmin.uid,
           createdAt: stamp()
         });
@@ -110,7 +111,21 @@
         button.disabled = false;
       }
     });
-    element.querySelector("[data-partner-list]").addEventListener("click", (event) => {
+    element.querySelector("[data-partner-list]").addEventListener("click", async (event) => {
+      const toggle = event.target.closest("[data-partner-toggle]");
+      if (toggle) {
+        const partner = partners.find((item) => item.id === toggle.dataset.partnerToggle);
+        if (!partner) return;
+        const visible = partner.visible === false;
+        try {
+          await db.collection("partners").doc(partner.id).update({ visible });
+          toast(visible ? "الشريك ظاهر الحين في الموقع." : "الشريك مخفي عن الموقع. ما انحذف.");
+          await load(true);
+        } catch (error) {
+          toast(failure(error));
+        }
+        return;
+      }
       const button = event.target.closest("[data-partner-remove]");
       if (!button) return;
       const partner = partners.find((item) => item.id === button.dataset.partnerRemove);
@@ -136,14 +151,19 @@
       const name = document.createElement("strong");
       name.textContent = partner.name;
       const link = document.createElement("small");
-      link.textContent = partner.link || "بدون رابط";
+      link.textContent = `${partner.visible === false ? "مخفي عن الزوار" : "ظاهر للزوار"}${partner.link ? " · " + partner.link : ""}`;
       copy.append(name, link);
+      const toggle = document.createElement("button");
+      toggle.type = "button";
+      toggle.className = "secondary-button";
+      toggle.dataset.partnerToggle = partner.id;
+      toggle.textContent = partner.visible === false ? "إظهار" : "إخفاء";
       const remove = document.createElement("button");
       remove.type = "button";
       remove.className = "secondary-button is-danger-text";
       remove.dataset.partnerRemove = partner.id;
       remove.textContent = "حذف";
-      row.append(image, copy, remove);
+      row.append(image, copy, toggle, remove);
       list.append(row);
     });
   }
