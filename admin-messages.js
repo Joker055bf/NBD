@@ -4,7 +4,7 @@
   const GROUPS = {
     admin: { label: "المؤسس", targets: [["executive", "الإدارة التنفيذية"], ["leader", "كل القادة"], ["person", "شخص محدد"]] },
     executive: { label: "الإدارة التنفيذية", targets: [["admin", "المؤسس"], ["leader", "كل القادة"], ["person", "شخص محدد"]] },
-    leader: { label: "القادة", targets: [["executive", "الإدارة التنفيذية"], ["admin", "المؤسس"]] }
+    leader: { label: "القادة", targets: [["admin", "المؤسس"]] }
   };
   let loadedFor = "";
   let myName = "";
