@@ -2933,3 +2933,7 @@ html[data-theme="dark"] .certdesign-template, html[data-theme="dark"] .certdesig
 }
 .badge-icon-preview { margin: 4px 0 0; width: 72px; height: 72px; border: 1px dashed var(--admin-line); border-radius: 14px; background: #fff; overflow: hidden; }
 .badge-icon-preview img { width: 100%; height: 100%; object-fit: cover; }
+.admin-stat-link { cursor: pointer; transition: box-shadow .16s ease, transform .16s ease; }
+.admin-stat-link:hover, .admin-stat-link:focus-visible { box-shadow: 0 12px 28px -18px rgba(20, 48, 30, .45); transform: translateY(-1px); outline: none; }
+/* Date and time fields: English digits and left-to-right text, so the picker matches the form */
+html body input[type="date"], html body input[type="time"] { direction: ltr !important; text-align: start; font-variant-numeric: tabular-nums; }

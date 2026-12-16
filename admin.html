@@ -27,7 +27,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="styles.css?v=3" />
-    <link rel="stylesheet" href="admin-theme.css?v=35" />
+    <link rel="stylesheet" href="admin-theme.css?v=38" />
     <script defer src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
     <script defer src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
     <script defer src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
@@ -38,7 +38,7 @@
     <script defer src="certificate-pdf.js?v=4"></script>
     <link rel="stylesheet" href="toast.css?v=1" />
     <script defer src="toast.js?v=1"></script>
-    <script defer src="admin.js?v=25"></script>
+    <script defer src="admin.js?v=26"></script>
     <script defer src="admin-extras.js?v=10"></script>
     <script defer src="admin-founder.js?v=3"></script>
     <script defer src="admin-honors.js?v=2"></script>
@@ -134,15 +134,15 @@
           </div>
         </div>
         <section class="admin-stat-row" data-role-panel="admin" aria-label="ملخص إداري">
-          <article>
+          <article class="admin-stat-link" data-stat-section="users" role="button" tabindex="0" aria-label="فتح حسابات المستخدمين">
             <span class="admin-stat-icon stat-mint" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3 20a6 6 0 0 1 12 0M16 5a3 3 0 0 1 0 6M18 20a6 6 0 0 0-3-5"/></svg></span>
             <div><span>المتطوعون</span><strong id="adminVolunteerCount">0</strong><small>إجمالي الحسابات المسجلة</small></div>
           </article>
-          <article>
+          <article class="admin-stat-link" data-stat-section="initiatives" role="button" tabindex="0" aria-label="فتح المبادرات المنشورة">
             <span class="admin-stat-icon stat-blue" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M8 3v4M16 3v4M4 10h16"/></svg></span>
             <div><span>المبادرات</span><strong id="adminInitiativeCount">0</strong><small>كل المبادرات المحفوظة</small></div>
           </article>
-          <article>
+          <article class="admin-stat-link" data-stat-section="requests" role="button" tabindex="0" aria-label="فتح طلبات المشاركة">
             <span class="admin-stat-icon stat-amber" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 6h16v12H4z"/><path d="M4 13h5l1 2h4l1-2h5"/></svg></span>
             <div><span>طلبات المشاركة</span><strong id="adminRequestCount">0</strong><small>طلبات قيد المراجعة</small></div>
           </article>
@@ -157,10 +157,10 @@
               <textarea class="dialog-input" id="initiativeDescription" rows="3" required maxlength="4000"></textarea>
               <div class="admin-form-row">
                 <div><label class="field-label" for="initiativeCategory">المجال</label><input class="dialog-input" id="initiativeCategory" placeholder="مثل: البيئة" required maxlength="80" /></div>
-                <div><label class="field-label" for="initiativeDate">تاريخ التنفيذ</label><input class="dialog-input" id="initiativeDate" type="date" required /></div>
+                <div><label class="field-label" for="initiativeDate">تاريخ التنفيذ</label><input class="dialog-input" id="initiativeDate" type="date" lang="en" required /></div>
               </div>
               <div class="admin-form-row">
-                <div><label class="field-label" for="initiativeTime">الوقت</label><input class="dialog-input" id="initiativeTime" type="time" /></div>
+                <div><label class="field-label" for="initiativeTime">الوقت</label><input class="dialog-input" id="initiativeTime" type="time" lang="en" /></div>
                 <div><label class="field-label" for="initiativeRequired">عدد المتطوعين المطلوب</label><input class="dialog-input" id="initiativeRequired" type="number" min="1" max="10000" placeholder="اختياري" /></div>
               </div>
               <div><label class="field-label" for="initiativeCover">صورة الفرصة (اختياري)</label><input class="dialog-input" id="initiativeCover" type="file" accept="image/*" /></div>
@@ -242,8 +242,8 @@
             <form id="leaderInitiativeRequestForm" class="role-form-grid">
               <label class="field-label">اسم المبادرة<input class="dialog-input" name="title" required maxlength="160" /></label>
               <label class="field-label">الوصف<textarea class="dialog-input" name="description" rows="3" required maxlength="4000"></textarea></label>
-              <label class="field-label">تاريخ التنفيذ<input class="dialog-input" name="date" type="date" required /></label>
-              <label class="field-label">الوقت<input class="dialog-input" name="time" type="time" required /></label>
+              <label class="field-label">تاريخ التنفيذ<input class="dialog-input" name="date" type="date" lang="en" required /></label>
+              <label class="field-label">الوقت<input class="dialog-input" name="time" type="time" lang="en" required /></label>
               <label class="field-label">الموقع<input class="dialog-input" name="location" required maxlength="300" /></label>
               <label class="field-label">عدد المتطوعين<input class="dialog-input" name="requiredVolunteers" type="number" min="1" max="10000" required /></label>
               <label class="field-label">المهام التطوعية<textarea class="dialog-input" name="tasks" rows="3" required maxlength="2000"></textarea></label>
@@ -314,7 +314,7 @@
               <label class="field-label role-field-full">المشارك المعتمد<select class="dialog-input" name="participationRequestId" id="leaderCertificateParticipant" required></select></label>
               <label class="field-label">اسم المتطوع<input class="dialog-input" name="volunteerName" id="leaderCertificateVolunteerName" required maxlength="100" /></label>
               <label class="field-label">اسم المبادرة<input class="dialog-input" name="initiativeTitle" id="leaderCertificateInitiativeTitle" required maxlength="160" /></label>
-              <label class="field-label">تاريخ المبادرة<input class="dialog-input" name="initiativeDate" id="leaderCertificateInitiativeDate" type="date" required /></label>
+              <label class="field-label">تاريخ المبادرة<input class="dialog-input" name="initiativeDate" id="leaderCertificateInitiativeDate" type="date" lang="en" required /></label>
               <p class="field-hint role-form-field-full">تُحدد ساعات التطوع يدويًا من الإدارة التنفيذية أو المؤسس عند اعتماد الطلب.</p>
               <button class="primary-button auth-submit" type="submit">إرسال طلب الشهادة</button>
             </form>
@@ -373,7 +373,7 @@
             <form id="letterArchiveForm" class="role-form-grid">
               <label class="field-label">اسم الخطاب<input class="dialog-input" name="subject" required minlength="3" maxlength="200" /></label>
               <label class="field-label">اسم الجهة<input class="dialog-input" name="entityName" required minlength="2" maxlength="160" /></label>
-              <label class="field-label">تاريخ الخطاب<input class="dialog-input" name="letterDate" type="date" required /></label>
+              <label class="field-label">تاريخ الخطاب<input class="dialog-input" name="letterDate" type="date" lang="en" required /></label>
               <label class="field-label role-field-full">وصف الخطاب<textarea class="dialog-input" name="description" rows="3" minlength="10" maxlength="5000" required placeholder="نبذة مختصرة عن موضوع الخطاب والغرض منه..."></textarea></label>
               <div class="role-form-field-full">
                 <label class="field-label" for="letterArchiveFiles">إرفاق الخطاب (PDF أو صورة أو مستند، حتى 5 ملفات)</label>
@@ -457,10 +457,10 @@
           <label class="field-label" for="initiativeEditDescription">الوصف<textarea class="dialog-input" id="initiativeEditDescription" name="description" rows="3" required maxlength="4000"></textarea></label>
           <div class="admin-form-row">
             <div><label class="field-label" for="initiativeEditCategory">المجال<input class="dialog-input" id="initiativeEditCategory" name="category" required maxlength="80" /></label></div>
-            <div><label class="field-label" for="initiativeEditDate">تاريخ التنفيذ<input class="dialog-input" id="initiativeEditDate" name="date" type="date" required /></label></div>
+            <div><label class="field-label" for="initiativeEditDate">تاريخ التنفيذ<input class="dialog-input" id="initiativeEditDate" name="date" type="date" lang="en" required /></label></div>
           </div>
           <div class="admin-form-row">
-            <div><label class="field-label" for="initiativeEditTime">الوقت<input class="dialog-input" id="initiativeEditTime" name="time" type="time" /></label></div>
+            <div><label class="field-label" for="initiativeEditTime">الوقت<input class="dialog-input" id="initiativeEditTime" name="time" type="time" lang="en" /></label></div>
             <div><label class="field-label" for="initiativeEditRequired">عدد المتطوعين المطلوب<input class="dialog-input" id="initiativeEditRequired" name="requiredVolunteers" type="number" min="1" max="10000" placeholder="اختياري" /></label></div>
           </div>
           <div class="admin-form-row">

@@ -4841,3 +4841,15 @@ function attendanceQuery(initiativeId, teamId) {
   if (currentRole === "leader") query = query.where("teamId", "==", teamId || leaderTeam?.id || "");
   return query;
 }
+
+// The summary cards on the home view open the matching section.
+document.querySelectorAll(".admin-stat-link[data-stat-section]").forEach((card) => {
+  const open = () => document.querySelector(`#adminQuickMenu [data-admin-section="${card.dataset.statSection}"]`)?.click();
+  card.addEventListener("click", open);
+  card.addEventListener("keydown", (event) => {
+    if (event.key === "Enter" || event.key === " ") {
+      event.preventDefault();
+      open();
+    }
+  });
+});
