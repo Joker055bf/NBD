@@ -2890,7 +2890,7 @@ html[data-theme="dark"] .certdesign-template, html[data-theme="dark"] .certdesig
 .admin-quick-menu .admin-nav-badge { margin-inline-start: auto; }
 
 /* Wide screens: the sections are always visible on the side. */
-@media (min-width: 901px) {
+@media (min-width: 1201px) {
   .admin-shell { display: grid; grid-template-columns: 252px minmax(0, 1fr); gap: 24px; align-items: start; }
   .admin-quick-nav { position: sticky; top: 16px; z-index: 5; margin: 0; }
   .admin-quick-nav .admin-menu-toggle { display: none; }
@@ -2926,3 +2926,8 @@ html[data-theme="dark"] .certdesign-template, html[data-theme="dark"] .certdesig
 .manual-badge-list { display: grid; gap: 8px; }
 .manual-badge-icon { width: 44px; height: 44px; flex: none; display: grid; place-items: center; border-radius: 12px; background: #fff7e0; font-size: 22px; }
 .manual-badge-icon img { width: 30px; height: 30px; border-radius: 8px; object-fit: cover; }
+
+/* Mid-size screens: the section menu becomes the toggle, and the honors cards use two columns */
+@media (max-width: 1200px) and (min-width: 901px) {
+  .honors-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
