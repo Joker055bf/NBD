@@ -13,6 +13,50 @@
   const stamp = () => firebase.firestore.FieldValue.serverTimestamp();
   const dateText = (value) => (value?.toDate ? value.toDate().toLocaleDateString("ar-SA") : "");
 
+  const isImageIcon = (icon) => typeof icon === "string" && icon.startsWith("data:image/jpeg;base64,");
+
+  // Puts an emoji or an uploaded picture into an icon slot.
+  function fillIcon(slot, icon) {
+    slot.replaceChildren();
+    if (isImageIcon(icon)) {
+      const image = document.createElement("img");
+      image.alt = "";
+      image.src = icon;
+      slot.append(image);
+    } else {
+      slot.textContent = icon || "🎖️";
+    }
+  }
+
+  // Crops a picture to a small square JPEG so it stays well under the database size limit.
+  async function shrinkIcon(file) {
+    if (!file || !/^image\//.test(file.type)) throw new Error("اختر ملف صورة للرمز.");
+    if (file.size > 20 * 1024 * 1024) throw new Error("الصورة كبيرة جدًا. اختر صورة أقل من 20 ميجا.");
+    const url = URL.createObjectURL(file);
+    try {
+      const image = await new Promise((resolve, reject) => {
+        const element = new Image();
+        element.onload = () => resolve(element);
+        element.onerror = () => reject(new Error("ما قدرنا نقرأ الصورة. جرّب صورة ثانية."));
+        element.src = url;
+      });
+      const side = Math.min(image.naturalWidth, image.naturalHeight);
+      const sx = (image.naturalWidth - side) / 2;
+      const sy = (image.naturalHeight - side) / 2;
+      for (const size of [128, 96, 64]) {
+        const canvas = document.createElement("canvas");
+        canvas.width = size;
+        canvas.height = size;
+        canvas.getContext("2d").drawImage(image, sx, sy, side, side, 0, 0, size, size);
+        const result = canvas.toDataURL("image/jpeg", 0.85);
+        if (result.length <= 40000) return result;
+      }
+      throw new Error("ما قدرنا نصغّر الصورة كفاية. جرّب صورة ثانية.");
+    } finally {
+      URL.revokeObjectURL(url);
+    }
+  }
+
   function panel() {
     let element = document.getElementById("manualBadgesPanel");
     if (element) return element;
@@ -29,6 +73,8 @@
         <div class="badge-icon-picker">
           <input class="dialog-input" id="badgeIcon" maxlength="8" placeholder="🎖️" />
           <div class="badge-icon-choices" data-badge-icons></div>
+          <label class="field-label" for="badgeIconImage">أو صورة بدل الرمز (اختياري)</label>
+          <input class="dialog-input" id="badgeIconImage" type="file" accept="image/*" />
         </div>
         <label class="field-label" for="badgeRuleType">متى يحصل المتطوع عليه؟</label>
         <select class="dialog-input" id="badgeRuleType">
@@ -80,7 +126,8 @@
     element.querySelector("[data-badge-form]").addEventListener("submit", async (event) => {
       event.preventDefault();
       const name = element.querySelector("#badgeName").value.trim();
-      const icon = element.querySelector("#badgeIcon").value.trim() || "🎖️";
+      const iconFile = element.querySelector("#badgeIconImage").files?.[0];
+      const icon = iconFile ? await shrinkIcon(iconFile) : (element.querySelector("#badgeIcon").value.trim() || "🎖️");
       const description = element.querySelector("#badgeDescription").value.trim();
       const ruleType = element.querySelector("#badgeRuleType").value;
       const ruleValue = Math.floor(Number(element.querySelector("#badgeRuleValue").value));
@@ -171,7 +218,7 @@
       row.className = "partner-row";
       const icon = document.createElement("span");
       icon.className = "manual-badge-icon";
-      icon.textContent = badge.icon;
+      fillIcon(icon, badge.icon);
       const copy = document.createElement("div");
       copy.className = "partner-row-copy";
       const name = document.createElement("strong");
@@ -189,7 +236,7 @@
       if (!badge.rule || badge.rule.type === "manual") {
         const option = document.createElement("option");
         option.value = badge.id;
-        option.textContent = `${badge.icon} ${badge.name}`;
+        option.textContent = `${isImageIcon(badge.icon) ? "" : `${badge.icon} `}${badge.name}`;
         select.append(option);
       }
     });
@@ -216,7 +263,7 @@
       row.className = "partner-row";
       const icon = document.createElement("span");
       icon.className = "manual-badge-icon";
-      icon.textContent = badge?.icon || "🎖️";
+      fillIcon(icon, badge?.icon);
       const copy = document.createElement("div");
       copy.className = "partner-row-copy";
       const name = document.createElement("strong");

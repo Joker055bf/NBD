@@ -1114,7 +1114,9 @@ service cloud.firestore {
         && request.resource.data.description is string
         && request.resource.data.description.size() <= 160
         && request.resource.data.icon is string
-        && request.resource.data.icon.size() >= 1 && request.resource.data.icon.size() <= 8
+        && ((request.resource.data.icon.size() >= 1 && request.resource.data.icon.size() <= 8)
+          || (request.resource.data.icon.size() <= 40000
+            && request.resource.data.icon.matches('^data:image/jpeg;base64,[A-Za-z0-9+/=]+$')))
         && request.resource.data.createdBy == request.auth.uid
         && request.resource.data.createdAt == request.time;
       allow delete: if isAdmin();

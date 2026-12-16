@@ -2925,3 +2925,4 @@ html[data-theme="dark"] .certdesign-template, html[data-theme="dark"] .certdesig
 .badge-icon-choice:hover { background: #f3f8f4; }
 .manual-badge-list { display: grid; gap: 8px; }
 .manual-badge-icon { width: 44px; height: 44px; flex: none; display: grid; place-items: center; border-radius: 12px; background: #fff7e0; font-size: 22px; }
+.manual-badge-icon img { width: 30px; height: 30px; border-radius: 8px; object-fit: cover; }
