@@ -3938,6 +3938,27 @@ function renderExecutiveInitiativeRequests(requests, teams) {
     const attachments = document.createElement("td");
     appendAttachmentLinks(attachments, request.attachments);
     row.append(attachments);
+    const action = document.createElement("td");
+    action.className = "table-action-cell";
+    if (["pending", "revision_requested"].includes(request.status)) {
+      const note = document.createElement("textarea");
+      note.className = "dialog-input";
+      note.rows = 2;
+      note.maxLength = 1000;
+      note.placeholder = "سبب الإرجاع أو الرفض";
+      note.setAttribute("aria-label", `ملاحظة مراجعة ${request.title || ""}`);
+      action.append(note);
+      [["approved", "موافقة"], ["revision_requested", "إرجاع للقائد"], ["rejected", "رفض"]].forEach(([status, label]) => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "role-save-button";
+        button.textContent = label;
+        button.classList.add(status === "rejected" ? "is-danger" : status === "approved" ? "is-positive" : "is-warning");
+        button.addEventListener("click", () => reviewInitiativeRequest(item, status, note, action));
+        action.append(button);
+      });
+    }
+    row.append(action);
     rows.append(row);
   });
 }

@@ -302,7 +302,7 @@ service cloud.firestore {
       allow read: if canReadAllOperationalData()
         || (isTeamLeader() && resource.data.leaderUid == request.auth.uid);
       allow update: if (
-          (isAdmin() || isVolunteerWorkStaff())
+          (isAdmin() || isVolunteerWorkStaff() || isExecutive())
           && resource.data.status in ['pending', 'revision_requested']
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
             'status', 'reviewedBy', 'reviewedAt', 'reviewNote'
@@ -348,7 +348,7 @@ service cloud.firestore {
         || isVolunteerWorkStaff()
         || isExecutive()
         || (isTeamLeader() && resource.data.teamId == myTeamId());
-      allow create: if isAdmin()
+      allow create: if (isAdmin() || isExecutive())
         && request.resource.data.keys().hasAll([
           'title', 'description', 'category', 'date', 'location', 'hours',
           'status', 'published', 'createdBy', 'createdAt'
