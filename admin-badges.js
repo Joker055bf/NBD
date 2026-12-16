@@ -1,7 +1,6 @@
 // Manual badges: the founder creates a badge and gives it to a volunteer. It shows in the volunteer's badge list.
 (function () {
   const BADGE_ROLES = ["admin"];
-  const ICON_CHOICES = ["🎖️", "⭐", "💎", "🎯", "🙌", "💡", "🌟", "❤️"];
   let loadedFor = "";
   let badges = [];
   let volunteers = [];
@@ -69,13 +68,9 @@
       <form class="manual-badge-form" data-badge-form>
         <label class="field-label" for="badgeName">اسم الوسام</label>
         <input class="dialog-input" id="badgeName" maxlength="40" placeholder="مثلًا: سفير الخير" />
-        <label class="field-label" for="badgeIcon">الرمز</label>
-        <div class="badge-icon-picker">
-          <input class="dialog-input" id="badgeIcon" maxlength="8" placeholder="🎖️" />
-          <div class="badge-icon-choices" data-badge-icons></div>
-          <label class="field-label" for="badgeIconImage">أو صورة بدل الرمز (اختياري)</label>
-          <input class="dialog-input" id="badgeIconImage" type="file" accept="image/*" />
-        </div>
+        <label class="field-label" for="badgeIconImage">صورة الرمز</label>
+        <input class="dialog-input" id="badgeIconImage" type="file" accept="image/*" required />
+        <figure class="badge-icon-preview" data-badge-preview hidden><img alt="" /></figure>
         <label class="field-label" for="badgeRuleType">متى يحصل المتطوع عليه؟</label>
         <select class="dialog-input" id="badgeRuleType">
           <option value="manual">يدوي (أمنحه بنفسي)</option>
@@ -105,15 +100,16 @@
     const anchor = document.getElementById("partnersPanel") || document.getElementById("hoursStatsPanel") || document.getElementById("accountTypeCard");
     anchor?.after(element);
 
-    const iconChoices = element.querySelector("[data-badge-icons]");
-    ICON_CHOICES.forEach((icon) => {
-      const choice = document.createElement("button");
-      choice.type = "button";
-      choice.className = "badge-icon-choice";
-      choice.textContent = icon;
-      choice.setAttribute("aria-label", `اختيار الرمز ${icon}`);
-      choice.addEventListener("click", () => { element.querySelector("#badgeIcon").value = icon; });
-      iconChoices.append(choice);
+    const iconInput = element.querySelector("#badgeIconImage");
+    const iconPreview = element.querySelector("[data-badge-preview]");
+    iconInput.addEventListener("change", () => {
+      const file = iconInput.files?.[0];
+      if (!file || !/^image\//.test(file.type)) {
+        iconPreview.hidden = true;
+        return;
+      }
+      iconPreview.querySelector("img").src = URL.createObjectURL(file);
+      iconPreview.hidden = false;
     });
 
     const ruleType = element.querySelector("#badgeRuleType");
@@ -127,7 +123,7 @@
       event.preventDefault();
       const name = element.querySelector("#badgeName").value.trim();
       const iconFile = element.querySelector("#badgeIconImage").files?.[0];
-      const icon = iconFile ? await shrinkIcon(iconFile) : (element.querySelector("#badgeIcon").value.trim() || "🎖️");
+      if (!iconFile) return toast("اختر صورة للرمز.");
       const description = element.querySelector("#badgeDescription").value.trim();
       const ruleType = element.querySelector("#badgeRuleType").value;
       const ruleValue = Math.floor(Number(element.querySelector("#badgeRuleValue").value));
@@ -141,7 +137,7 @@
       try {
         await db.collection("customBadges").add({
           name,
-          icon,
+          icon: await shrinkIcon(iconFile),
           description,
           rule,
           createdBy: signedInAdmin.uid,

@@ -2931,3 +2931,5 @@ html[data-theme="dark"] .certdesign-template, html[data-theme="dark"] .certdesig
 @media (max-width: 1200px) and (min-width: 901px) {
   .honors-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+.badge-icon-preview { margin: 4px 0 0; width: 72px; height: 72px; border: 1px dashed var(--admin-line); border-radius: 14px; background: #fff; overflow: hidden; }
+.badge-icon-preview img { width: 100%; height: 100%; object-fit: cover; }
