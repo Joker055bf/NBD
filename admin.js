@@ -192,6 +192,7 @@ const adminNavigationTargets = {
     designs: "#certDesignPanel",
     honors: "#honorsPanel",
     partners: "#partnersPanel",
+    badges: "#manualBadgesPanel",
     inbox: "#contactInboxPanel",
     feedback: "#feedbackPanel"
   },
@@ -248,6 +249,7 @@ const adminNavigationLabels = {
     designs: "تصميم الشهادات",
     honors: "لوحة الشرف",
     partners: "شركاء النجاح",
+    badges: "الأوسمة اليدوية",
     inbox: "رسائل التواصل",
     feedback: "تقييمات الفرص"
   },

@@ -2915,3 +2915,13 @@ html[data-theme="dark"] .certdesign-template, html[data-theme="dark"] .certdesig
 .partner-row img { width: 64px; height: 44px; flex: none; object-fit: contain; border: 1px solid #eef3ee; border-radius: 8px; background: #fff; }
 .partner-row-copy { flex: 1; min-width: 0; display: grid; gap: 2px; }
 .partner-row-copy small { overflow: hidden; color: var(--admin-muted); text-overflow: ellipsis; white-space: nowrap; }
+
+/* Manual badges: admin panel */
+.manual-badge-form { display: grid; gap: 8px; max-width: 520px; }
+.manual-badge-actions { display: flex; justify-content: flex-start; margin-top: 4px; }
+.badge-icon-picker { display: grid; gap: 8px; }
+.badge-icon-choices { display: flex; flex-wrap: wrap; gap: 6px; }
+.badge-icon-choice { width: 40px; height: 40px; border: 1px solid var(--admin-line); border-radius: 10px; background: #fff; font-size: 18px; cursor: pointer; }
+.badge-icon-choice:hover { background: #f3f8f4; }
+.manual-badge-list { display: grid; gap: 8px; }
+.manual-badge-icon { width: 44px; height: 44px; flex: none; display: grid; place-items: center; border-radius: 12px; background: #fff7e0; font-size: 22px; }
