@@ -585,7 +585,6 @@ service cloud.firestore {
         && request.resource.data.volunteerUid is string
         && exists(/databases/$(database)/documents/volunteers/$(request.resource.data.volunteerUid))
         && get(/databases/$(database)/documents/volunteers/$(request.resource.data.volunteerUid)).data.role == 'volunteer'
-        && get(/databases/$(database)/documents/volunteers/$(request.resource.data.volunteerUid)).data.teamId == request.resource.data.teamId
         && exists(/databases/$(database)/documents/initiatives/$(request.resource.data.initiativeId))
         && get(/databases/$(database)/documents/initiatives/$(request.resource.data.initiativeId)).data.teamId == request.resource.data.teamId
         && exists(/databases/$(database)/documents/participationRequests/$(request.resource.data.participationRequestId))
@@ -1074,6 +1073,66 @@ service cloud.firestore {
         && request.resource.data.initiatives is int && request.resource.data.initiatives >= 0
         && request.resource.data.teams is int && request.resource.data.teams >= 0
         && request.resource.data.updatedAt == request.time;
+    }
+
+    // Partners of success, shown under the call-to-action on the public site.
+    // Anyone may read; the management and staff roles add or remove them.
+    match /partners/{partnerId} {
+      allow read: if true;
+      allow create: if (isAdmin() || isVolunteerWorkStaff() || isExecutive())
+        && request.resource.data.keys().hasOnly(['name', 'logo', 'link', 'createdBy', 'createdAt'])
+        && request.resource.data.keys().hasAll(['name', 'logo', 'link', 'createdBy', 'createdAt'])
+        && request.resource.data.name is string
+        && request.resource.data.name.size() >= 2 && request.resource.data.name.size() <= 60
+        && request.resource.data.logo is string
+        && request.resource.data.logo.size() <= 200000
+        && request.resource.data.logo.matches('^data:image/jpeg;base64,[A-Za-z0-9+/=]+$')
+        && request.resource.data.link is string
+        && request.resource.data.link.size() <= 200
+        && (request.resource.data.link == '' || request.resource.data.link.matches('^https://[^\\s"<>]+$'))
+        && request.resource.data.createdBy == request.auth.uid
+        && request.resource.data.createdAt == request.time;
+      allow delete: if isAdmin() || isVolunteerWorkStaff() || isExecutive();
+      allow update: if false;
+    }
+
+    // Badges the founder creates by hand (for a special contribution, for example).
+    // Signed-in volunteers can read them so they show on the badge list.
+    match /customBadges/{badgeId} {
+      allow read: if signedIn();
+      allow create: if isAdmin()
+        && request.resource.data.keys().hasOnly(['name', 'description', 'icon', 'createdBy', 'createdAt'])
+        && request.resource.data.keys().hasAll(['name', 'description', 'icon', 'createdBy', 'createdAt'])
+        && request.resource.data.name is string
+        && request.resource.data.name.size() >= 2 && request.resource.data.name.size() <= 40
+        && request.resource.data.description is string
+        && request.resource.data.description.size() <= 160
+        && request.resource.data.icon is string
+        && request.resource.data.icon.size() >= 1 && request.resource.data.icon.size() <= 8
+        && request.resource.data.createdBy == request.auth.uid
+        && request.resource.data.createdAt == request.time;
+      allow delete: if isAdmin();
+      allow update: if false;
+    }
+
+    // One manual badge given to one volunteer. The document id is volunteerUid_badgeId,
+    // so the same volunteer cannot receive the same badge twice.
+    match /badgeAwards/{awardId} {
+      allow read: if signedIn()
+        && (resource.data.volunteerUid == request.auth.uid || canReadAllOperationalData());
+      allow create: if isAdmin()
+        && request.resource.data.keys().hasOnly(['volunteerUid', 'badgeId', 'awardedBy', 'awardedAt'])
+        && request.resource.data.keys().hasAll(['volunteerUid', 'badgeId', 'awardedBy', 'awardedAt'])
+        && request.resource.data.volunteerUid is string
+        && request.resource.data.volunteerUid.size() > 0 && request.resource.data.volunteerUid.size() <= 128
+        && request.resource.data.badgeId is string
+        && awardId == request.resource.data.volunteerUid + '_' + request.resource.data.badgeId
+        && exists(/databases/$(database)/documents/customBadges/$(request.resource.data.badgeId))
+        && exists(/databases/$(database)/documents/volunteers/$(request.resource.data.volunteerUid))
+        && request.resource.data.awardedBy == request.auth.uid
+        && request.resource.data.awardedAt == request.time;
+      allow delete: if isAdmin();
+      allow update: if false;
     }
   }
 }
