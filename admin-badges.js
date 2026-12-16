@@ -327,9 +327,16 @@
         .map((item) => {
           const data = item.data();
           const name = data.displayName || data.email || "";
-          return { uid: item.id, name, label: data.email ? `${name} (${data.email})` : name };
+          return { uid: item.id, name, label: name };
         })
         .filter((item) => item.name);
+      // Two volunteers with the same name get a number, so the choice is still exact.
+      const seen = new Map();
+      volunteers.forEach((item) => {
+        const count = (seen.get(item.name) || 0) + 1;
+        seen.set(item.name, count);
+        if (count > 1) item.label = `${item.name} (${count})`;
+      });
       const names = new Map(volunteers.map((item) => [item.uid, item.name]));
       awards = awardSnap.docs.map((item) => {
         const data = item.data();
