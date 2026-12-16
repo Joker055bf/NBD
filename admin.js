@@ -188,7 +188,11 @@ const adminNavigationTargets = {
     reports: "#staffReportsPanel",
     certificates: "#staffCertificatesPanel",
     letters: "#staffLettersPanel",
-    archive: "#letterArchivePanel"
+    archive: "#letterArchivePanel",
+    designs: "#certDesignPanel",
+    honors: "#honorsPanel",
+    inbox: "#contactInboxPanel",
+    feedback: "#feedbackPanel"
   },
   leader: {
     initiatives: "#leaderInitiativesPanel",
@@ -196,7 +200,9 @@ const adminNavigationTargets = {
     requests: "#leaderJoinRequestsPanel",
     reports: "#leaderReportsPanel",
     certificates: "#leaderCertificatesPanel",
-    letters: "#leaderLettersPanel"
+    letters: "#leaderLettersPanel",
+    designs: "#certDesignPanel",
+    honors: "#honorsPanel"
   },
   staff: {
     initiatives: "#staffOpportunitiesPanel",
@@ -205,7 +211,11 @@ const adminNavigationTargets = {
     reports: "#staffReportsPanel",
     certificates: "#staffCertificatesPanel",
     letters: "#staffLettersPanel",
-    archive: "#letterArchivePanel"
+    archive: "#letterArchivePanel",
+    designs: "#certDesignPanel",
+    honors: "#honorsPanel",
+    inbox: "#contactInboxPanel",
+    feedback: "#feedbackPanel"
   },
   executive: {
     initiatives: "#executiveInitiativeRows",
@@ -215,7 +225,11 @@ const adminNavigationTargets = {
     reports: "#executiveReportRows",
     certificates: "#executiveCertificateRows",
     letters: "#executiveLettersPanel",
-    archive: "#executiveLetterArchivePanel"
+    archive: "#executiveLetterArchivePanel",
+    designs: "#certDesignPanel",
+    honors: "#honorsPanel",
+    inbox: "#contactInboxPanel",
+    feedback: "#feedbackPanel"
   }
 };
 
@@ -227,7 +241,11 @@ const adminNavigationLabels = {
     requests: "طلبات المشاركة",
     reports: "مراجعة التقارير",
     certificates: "الساعات والشهادات",
-    letters: "الخطابات الواردة"
+    letters: "الخطابات الواردة",
+    designs: "تصميم الشهادات",
+    honors: "لوحة الشرف",
+    inbox: "رسائل التواصل",
+    feedback: "تقييمات الفرص"
   },
   leader: {
     initiatives: "مبادرات الفريق",
@@ -235,7 +253,9 @@ const adminNavigationLabels = {
     requests: "طلبات الانضمام",
     reports: "تقارير الإغلاق",
     certificates: "شهاداتي",
-    letters: "خطاباتي"
+    letters: "خطاباتي",
+    designs: "تصميم الشهادات",
+    honors: "لوحة الشرف"
   },
   staff: {
     initiatives: "الفرص التطوعية",
@@ -244,7 +264,11 @@ const adminNavigationLabels = {
     reports: "مراجعة التقارير",
     certificates: "الساعات والشهادات",
     letters: "الخطابات الواردة",
-    archive: "أرشيف الخطابات"
+    archive: "أرشيف الخطابات",
+    designs: "تصميم الشهادات",
+    honors: "لوحة الشرف",
+    inbox: "رسائل التواصل",
+    feedback: "تقييمات الفرص"
   },
   executive: {
     initiatives: "المبادرات",
@@ -254,7 +278,11 @@ const adminNavigationLabels = {
     reports: "التقارير",
     certificates: "الشهادات",
     letters: "الخطابات",
-    archive: "أرشيف الخطابات"
+    archive: "أرشيف الخطابات",
+    designs: "تصميم الشهادات",
+    honors: "لوحة الشرف",
+    inbox: "رسائل التواصل",
+    feedback: "تقييمات الفرص"
   }
 };
 
@@ -283,6 +311,7 @@ window.addEventListener("resize", () => {
 
 function renderAdminNav() {
   const menu = document.getElementById("adminQuickMenu");
+  activeAdminSection = "home";
   const labels = adminNavigationLabels[currentRole] || {};
   menu.querySelectorAll("[data-admin-section]").forEach((button) => {
     const section = button.dataset.adminSection;
@@ -298,22 +327,54 @@ function renderAdminNav() {
   });
 }
 
-function applyAdminView(section) {
+// What the home page shows: only the summary cards. Every other area opens from the menu, one at a time.
+const ADMIN_HOME_KEEP = { hoursStatsPanel: ["admin", "staff", "executive"] };
+let activeAdminSection = "home";
+
+function isRoleAllowed(element) {
+  if (!element.dataset.rolePanel) return true;
+  const allowedRoles = element.dataset.rolePanel.split(/\s+/);
+  return currentRole === "admin"
+    ? allowedRoles.some((role) => ["admin", "staff", "executive"].includes(role))
+    : allowedRoles.includes(currentRole);
+}
+
+function applyAdminView(section = activeAdminSection) {
+  const dashboard = document.getElementById("adminDashboard");
+  if (!dashboard) return;
+  activeAdminSection = section;
+  dashboard.dataset.view = section === "home" ? "home" : "section";
   const targetSelector = adminNavigationTargets[currentRole]?.[section];
   const target = targetSelector ? document.querySelector(targetSelector) : null;
   const targetPanel = target ? (target.closest(".admin-panel") || target) : null;
-  document.querySelectorAll("#adminDashboard .admin-panel, #adminDashboard .admin-stat-row").forEach((unit) => {
-    let roleHidden = false;
-    if (unit.dataset.rolePanel) {
-      const allowedRoles = unit.dataset.rolePanel.split(/\s+/);
-      roleHidden = currentRole === "admin"
-        ? !allowedRoles.some((role) => ["admin", "staff", "executive"].includes(role))
-        : !allowedRoles.includes(currentRole);
+  dashboard.querySelectorAll(".admin-panel, .admin-stat-row").forEach((unit) => {
+    let hidden = !isRoleAllowed(unit);
+    if (!hidden && section === "home") {
+      const keepRoles = ADMIN_HOME_KEEP[unit.id];
+      hidden = !((keepRoles && keepRoles.includes(currentRole)) || unit.classList.contains("admin-stat-row") || unit.classList.contains("role-summary-panel"));
+    } else if (!hidden && targetPanel) {
+      hidden = unit !== targetPanel;
     }
-    unit.hidden = roleHidden || (targetPanel ? unit !== targetPanel : false);
+    if (unit.hidden !== hidden) unit.hidden = hidden;
   });
-  window.scrollTo(0, 0);
+  // Wrappers with no visible panel inside would show as empty frames.
+  dashboard.querySelectorAll(".admin-grid, .role-dashboard-grid").forEach((wrapper) => {
+    const anyVisible = [...wrapper.querySelectorAll(".admin-panel")].some((panel) => !panel.hidden);
+    const hidden = !isRoleAllowed(wrapper) || !anyVisible;
+    if (wrapper.hidden !== hidden) wrapper.hidden = hidden;
+  });
 }
+
+// Panels are created and filled after the dashboard opens, so keep the view in step with them.
+(function keepAdminViewInStep() {
+  const dashboard = document.getElementById("adminDashboard");
+  if (!dashboard) return;
+  let timer = 0;
+  new MutationObserver(() => {
+    window.clearTimeout(timer);
+    timer = window.setTimeout(() => applyAdminView(), 40);
+  }).observe(dashboard, { childList: true, subtree: true, attributes: true, attributeFilter: ["hidden"] });
+})();
 
 document.getElementById("adminQuickMenu").addEventListener("click", (event) => {
   const button = event.target.closest("[data-admin-section]");
@@ -332,6 +393,7 @@ document.getElementById("adminQuickMenu").addEventListener("click", (event) => {
     item.classList.toggle("active", item === button);
   });
   applyAdminView(section);
+  window.scrollTo(0, 0);
   closeAdminMenu();
 });
 
@@ -814,6 +876,7 @@ async function verifyAdmin(user) {
   renderAdminNav();
   loginPanel.hidden = true;
   dashboard.hidden = false;
+  applyAdminView("home");
   await loadDashboard();
   if (currentRole === "admin") {
     try {

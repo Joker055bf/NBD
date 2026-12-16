@@ -2896,3 +2896,44 @@ html[data-theme="dark"] .certdesign-template, html[data-theme="dark"] .certdesig
   .certdesign-thumb { width: 90px; }
   .certdesign-item > button { grid-column: 1 / -1; }
 }
+
+/* ---------- Calmer dashboard (final polish) ---------- */
+/* The role name already shows in the top bar; drop the repeat next to the menu. */
+#adminSessionRole { display: none !important; }
+/* One rhythm for every card on the dashboard. */
+.admin-dashboard { display: grid; gap: 16px; }
+.admin-dashboard > * { margin: 0; }
+.admin-panel { padding: 20px; border-radius: 14px; }
+.admin-panel-heading { margin-bottom: 14px; }
+.admin-panel-heading p { font-size: 13px; line-height: 1.7; }
+/* Empty areas read as a single quiet line, not a tall blank box. */
+.admin-empty { padding: 14px 16px; border: 1px dashed var(--admin-line); border-radius: 12px; font-size: 13px; color: var(--admin-muted); text-align: center; background: #fbfcfa; }
+/* Charts never grow taller than their content needs. */
+.hours-chart { max-height: 240px; }
+.hours-stats-body { gap: 16px; }
+/* Only the section you opened is on screen, so give it room. */
+.admin-dashboard > section:not([hidden]),
+.admin-dashboard > article:not([hidden]) { animation: admin-section-in .25s ease both; }
+@keyframes admin-section-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .admin-dashboard > * { animation: none !important; } }
+@media (max-width: 760px) {
+  .admin-panel { padding: 16px; }
+  .admin-panel-heading h2 { font-size: 15px; }
+}
+/* Home reads top to bottom: what needs you, who you are, the numbers. */
+#adminTodoCard { order: 0; }
+#accountTypeCard { order: 1; }
+.admin-dashboard > .admin-stat-row { order: 2; }
+.admin-dashboard > .role-dashboard-grid { order: 2; }
+#hoursStatsPanel { order: 3; }
+/* Inside a section, the account card steps aside so the section gets the focus. */
+.admin-dashboard[data-view="section"] > #accountTypeCard { display: none; }
+/* Phones: the numbers sit side by side and the permission list folds away. */
+@media (max-width: 760px) {
+  .admin-stat-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .admin-stat-row article { flex-direction: column; align-items: flex-start; gap: 6px; padding: 12px; }
+  .admin-stat-row article strong, .admin-stat-row article b { font-size: 20px; }
+  .admin-stat-row article span { font-size: 11.5px; line-height: 1.5; }
+  .account-type-card .account-type-perms { display: none; }
+  .account-type-card { padding: 14px; }
+}
