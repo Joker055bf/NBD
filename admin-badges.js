@@ -30,6 +30,13 @@
           <input class="dialog-input" id="badgeIcon" maxlength="8" placeholder="🎖️" />
           <div class="badge-icon-choices" data-badge-icons></div>
         </div>
+        <label class="field-label" for="badgeRuleType">متى يحصل المتطوع عليه؟</label>
+        <select class="dialog-input" id="badgeRuleType">
+          <option value="manual">يدوي (أمنحه بنفسي)</option>
+          <option value="hours">تلقائي: عند عدد من الساعات المعتمدة</option>
+          <option value="certificates">تلقائي: عند عدد من الشهادات</option>
+        </select>
+        <input class="dialog-input" id="badgeRuleValue" type="number" min="1" max="1000" step="1" placeholder="العدد المطلوب" hidden />
         <label class="field-label" for="badgeDescription">وصف قصير (اختياري)</label>
         <input class="dialog-input" id="badgeDescription" maxlength="160" placeholder="سبب منح الوسام" />
         <div class="manual-badge-actions"><button type="submit" class="primary-button" data-badge-save>أضف الوسام</button></div>
@@ -63,12 +70,25 @@
       iconChoices.append(choice);
     });
 
+    const ruleType = element.querySelector("#badgeRuleType");
+    const ruleValue = element.querySelector("#badgeRuleValue");
+    ruleType.addEventListener("change", () => {
+      ruleValue.hidden = ruleType.value === "manual";
+      if (ruleValue.hidden) ruleValue.value = "";
+    });
+
     element.querySelector("[data-badge-form]").addEventListener("submit", async (event) => {
       event.preventDefault();
       const name = element.querySelector("#badgeName").value.trim();
       const icon = element.querySelector("#badgeIcon").value.trim() || "🎖️";
       const description = element.querySelector("#badgeDescription").value.trim();
+      const ruleType = element.querySelector("#badgeRuleType").value;
+      const ruleValue = Math.floor(Number(element.querySelector("#badgeRuleValue").value));
       if (name.length < 2) return toast("اكتب اسم الوسام (حرفين على الأقل).");
+      if (ruleType !== "manual" && (!Number.isInteger(ruleValue) || ruleValue < 1 || ruleValue > 1000)) {
+        return toast("اكتب العدد المطلوب بين 1 و 1000.");
+      }
+      const rule = ruleType === "manual" ? { type: "manual", value: 0 } : { type: ruleType, value: ruleValue };
       const button = element.querySelector("[data-badge-save]");
       button.disabled = true;
       try {
@@ -76,6 +96,7 @@
           name,
           icon,
           description,
+          rule,
           createdBy: signedInAdmin.uid,
           createdAt: stamp()
         });
@@ -131,6 +152,13 @@
     return element;
   }
 
+  function badgeRuleText(badge) {
+    const rule = badge.rule || { type: "manual" };
+    if (rule.type === "hours") return `يفتح تلقائيًا عند ${rule.value} ساعة معتمدة`;
+    if (rule.type === "certificates") return `يفتح تلقائيًا عند ${rule.value} شهادة معتمدة`;
+    return badge.description || "يدوي: تمنحه بنفسك";
+  }
+
   function renderBadges() {
     const element = panel();
     const list = element.querySelector("[data-badge-list]");
@@ -149,7 +177,7 @@
       const name = document.createElement("strong");
       name.textContent = badge.name;
       const note = document.createElement("small");
-      note.textContent = badge.description || "بدون وصف";
+      note.textContent = badgeRuleText(badge);
       copy.append(name, note);
       const remove = document.createElement("button");
       remove.type = "button";
@@ -158,10 +186,12 @@
       remove.textContent = "حذف";
       row.append(icon, copy, remove);
       list.append(row);
-      const option = document.createElement("option");
-      option.value = badge.id;
-      option.textContent = `${badge.icon} ${badge.name}`;
-      select.append(option);
+      if (!badge.rule || badge.rule.type === "manual") {
+        const option = document.createElement("option");
+        option.value = badge.id;
+        option.textContent = `${badge.icon} ${badge.name}`;
+        select.append(option);
+      }
     });
   }
 
