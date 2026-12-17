@@ -795,3 +795,11 @@ html { scroll-behavior: smooth; scroll-padding-top: 104px; }
 /* Honor cards with a picture: the picture sits above the title, same size */
 .site .honor-card:has(.honor-avatar.has-image) { grid-template-columns: 1fr; }
 .site .honor-avatar.has-image { grid-row: auto; justify-self: start; margin-bottom: 4px; }
+
+/* Partner card with a site link: small arrow in the corner */
+.site .partner-card > a { position: relative; }
+.site .partner-card .partner-arrow {
+  position: absolute; top: 10px; inset-inline-end: 10px; display: grid; place-items: center;
+  width: 26px; height: 26px; border-radius: 50%; background: #f2f8f3; color: #256e4a;
+}
+.site .partner-card > a:hover .partner-arrow { background: #256e4a; color: #fff; }

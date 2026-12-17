@@ -2322,6 +2322,14 @@ function renderPartners(items) {
     const name = document.createElement("span");
     name.textContent = partner.name;
     card.append(logo, name);
+    if (hasLink) {
+      // Small arrow in the corner shows the partner's site opens from this card.
+      const arrow = document.createElement("span");
+      arrow.className = "partner-arrow";
+      arrow.setAttribute("aria-hidden", "true");
+      arrow.innerHTML = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M9 7h8v8"/></svg>';
+      card.append(arrow);
+    }
     item.append(card);
     return item;
   }));
