@@ -2966,3 +2966,13 @@ input.site-picker-input { cursor: pointer; direction: ltr; text-align: start; fo
 #staffCertificatesPanel .admin-table { min-width: 0; width: 100%; table-layout: fixed; }
 #staffCertificatesPanel .admin-table th,
 #staffCertificatesPanel .admin-table td { padding: 10px 8px; overflow-wrap: anywhere; }
+
+/* Volunteers panel: full width, and the table shows every column without a sideways scrollbar */
+#staffCertificatesPanel { grid-column: 1 / -1; width: 100%; min-width: 0; }
+#staffCertificatesPanel .admin-table-wrap { overflow: visible; }
+#staffCertificatesPanel .admin-table { display: table; width: 100%; min-width: 0; table-layout: fixed; }
+#staffCertificatesPanel .admin-table thead { display: table-header-group; }
+#staffCertificatesPanel .admin-table tbody { display: table-row-group; }
+#staffCertificatesPanel .admin-table tr { display: table-row; }
+#staffCertificatesPanel .admin-table td,
+#staffCertificatesPanel .admin-table th { display: table-cell; }
