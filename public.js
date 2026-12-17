@@ -182,6 +182,8 @@ function clearMemberRecords() {
 }
 
 function showSignedOutState() {
+  const teamsSection = document.getElementById("publicTeams");
+  if (teamsSection) teamsSection.hidden = true;
   currentUser = null;
   currentProfile = null;
   participationLoadToken += 1;
@@ -298,6 +300,7 @@ applyPublicView();
 
 async function loadPublicTeams() {
   const select = document.getElementById("teamJoinSelect");
+  if (!select) return;
   if (!firebaseReady) return;
   if (!currentUser) {
     publicTeams = null;
@@ -487,7 +490,8 @@ async function loadMyRecords(user) {
     loadMyTeamJoinRequests(user),
     loadMyNotifications(user),
     loadMyCertificates(user),
-    loadMyAwards(user)
+    loadMyAwards(user),
+    loadMyCustomBadges(user)
   ]);
   if (results.some((result) => result.status === "rejected")) {
     throw results.find((result) => result.status === "rejected").reason;
@@ -946,59 +950,6 @@ async function loadMyCertificates(user) {
     rows.append(row);
   });
 }
-
-document.getElementById("teamJoinForm").addEventListener("submit", async (event) => {
-  event.preventDefault();
-  if (!requireFirebase()) return;
-  const user = currentUser || auth?.currentUser || null;
-  if (!user) {
-    showToast("سجّل الدخول بحساب المتطوع ثم أرسل طلب الانضمام.");
-    openAuth("login");
-    return;
-  }
-  const form = event.currentTarget;
-  const teamSelect = document.getElementById("teamJoinSelect");
-  const teamId = teamSelect.value;
-  const teamName = teamSelect.selectedOptions[0]?.textContent?.trim();
-  if (!teamId || !teamName) {
-    showToast("اختر اسم الفريق أولًا.");
-    return;
-  }
-  setFormBusy(form, true, "جارٍ إرسال الطلب...");
-  try {
-    const profile = await db.collection("volunteers").doc(user.uid).get();
-    if (!profile.exists || profile.data().role !== "volunteer") {
-      showToast("طلب الانضمام متاح لحسابات المتطوعين فقط.");
-      return;
-    }
-    if (profile.data().teamId) {
-      showToast("أنت عضو في فريق بالفعل. تواصل مع إدارة المنصة لتغيير فريقك.");
-      return;
-    }
-    const pending = await db.collection("teamJoinRequests")
-      .where("volunteerUid", "==", user.uid)
-      .get();
-    if (pending.docs.some((request) => request.data().status === "pending")) {
-      showToast("لديك طلب انضمام قيد المراجعة. انتظر رد قائد الفريق.");
-      return;
-    }
-    await db.collection("teamJoinRequests").add({
-      teamId,
-      teamName,
-      volunteerUid: user.uid,
-      volunteerName: profile.data().displayName,
-      status: "pending",
-      createdAt: firebase.firestore.FieldValue.serverTimestamp()
-    });
-    form.reset();
-    showToast(`تم إرسال طلب الانضمام إلى فريق «${teamName}».`);
-    await loadMyRecords(user);
-  } catch (error) {
-    showToast(firebaseError(error));
-  } finally {
-    setFormBusy(form, false);
-  }
-});
 
 function initiativeName(id) {
   return findInitiative(id)?.title || "مبادرة تطوعية";
@@ -1745,6 +1696,7 @@ if (firebaseReady) {
         return;
       }
       setSignedInHeader(user, profile.data());
+      loadPublicTeamCards(user, profile.data());
     } catch (error) {
       showToast(firebaseError(error));
     }
@@ -2026,28 +1978,94 @@ function renderMyBadges() {
   if (!list) return;
   const stats = {
     hours: Number(document.getElementById("mySummaryHours")?.textContent) || 0,
+    certificates: Number(document.getElementById("mySummaryCertificates")?.textContent) || 0,
     accepted: Number(document.getElementById("mySummaryAccepted")?.textContent) || 0,
     team: Boolean(currentProfile?.teamId)
   };
   const earned = BADGES.filter((badge) => badge.test(stats));
   const next = BADGES.find((badge) => !badge.test(stats));
-  list.replaceChildren(...BADGES.map((badge) => {
+  const custom = myCustomBadgeItems(stats);
+  const customEarned = custom.filter((item) => item.has);
+  const makeItem = (has, icon, name, hint, isCustom) => {
     const item = document.createElement("li");
-    const has = badge.test(stats);
-    item.className = `badge-item${has ? " is-earned" : ""}`;
-    item.title = has ? `حصلت عليه: ${badge.hint}` : `لم تحصل عليه بعد: ${badge.hint}`;
+    item.className = `badge-item${has ? " is-earned" : ""}${isCustom && has ? " is-custom" : ""}`;
+    item.title = has ? `حصلت عليه: ${hint}` : `لم تحصل عليه بعد: ${hint}`;
     item.innerHTML = '<span class="badge-icon"></span><strong></strong><small></small>';
-    item.querySelector(".badge-icon").textContent = has ? badge.icon : "🔒";
-    item.querySelector("strong").textContent = badge.name;
-    item.querySelector("small").textContent = badge.hint;
+    const slot = item.querySelector(".badge-icon");
+    if (has && typeof icon === "string" && SAFE_JPEG.test(icon)) {
+      const image = document.createElement("img");
+      image.alt = "";
+      image.src = icon;
+      image.width = 36;
+      image.height = 36;
+      slot.append(image);
+    } else {
+      slot.textContent = has ? icon : "🔒";
+    }
+    item.querySelector("strong").textContent = name;
+    item.querySelector("small").textContent = hint;
     return item;
-  }));
+  };
+  list.replaceChildren(
+    ...BADGES.map((badge) => makeItem(badge.test(stats), badge.icon, badge.name, badge.hint, false)),
+    ...custom.map((item) => makeItem(item.has, item.icon, item.name, item.hint, true))
+  );
   const hint = document.getElementById("myBadgesHint");
   if (hint) {
+    const total = BADGES.length + custom.length;
+    const count = earned.length + customEarned.length;
     hint.textContent = next
-      ? `عندك ${earned.length} من ${BADGES.length} أوسمة. الوسام الجاي: ${next.name} (${next.hint}).`
-      : "ما شاء الله! حصلت على كل الأوسمة.";
+      ? `عندك ${count} من ${total} أوسمة. الوسام الجاي: ${next.name} (${next.hint}).`
+      : count === total ? "ما شاء الله! حصلت على كل الأوسمة." : `عندك ${count} من ${total} أوسمة.`;
   }
+}
+
+// Manual badges from the admin panel. Each one is either given by hand (manual),
+// or opens by itself at a number of approved hours or certificates.
+let myCustomBadgeDefs = [];
+let myManualAwards = new Set();
+
+function badgeRuleHint(rule) {
+  if (rule.type === "hours") return `${rule.value} ساعة معتمدة`;
+  if (rule.type === "certificates") return `${rule.value} شهادة معتمدة`;
+  return "وسام خاص من فريق الإدارة";
+}
+
+function myCustomBadgeItems(stats) {
+  return myCustomBadgeDefs.map((def) => {
+    const rule = def.rule && typeof def.rule === "object" ? def.rule : { type: "manual", value: 0 };
+    const manual = myManualAwards.has(def.id);
+    let auto = false;
+    if (rule.type === "hours") auto = stats.hours >= rule.value;
+    if (rule.type === "certificates") auto = stats.certificates >= rule.value;
+    return {
+      id: def.id,
+      icon: typeof def.icon === "string" && def.icon ? def.icon : "🎖️",
+      name: String(def.name || "وسام"),
+      hint: rule.type === "manual" ? (def.description || badgeRuleHint(rule)) : badgeRuleHint(rule),
+      has: manual || auto,
+      // A badge that is given by hand only shows once it is given.
+      visible: rule.type !== "manual" || manual
+    };
+  }).filter((item) => item.visible);
+}
+
+async function loadMyCustomBadges(user) {
+  if (!db || !user) return;
+  try {
+    const [awards, badges] = await Promise.all([
+      db.collection("badgeAwards").where("volunteerUid", "==", user.uid).get(),
+      db.collection("customBadges").get()
+    ]);
+    myManualAwards = new Set(awards.docs.map((item) => item.data().badgeId));
+    myCustomBadgeDefs = badges.docs.map((item) => ({ ...item.data(), id: item.id }))
+      .filter((badge) => typeof badge.name === "string" && badge.name);
+  } catch (error) {
+    console.warn("Manual badges could not be loaded.", error);
+    myCustomBadgeDefs = [];
+    myManualAwards = new Set();
+  }
+  renderMyBadges();
 }
 
 // ---------- Rating an opportunity after taking part ----------
@@ -2278,3 +2296,186 @@ async function loadMyAwards(user) {
     return item;
   }));
 }
+
+// ---------- Partners of success (under the call-to-action) ----------
+function renderPartners(items) {
+  const section = document.getElementById("partners");
+  const grid = document.getElementById("partnersGrid");
+  if (!section || !grid) return;
+  const safe = items.filter((item) => item && typeof item.name === "string" && item.name
+    && item.visible !== false && typeof item.logo === "string" && SAFE_JPEG.test(item.logo));
+  grid.replaceChildren(...safe.map((partner) => {
+    const item = document.createElement("li");
+    item.className = "partner-card";
+    const hasLink = typeof partner.link === "string" && /^https:\/\/[^\s"<>]+$/.test(partner.link);
+    const card = document.createElement(hasLink ? "a" : "div");
+    if (hasLink) {
+      card.href = partner.link;
+      card.target = "_blank";
+      card.rel = "noopener noreferrer";
+    }
+    const logo = document.createElement("img");
+    logo.src = partner.logo;
+    logo.alt = partner.name;
+    logo.loading = "lazy";
+    logo.decoding = "async";
+    const name = document.createElement("span");
+    name.textContent = partner.name;
+    card.append(logo, name);
+    item.append(card);
+    return item;
+  }));
+  section.hidden = safe.length === 0;
+}
+
+// Show the last known partners at once, then refresh them from the database.
+const PARTNERS_CACHE_KEY = "nabd-partners-cache-v1";
+(async function loadPartners() {
+  if (!document.getElementById("partners") || !db) return;
+  try {
+    const cached = JSON.parse(localStorage.getItem(PARTNERS_CACHE_KEY) || "null");
+    if (Array.isArray(cached)) renderPartners(cached);
+  } catch (error) {
+    localStorage.removeItem(PARTNERS_CACHE_KEY);
+  }
+  try {
+    const snapshot = await db.collection("partners").orderBy("createdAt", "desc").get();
+    const items = snapshot.docs.map((item) => item.data());
+    renderPartners(items);
+    try {
+      const payload = JSON.stringify(items.filter((item) => item && item.visible !== false));
+      // Keep the cache small: skip it when the logos are too large to store comfortably.
+      if (payload.length <= 300000) localStorage.setItem(PARTNERS_CACHE_KEY, payload);
+    } catch (error) {
+      // Storage is full or blocked: the page still works without the cache.
+    }
+  } catch (error) {
+    console.warn("Partners could not be loaded.", error);
+  }
+})();
+
+// ---------- Team cards: volunteers see every team and can request to join one ----------
+async function loadPublicTeamCards(user, profile) {
+  const section = document.getElementById("publicTeams");
+  const grid = document.getElementById("publicTeamGrid");
+  const note = document.getElementById("publicTeamsNote");
+  if (!section || !grid || !db) return;
+  section.hidden = false;
+  if (profile.role !== "volunteer") {
+    grid.replaceChildren();
+    note.hidden = false;
+    note.textContent = "الفرق تظهر لحسابات المتطوعين.";
+    return;
+  }
+  try {
+    const [teamsSnap, pendingSnap] = await Promise.all([
+      db.collection("teams").orderBy("name").get(),
+      db.collection("teamJoinRequests").where("volunteerUid", "==", user.uid).get()
+    ]);
+    const pending = pendingSnap.docs.find((item) => item.data().status === "pending");
+    const teams = teamsSnap.docs.filter((item) => typeof item.data().name === "string" && item.data().name.trim());
+    note.hidden = teams.length > 0;
+    note.textContent = "لا توجد فرق متاحة حاليًا.";
+    grid.replaceChildren(...teams.map((item) => {
+      const team = item.data();
+      const card = document.createElement("li");
+      card.className = "public-team-card";
+      if (typeof team.image === "string" && SAFE_JPEG.test(team.image)) {
+        const picture = document.createElement("img");
+        picture.className = "team-image";
+        picture.src = team.image;
+        picture.alt = "";
+        picture.loading = "lazy";
+        card.append(picture);
+      }
+      const title = document.createElement("h3");
+      title.textContent = team.name.trim();
+      const text = document.createElement("p");
+      text.textContent = team.description || "فريق تطوعي يعمل على مبادرات متنوعة.";
+      const action = document.createElement("div");
+      action.className = "public-team-action";
+      if (profile.teamId === item.id) {
+        action.textContent = "أنت عضو في هذا الفريق";
+      } else if (profile.teamId) {
+        action.textContent = "أنت عضو في فريق آخر";
+      } else if (pending && pending.data().teamId === item.id) {
+        action.textContent = "طلبك قيد المراجعة";
+      } else if (pending) {
+        action.textContent = "لديك طلب قيد المراجعة لفريق آخر";
+      } else {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "primary-button";
+        button.textContent = "سجّل في الفريق";
+        button.addEventListener("click", () => requestTeamJoinFromCard(user, profile, item.id, team.name.trim(), button));
+        action.append(button);
+      }
+      card.append(title, text, action);
+      return card;
+    }));
+  } catch (error) {
+    note.hidden = false;
+    note.textContent = firebaseError(error);
+  }
+}
+
+async function requestTeamJoinFromCard(user, profile, teamId, teamName, button) {
+  button.disabled = true;
+  try {
+    await db.collection("teamJoinRequests").add({
+      teamId,
+      teamName,
+      volunteerUid: user.uid,
+      volunteerName: profile.displayName,
+      status: "pending",
+      createdAt: firebase.firestore.FieldValue.serverTimestamp()
+    });
+    showToast(`تم إرسال طلب الانضمام إلى فريق «${teamName}».`);
+    await loadPublicTeamCards(user, profile);
+  } catch (error) {
+    button.disabled = false;
+    showToast(firebaseError(error));
+  }
+}
+
+// ---------- Volunteer sign-up: name, phone and email go to the management inbox ----------
+document.getElementById("volunteerSignupForm")?.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const form = event.currentTarget;
+  const status = document.getElementById("volunteerSignupStatus");
+  const say = (text, kind) => {
+    status.textContent = text;
+    status.dataset.kind = kind || "";
+  };
+  const name = form.querySelector("[name=name]").value.trim();
+  const phone = form.querySelector("[name=phone]").value.trim();
+  const email = form.querySelector("[name=email]").value.trim();
+  if (name.length < 2) return say("اكتب اسمك.", "error");
+  if (!/^(\+?966|0)?5\d{8}$/.test(phone.replace(/\s|-/g, ""))) return say("اكتب رقم جوال صحيح، مثل 05xxxxxxxx.", "error");
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return say("اكتب بريد إلكتروني صحيح.", "error");
+  if (!db) return say("الخدمة غير متاحة الحين. حاول بعدين.", "error");
+  try {
+    const last = Number(localStorage.getItem("nbd-contact-sent") || 0);
+    if (Date.now() - last < 60000) return say("أرسلت طلبك قبل شوي. انتظر دقيقة وحاول مرة ثانية.", "error");
+  } catch (error) {}
+  const button = form.querySelector("button[type=submit]");
+  button.disabled = true;
+  say("جارٍ الإرسال…");
+  try {
+    await db.collection("contactMessages").add({
+      name: name.slice(0, 80),
+      email: email.slice(0, 120),
+      message: `طلب تسجيل كمتطوع\nرقم الجوال: ${phone.slice(0, 20)}`,
+      status: "new",
+      createdAt: firebase.firestore.FieldValue.serverTimestamp()
+    });
+    try { localStorage.setItem("nbd-contact-sent", String(Date.now())); } catch (error) {}
+    form.reset();
+    say("وصل طلبك للإدارة، شكرًا لك! بنتواصل معك قريب.", "success");
+  } catch (error) {
+    console.warn("Volunteer sign-up failed.", error);
+    say("ما قدرنا نرسل طلبك. حاول مرة ثانية.", "error");
+  } finally {
+    button.disabled = false;
+  }
+});

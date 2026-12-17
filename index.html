@@ -22,9 +22,9 @@
       href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&display=swap"
       rel="stylesheet"
     />
-    <link rel="stylesheet" href="styles.css?v=20261215a" />
+    <link rel="stylesheet" href="styles.css?v=20261217aa" />
     <link rel="stylesheet" href="public-theme.css?v=20261215a" />
-    <link rel="stylesheet" href="landing.css?v=20261216j" />
+    <link rel="stylesheet" href="landing.css?v=20261217g" />
     <script defer src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
     <script defer src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
     <script defer src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
@@ -34,7 +34,7 @@
     <script defer src="certificate-pdf.js?v=20261216b"></script>
     <link rel="stylesheet" href="toast.css?v=1" />
     <script defer src="toast.js?v=1"></script>
-    <script defer src="public.js?v=20261216j"></script>
+    <script defer src="public.js?v=20261217i"></script>
   </head>
   <body>
     <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
@@ -140,6 +140,14 @@
           <div><strong data-impact="teams">0</strong><span>فريق تطوعي</span></div>
         </section>
 
+        <section class="public-teams container" id="publicTeams" hidden aria-labelledby="publicTeamsHeading">
+          <div class="section-heading">
+            <div><span class="kicker"><span></span> الفرق التطوعية</span><h2 id="publicTeamsHeading">اختر <span>فريقك</span></h2><p>سجّل في الفريق اللي يناسبك، وقائد الفريق يراجع طلبك.</p></div>
+          </div>
+          <ul class="public-team-grid" id="publicTeamGrid"></ul>
+          <p class="public-teams-note" id="publicTeamsNote" hidden></p>
+        </section>
+
         <section class="opportunities section container reveal" id="opportunities">
           <div class="section-heading">
             <div><span class="kicker"><span></span> فرصتك تبدأ من هنا</span><h2>فرص صغيرة. <span>أثر كبير.</span></h2><p>اكتشف المبادرات المعتمدة، واختر الفرصة الأقرب لاهتماماتك.</p></div>
@@ -181,15 +189,17 @@
             <div class="teams-intro">
               <span class="kicker"><span></span> العطاء يجمعنا</span>
               <h2 id="teamJoinHeading">يدًا بيد،<br /><span>نصنع المزيد.</span></h2>
-              <p>الرحلة أجمل مع من يشاركك الشغف. اختر فريقًا تطوعيًا وسنرسل طلبك إلى قائده.</p>
-              <form id="teamJoinForm" class="team-join-form">
-                <label class="field-label" for="teamJoinSelect">اسم الفريق</label>
-                <div class="team-join-row">
-                  <select class="dialog-input" id="teamJoinSelect" required>
-                    <option value="">جارٍ تحميل الفرق...</option>
-                  </select>
-                  <button class="button button-primary" type="submit">إرسال طلب الانضمام</button>
+              <p>سجّل بياناتك وترسلها للإدارة، وتتواصل معك وتنضم للفريق اللي يناسبك.</p>
+              <form id="volunteerSignupForm" class="team-join-form" novalidate>
+                <div class="signup-grid">
+                  <label class="field-label">الاسم<input class="dialog-input" name="name" maxlength="80" autocomplete="name" required /></label>
+                  <label class="field-label">رقم الجوال<input class="dialog-input" name="phone" maxlength="20" inputmode="tel" autocomplete="tel" placeholder="05xxxxxxxx" required /></label>
+                  <label class="field-label">البريد الإلكتروني<input class="dialog-input" name="email" type="email" maxlength="120" autocomplete="email" required /></label>
                 </div>
+                <div class="team-join-row">
+                  <button class="button button-primary" type="submit">أرسل للإدارة</button>
+                </div>
+                <p class="contact-status" id="volunteerSignupStatus" aria-live="polite"></p>
               </form>
               <div class="teams-note"><svg class="i"><use href="#i-users"/></svg><span>مجتمع يشاركك الاهتمام والطموح</span></div>
             </div>
@@ -333,6 +343,13 @@
           </div>
           <span class="community-caption">كل يدٍ معطاءة، تصنع فرقًا.</span>
         </section>
+
+        <section class="partners-section section container" id="partners" hidden aria-labelledby="partnersHeading">
+          <div class="section-heading">
+            <div><span class="kicker"><span></span> معًا نصنع الأثر</span><h2 id="partnersHeading">شركاء <span>النجاح</span></h2><p>نشكر الجهات اللي تدعم مبادراتنا وتؤمن بالعمل التطوعي.</p></div>
+          </div>
+          <ul class="partners-grid" id="partnersGrid"></ul>
+        </section>
       </main>
       <p class="firebase-setup-notice" id="firebaseSetupNotice" hidden>الخدمات غير متاحة مؤقتًا. إعداد Firebase مطلوب لتفعيل التسجيل ومتابعة الفرص والطلبات.</p>
       <footer class="container site-footer">
@@ -383,7 +400,7 @@
             <span class="brand-copy"><strong>وحدة التطوع</strong><small>منصة إدارة العمل التطوعي</small></span>
           </a>
           <span class="auth-kicker">مجتمع يصنع الأثر</span>
-          <h1 id="authTitle">أهلًا بك في منصة وحدة التطوع</h1>
+          <h2 id="authTitle">أهلًا بك في منصة وحدة التطوع</h2>
           <p class="auth-subtitle">سجّل دخولك لمتابعة فرصك ومشاركاتك التطوعية.</p>
           <a class="auth-home-link" id="authHomeButton" href="#home">← العودة للرئيسية</a>
         <form id="loginForm" class="auth-form">

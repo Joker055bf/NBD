@@ -207,8 +207,12 @@ service cloud.firestore {
         ]);
       allow update: if (isAdmin() || isVolunteerWorkStaff())
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
-          'name', 'leaderUid', 'description'
+          'name', 'leaderUid', 'description', 'image'
         ])
+        && (!('image' in request.resource.data)
+          || (request.resource.data.image is string
+            && request.resource.data.image.size() <= 200000
+            && request.resource.data.image.matches('^data:image/jpeg;base64,[A-Za-z0-9+/=]+$')))
         && (
           request.resource.data.leaderUid == resource.data.leaderUid
           || (

@@ -193,6 +193,7 @@ const adminNavigationTargets = {
     honors: "#honorsPanel",
     partners: "#partnersPanel",
     messages: "#staffMessagesPanel",
+    teamimages: "#teamImagesPanel",
     badges: "#manualBadgesPanel",
     inbox: "#contactInboxPanel",
     feedback: "#feedbackPanel"
@@ -220,6 +221,7 @@ const adminNavigationTargets = {
     partners: "#partnersPanel",
     inbox: "#contactInboxPanel",
     messages: "#staffMessagesPanel",
+    teamimages: "#teamImagesPanel",
     feedback: "#feedbackPanel"
   },
   executive: {
@@ -253,6 +255,7 @@ const adminNavigationLabels = {
     honors: "لوحة الشرف",
     partners: "شركاء النجاح",
     messages: "الرسائل الداخلية",
+    teamimages: "صور الفرق",
     badges: "الأوسمة اليدوية",
     inbox: "رسائل التواصل",
     feedback: "تقييمات الفرص"
@@ -280,6 +283,7 @@ const adminNavigationLabels = {
     partners: "شركاء النجاح",
     inbox: "رسائل التواصل",
     messages: "الرسائل الداخلية",
+    teamimages: "صور الفرق",
     feedback: "تقييمات الفرص"
   },
   executive: {
