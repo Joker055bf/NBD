@@ -620,7 +620,7 @@ html { scroll-behavior: smooth; scroll-padding-top: 104px; }
 .site .honors-section, .site .gallery-section { padding-top: 56px; padding-bottom: 8px; }
 .site .honors-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
 .site .honor-card {
-  display: grid; grid-template-columns: 52px 1fr; align-items: center; column-gap: 14px; row-gap: 2px;
+  display: grid; grid-template-columns: auto 1fr; align-items: center; column-gap: 14px; row-gap: 2px;
   padding: 16px 18px; border: 1px solid var(--l-border); border-radius: 16px; background: var(--l-bg);
   border-inline-start: 3px solid oklch(0.78 0.11 80);
 }
@@ -791,3 +791,7 @@ html { scroll-behavior: smooth; scroll-padding-top: 104px; }
 .site .signup-dialog .signup-dialog-close { width: 34px; height: 34px; border: 0; border-radius: 10px; background: #f3f7f4; color: #2f6b4a; font-size: 20px; cursor: pointer; }
 .site .signup-dialog form { padding: 18px; }
 .site .signup-dialog .signup-grid { grid-template-columns: 1fr; }
+
+/* Honor cards with a picture: the picture sits above the title, same size */
+.site .honor-card:has(.honor-avatar.has-image) { grid-template-columns: 1fr; }
+.site .honor-avatar.has-image { grid-row: auto; justify-self: start; margin-bottom: 4px; }
