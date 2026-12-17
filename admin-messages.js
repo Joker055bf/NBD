@@ -31,7 +31,7 @@
         <p class="mail-reply-note" data-message-reply hidden></p>
         <label class="field-label" for="messageTo">إلى</label>
         <select class="dialog-input" id="messageTo" data-message-to></select>
-        <select class="dialog-input" id="messagePerson" data-message-person hidden></select>
+        <select class="dialog-input" id="messagePerson" aria-label="الشخص المحدد" data-message-person hidden></select>
         <label class="field-label" for="messageSubject">الموضوع</label>
         <input class="dialog-input" id="messageSubject" maxlength="120" required />
         <label class="field-label" for="messageBody">الرسالة</label>

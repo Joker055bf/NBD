@@ -108,8 +108,8 @@
         <p class="gallery-editor-hint" data-gallery-hint></p>
         <form class="gallery-form" data-gallery-form>
           <input class="dialog-input" type="file" accept="image/*" multiple data-gallery-files />
-          <input class="dialog-input" maxlength="160" placeholder="اسم المبادرة (اختياري)" data-gallery-initiative />
-          <input class="dialog-input" maxlength="200" placeholder="وصف قصير للصورة (اختياري)" data-gallery-caption />
+          <input class="dialog-input" maxlength="160" aria-label="اسم المبادرة (اختياري)" placeholder="اسم المبادرة (اختياري)" data-gallery-initiative />
+          <input class="dialog-input" maxlength="200" aria-label="وصف قصير للصورة (اختياري)" placeholder="وصف قصير للصورة (اختياري)" data-gallery-caption />
           <button type="submit" class="primary-button">إضافة للمعرض</button>
         </form>
         <div class="gallery-admin-grid" data-gallery-grid></div>

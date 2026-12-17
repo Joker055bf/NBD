@@ -77,7 +77,7 @@
           <option value="hours">تلقائي: عند عدد من الساعات المعتمدة</option>
           <option value="certificates">تلقائي: عند عدد من الشهادات</option>
         </select>
-        <input class="dialog-input" id="badgeRuleValue" type="number" min="1" max="1000" step="1" placeholder="العدد المطلوب" hidden />
+        <input class="dialog-input" id="badgeRuleValue" aria-label="العدد المطلوب" type="number" min="1" max="1000" step="1" placeholder="العدد المطلوب" hidden />
         <label class="field-label" for="badgeDescription">وصف قصير (اختياري)</label>
         <input class="dialog-input" id="badgeDescription" maxlength="160" placeholder="سبب منح الوسام" />
         <div class="manual-badge-actions"><button type="submit" class="primary-button" data-badge-save>أضف الوسام</button></div>
