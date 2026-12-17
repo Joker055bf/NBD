@@ -201,6 +201,7 @@ const adminNavigationTargets = {
   },
   leader: {
     initiatives: "#leaderInitiativesPanel",
+    initiativerequest: "#leaderInitiativeRequestPanel",
     teams: "#leaderTeamName",
     requests: "#leaderJoinRequestsPanel",
     reports: "#leaderReportsPanel",
@@ -264,6 +265,7 @@ const adminNavigationLabels = {
   },
   leader: {
     initiatives: "مبادرات الفريق",
+    initiativerequest: "طلب مبادرة جديدة",
     teams: "فريقي",
     requests: "طلبات الانضمام",
     reports: "تقارير الإغلاق",
