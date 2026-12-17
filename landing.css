@@ -628,7 +628,7 @@ html { scroll-behavior: smooth; scroll-padding-top: 104px; }
   grid-row: span 3; display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%;
   background: oklch(0.96 0.04 88) center / cover no-repeat; color: oklch(0.55 0.11 70);
 }
-.site .honor-avatar.has-image { box-shadow: 0 0 0 2px oklch(0.85 0.08 85); border-radius: 0; }
+.site .honor-avatar.has-image { box-shadow: 0 0 0 2px oklch(0.85 0.08 85); border-radius: 8px; width: 96px; height: 62px; }
 .site .honor-avatar .i { width: 24px; height: 24px; stroke-width: 1.6; }
 .site .honor-badge { color: oklch(0.5 0.1 70); font-size: 12px; font-weight: 600; }
 .site .honor-card h3 { margin: 0; font-size: 16.5px; font-weight: 700; color: var(--l-fg); line-height: 1.5; }
@@ -783,3 +783,11 @@ html { scroll-behavior: smooth; scroll-padding-top: 104px; }
 .site .signup-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; }
 .site .signup-grid .field-label { display: grid; gap: 6px; }
 .site .public-team-card .team-image { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 12px; background: #f3f7f4; }
+
+.site .signup-dialog { width: min(440px, calc(100% - 28px)); padding: 0; border: 1px solid #e3ebe5; border-radius: 18px; background: #fff; color: #1f3d2c; box-shadow: 0 24px 60px -24px rgba(20, 48, 30, .45); }
+.site .signup-dialog::backdrop { background: rgba(20, 35, 25, .35); }
+.site .signup-dialog .signup-dialog-head { display: flex; align-items: center; justify-content: space-between; padding: 16px 18px; border-bottom: 1px solid #eef2ef; }
+.site .signup-dialog h3 { margin: 0; font-size: 18px; }
+.site .signup-dialog .signup-dialog-close { width: 34px; height: 34px; border: 0; border-radius: 10px; background: #f3f7f4; color: #2f6b4a; font-size: 20px; cursor: pointer; }
+.site .signup-dialog form { padding: 18px; }
+.site .signup-dialog .signup-grid { grid-template-columns: 1fr; }

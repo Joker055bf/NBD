@@ -2996,3 +2996,7 @@ input.site-picker-input { cursor: pointer; direction: ltr; text-align: start; fo
   .admin-grid > * { min-width: 0; width: 100%; }
   .admin-table-wrap > .admin-table { min-width: 0; width: 100%; }
 }
+
+/* Excel export button: one line, never squeezed into a tall box */
+.table-tools-export { white-space: nowrap; flex: 0 0 auto; }
+.table-tools-export span { white-space: nowrap; }

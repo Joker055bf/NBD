@@ -1063,7 +1063,7 @@ service cloud.firestore {
       allow read, delete: if isAdmin() || isVolunteerWorkStaff() || isExecutive();
       allow update: if (isAdmin() || isVolunteerWorkStaff() || isExecutive())
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status'])
-        && request.resource.data.status in ['new', 'done'];
+        && request.resource.data.status in ['new', 'done', 'accepted', 'rejected'];
     }
 
     // Aggregate impact numbers shown to visitors. Written by staff roles from the statistics panel.
@@ -1132,9 +1132,14 @@ service cloud.firestore {
         && request.resource.data.createdAt == request.time;
       allow delete: if isAdmin() || isVolunteerWorkStaff() || isExecutive();
       // Hiding or showing a partner changes only the visible flag.
+      // The link of a partner can be added or changed later (empty or an https address).
       allow update: if (isAdmin() || isVolunteerWorkStaff() || isExecutive())
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['visible'])
-        && request.resource.data.visible is bool;
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['visible', 'link'])
+        && request.resource.data.visible is bool
+        && (!('link' in request.resource.data)
+          || (request.resource.data.link is string
+            && request.resource.data.link.size() <= 200
+            && (request.resource.data.link == '' || request.resource.data.link.matches('^https://[^\\s"<>]+$'))));
     }
 
     // Badges the founder creates by hand (for a special contribution, for example).

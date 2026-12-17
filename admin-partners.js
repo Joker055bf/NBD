@@ -126,6 +126,23 @@
         }
         return;
       }
+      const linkButton = event.target.closest("[data-partner-link]");
+      if (linkButton) {
+        const partner = partners.find((item) => item.id === linkButton.dataset.partnerLink);
+        if (!partner) return;
+        const entered = window.prompt("اكتب رابط الشريك (يبدأ بـ https://). اتركه فاضي لإزالة الرابط.", partner.link || "");
+        if (entered === null) return;
+        const link = entered.trim();
+        if (link && !/^https:\/\/[^\s"<>]+$/.test(link)) return toast("الرابط لازم يبدأ بـ https:// ولا يحتوي مسافات.");
+        try {
+          await db.collection("partners").doc(partner.id).update({ link });
+          toast(link ? "تم حفظ رابط الشريك." : "تمت إزالة الرابط.");
+          await load(true);
+        } catch (error) {
+          toast(failure(error));
+        }
+        return;
+      }
       const button = event.target.closest("[data-partner-remove]");
       if (!button) return;
       const partner = partners.find((item) => item.id === button.dataset.partnerRemove);
@@ -163,7 +180,12 @@
       remove.className = "secondary-button is-danger-text";
       remove.dataset.partnerRemove = partner.id;
       remove.textContent = "حذف";
-      row.append(image, copy, toggle, remove);
+      const linkButton = document.createElement("button");
+      linkButton.type = "button";
+      linkButton.className = "secondary-button";
+      linkButton.dataset.partnerLink = partner.id;
+      linkButton.textContent = partner.link ? "تعديل الرابط" : "إضافة رابط";
+      row.append(image, copy, linkButton, toggle, remove);
       list.append(row);
     });
   }

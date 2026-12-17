@@ -54,6 +54,10 @@
     }
   }
 
+  function isSignupMessage(message) {
+    return typeof message.message === "string" && message.message.startsWith("طلب تسجيل كمتطوع");
+  }
+
   function render(docs) {
     const element = panel();
     const list = element.querySelector("[data-inbox-list]");
@@ -83,10 +87,18 @@
       const when = document.createElement("span");
       when.className = "inbox-date";
       when.textContent = formatDate(message.createdAt);
+      const signup = isSignupMessage(message);
       const pill = document.createElement("span");
-      pill.className = `status-pill status-${message.status === "new" ? "pending" : "accepted"}`;
-      pill.textContent = message.status === "new" ? "جديدة" : "تم الرد";
+      const labels = { new: "جديدة", done: "تم الرد", accepted: "مقبول", rejected: "مرفوض" };
+      pill.className = `status-pill status-${message.status === "new" ? "pending" : message.status === "rejected" ? "rejected" : "accepted"}`;
+      pill.textContent = labels[message.status] || "تم الرد";
       head.append(who, email, when, pill);
+      if (signup) {
+        const tag = document.createElement("span");
+        tag.className = "status-pill status-pending";
+        tag.textContent = "طلب تسجيل كمتطوع";
+        head.append(tag);
+      }
       const body = document.createElement("p");
       body.textContent = message.message || "";
       const actions = document.createElement("div");
@@ -124,7 +136,32 @@
           toast(failure(error));
         }
       });
-      actions.append(reply, toggle, remove);
+      if (signup) {
+        // Sign-up requests: the management accepts or rejects them after contacting the person.
+        actions.append(reply);
+        [["accepted", "قبول"], ["rejected", "رفض"]].forEach(([status, label]) => {
+          const decision = document.createElement("button");
+          decision.type = "button";
+          decision.className = `role-save-button ${status === "accepted" ? "is-positive" : "is-danger"}`;
+          decision.textContent = label;
+          decision.disabled = message.status === status;
+          decision.addEventListener("click", async () => {
+            decision.disabled = true;
+            try {
+              await item.ref.update({ status, reviewedBy: signedInAdmin.uid });
+              toast(status === "accepted" ? "تم تسجيل قبول الطلب." : "تم تسجيل رفض الطلب.");
+              await load(true);
+            } catch (error) {
+              decision.disabled = false;
+              toast(failure(error));
+            }
+          });
+          actions.append(decision);
+        });
+        actions.append(remove);
+      } else {
+        actions.append(reply, toggle, remove);
+      }
       card.append(head, body, actions);
       return card;
     }));

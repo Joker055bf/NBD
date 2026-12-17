@@ -2479,3 +2479,18 @@ document.getElementById("volunteerSignupForm")?.addEventListener("submit", async
     button.disabled = false;
   }
 });
+
+// Sign-up dialog: opens from the button, closes with the × or Escape
+(function () {
+  const dialog = document.getElementById("signupDialog");
+  const open = document.getElementById("openSignupDialog");
+  const close = document.getElementById("closeSignupDialog");
+  if (!dialog || !open) return;
+  open.addEventListener("click", () => {
+    if (typeof dialog.showModal === "function") dialog.showModal();
+    else dialog.setAttribute("open", "");
+    dialog.querySelector("input[name=name]")?.focus();
+  });
+  close?.addEventListener("click", () => dialog.close());
+  dialog.addEventListener("click", (event) => { if (event.target === dialog) dialog.close(); });
+})();
