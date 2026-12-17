@@ -1773,13 +1773,20 @@ const SAFE_JPEG = /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/;
       }
       const name = document.createElement("h3");
       name.textContent = honor.name;
-      card.append(avatar, badge, name);
+      // With a picture, the picture sits above the card (outside its border); without one, the icon stays inside.
+      const hasPicture = avatar.classList.contains("has-image");
+      if (hasPicture) card.append(badge, name);
+      else card.append(avatar, badge, name);
       if (honor.reason) {
         const reason = document.createElement("p");
         reason.textContent = honor.reason;
         card.append(reason);
       }
-      return card;
+      if (!hasPicture) return card;
+      const slot = document.createElement("div");
+      slot.className = "honor-slot";
+      slot.append(avatar, card);
+      return slot;
     }));
     section.hidden = false;
     document.getElementById("honorsNavLink").hidden = false;
@@ -2010,6 +2017,26 @@ function renderMyBadges() {
     ...BADGES.map((badge) => makeItem(badge.test(stats), badge.icon, badge.name, badge.hint, false)),
     ...custom.map((item) => makeItem(item.has, item.icon, item.name, item.hint, true))
   );
+  // Header: show only the latest earned badge (the last one in the list), on the left of the header.
+  const latest = [...earned.map((badge) => ({ icon: badge.icon, name: badge.name, hint: badge.hint })), ...customEarned]
+    .slice(-1)[0];
+  const headerBadge = document.getElementById("headerBadge");
+  if (headerBadge) {
+    headerBadge.hidden = !latest;
+    headerBadge.replaceChildren();
+    if (latest) {
+      headerBadge.title = `آخر وسام: ${latest.name} (${latest.hint})`;
+      headerBadge.setAttribute("aria-label", `آخر وسام: ${latest.name}`);
+      if (typeof latest.icon === "string" && SAFE_JPEG.test(latest.icon)) {
+        const image = document.createElement("img");
+        image.alt = "";
+        image.src = latest.icon;
+        headerBadge.append(image);
+      } else {
+        headerBadge.textContent = latest.icon;
+      }
+    }
+  }
   const hint = document.getElementById("myBadgesHint");
   if (hint) {
     const total = BADGES.length + custom.length;

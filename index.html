@@ -24,7 +24,7 @@
     />
     <link rel="stylesheet" href="styles.css?v=20261217aa" />
     <link rel="stylesheet" href="public-theme.css?v=20261215a" />
-    <link rel="stylesheet" href="landing.css?v=20261217l" />
+    <link rel="stylesheet" href="landing.css?v=20261217n" />
     <script defer src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
     <script defer src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
     <script defer src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
@@ -34,7 +34,7 @@
     <script defer src="certificate-pdf.js?v=20261216b"></script>
     <link rel="stylesheet" href="toast.css?v=1" />
     <script defer src="toast.js?v=1"></script>
-    <script defer src="public.js?v=20261217k"></script>
+    <script defer src="public.js?v=20261217m"></script>
   </head>
   <body>
     <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
@@ -76,6 +76,7 @@
             </div>
           </nav>
           <div class="header-actions public-auth-actions">
+            <span class="header-badge" id="headerBadge" hidden></span>
             <button class="button button-outline js-login-button login-button" type="button" data-auth="login">تسجيل الدخول</button>
             <button class="button button-primary js-register-button" type="button" data-auth="register">انضم كمتطوع <svg class="i"><use href="#i-arrow-up-left"/></svg></button>
             <button class="menu-toggle" id="publicMenuButton" type="button" aria-label="فتح قائمة التنقل" aria-controls="publicNav" aria-expanded="false"><svg class="i"><use href="#i-menu"/></svg></button>

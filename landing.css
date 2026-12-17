@@ -803,3 +803,13 @@ html { scroll-behavior: smooth; scroll-padding-top: 104px; }
   width: 26px; height: 26px; border-radius: 50%; background: #f2f8f3; color: #256e4a;
 }
 .site .partner-card > a:hover .partner-arrow { background: #256e4a; color: #fff; }
+
+/* Honor picture above its card (outside the border) */
+.site .honor-slot { display: flex; flex-direction: column; gap: 10px; }
+.site .honor-slot .honor-card { grid-template-columns: 1fr; }
+.site .honor-slot .honor-avatar.has-image { justify-self: start; margin: 0; }
+
+/* Latest earned badge in the header (signed-in volunteers only) */
+.site .header-badge { display: inline-grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: #fbf3dd; border: 1px solid #efd9a0; font-size: 20px; line-height: 1; }
+.site .header-badge[hidden] { display: none; }
+.site .header-badge img { width: 28px; height: 28px; border-radius: 50%; object-fit: cover; }
