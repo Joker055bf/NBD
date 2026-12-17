@@ -3128,8 +3128,8 @@ function bindTeamPicture(inputId, previewId, removeId) {
   };
   return picture;
 }
-const editTeamPicture = bindTeamPicture("staffTeamEditImage", "staffTeamEditPreview", "staffTeamEditImageRemove");
-const createTeamPicture = bindTeamPicture("staffTeamCreateImage", "staffTeamCreatePreview", "staffTeamCreateImageRemove");
+const editTeamPicture = bindTeamPicture("staffTeamEditImage", "staffTeamEditPreview", "staffTeamEditRemove");
+const createTeamPicture = bindTeamPicture("staffTeamCreateImage", "staffTeamCreatePreview", "staffTeamCreateRemove");
 const TEAM_IMAGE_PATTERN = /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/;
 
 function renderStaffTeams(teams) {
