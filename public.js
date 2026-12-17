@@ -1381,6 +1381,8 @@ function renderPublishedInitiative(initiative, index) {
   const facts = [
     ["الفريق المنفّذ", initiative.teamName],
     ["الموعد", [formatInitiativeDate(initiative.date), formatInitiativeTime(initiative.time)].filter(Boolean).join(" · ")],
+    ["تاريخ البدء", initiative.startDate ? formatInitiativeDate(initiative.startDate) : ""],
+    ["تاريخ النهاية", initiative.endDate ? formatInitiativeDate(initiative.endDate) : ""],
     ["المكان", initiative.location],
     ["الساعات التطوعية", initiative.hours ? `${Number(initiative.hours)} ساعات` : ""],
     ["العدد المطلوب", initiative.requiredVolunteers ? `${Number(initiative.requiredVolunteers)} متطوع` : ""]
@@ -2534,10 +2536,26 @@ document.getElementById("volunteerSignupForm")?.addEventListener("submit", async
 const HOME_ICONS = ["i-sprout", "i-users", "i-clipboard", "i-award", "i-heart", "i-plus", "i-shield", "i-leaf", "i-check", "i-bell"];
 
 // Applies the founder's content to this page. Calling it again with new content (preview) restores what was changed before.
+let homeOriginalOrder = null;
 function applyHomeContent(content) {
   const iconFor = (name) => (HOME_ICONS.includes(name) ? name : HOME_ICONS[0]);
   const visible = (item) => item && !item.hidden && typeof item.title === "string" && item.title.trim() !== "";
   const hiddenSections = content.hidden || {};
+
+  // Section order (set in the founder's editor). Sections not listed keep their place at the end.
+  const main = document.getElementById("home");
+  const sectionNodes = [...document.querySelectorAll("[data-cms-section]")];
+  if (main && sectionNodes.length) {
+    if (!homeOriginalOrder) homeOriginalOrder = sectionNodes.slice();
+    if (Array.isArray(content.order)) {
+      content.order
+        .map((key) => sectionNodes.find((node) => node.dataset.cmsSection === key))
+        .filter(Boolean)
+        .forEach((node) => main.append(node));
+    } else if (sectionNodes.some((node, index) => node !== homeOriginalOrder[index])) {
+      homeOriginalOrder.forEach((node) => main.append(node));
+    }
+  }
 
   document.querySelectorAll("[data-cms-section]").forEach((element) => {
     if (element.dataset.cmsOrig === undefined) element.dataset.cmsOrig = element.hidden ? "1" : "0";

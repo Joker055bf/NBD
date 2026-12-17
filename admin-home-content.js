@@ -164,15 +164,25 @@
 
   function sectionCard(section, data) {
     const card = el("section", "home-card");
-    card.dataset.section = section.key;
+    card.dataset.sectionCard = section.key;
     const head = el("div", "home-card-head");
-    const toggle = el("label", "home-check");
+    const toggle = el("label", "home-check home-eye");
     const input = el("input");
     input.type = "checkbox";
     input.dataset.section = section.key;
     input.checked = (data.hidden || {})[section.key] !== true;
-    toggle.append(input, document.createTextNode(" ظاهر في الموقع"));
-    head.append(el("h3", "home-card-title", section.label), toggle);
+    toggle.append(input, document.createTextNode(" ظاهر"));
+    const moves = el("div", "home-moves");
+    const up = el("button", "secondary-button home-move", "↑");
+    up.type = "button";
+    up.title = "تحريك للأعلى";
+    up.addEventListener("click", () => { const prev = card.previousElementSibling; if (prev) prev.before(card); schedulePreview(); });
+    const down = el("button", "secondary-button home-move", "↓");
+    down.type = "button";
+    down.title = "تحريك للأسفل";
+    down.addEventListener("click", () => { const next = card.nextElementSibling; if (next) next.after(card); schedulePreview(); });
+    moves.append(up, down);
+    head.append(el("h3", "home-card-title", section.label), toggle, moves);
     card.append(head);
     if (!section.texts && !section.list) {
       card.append(el("p", "field-hint", "هذا القسم يُدار من مكانه (مثل الفرق والشركاء والمعرض)، وتقدر تخفيه أو تظهره من هنا."));
@@ -244,7 +254,9 @@
 
   function fill(content) {
     const cards = panel().querySelector("[data-home-cards]");
-    cards.replaceChildren(...SECTIONS.map((section) => sectionCard(section, content)));
+    const keys = Array.isArray(content.order) ? content.order.filter((key) => SECTIONS.some((section) => section.key === key)) : [];
+    const ordered = [...keys, ...SECTIONS.map((section) => section.key).filter((key) => !keys.includes(key))];
+    cards.replaceChildren(...ordered.map((key) => sectionCard(SECTIONS.find((section) => section.key === key), content)));
     schedulePreview();
   }
 
@@ -271,7 +283,8 @@
       const value = input.value.trim();
       if (value && value !== DEFAULTS[input.dataset.text]) texts[input.dataset.text] = value;
     });
-    return { hidden, texts, features: readList("features"), steps: readList("steps"), faqs: readList("faqs") };
+    const order = [...element.querySelectorAll("[data-section-card]")].map((card) => card.dataset.sectionCard);
+    return { order, hidden, texts, features: readList("features"), steps: readList("steps"), faqs: readList("faqs") };
   }
 
   async function load(force = false) {

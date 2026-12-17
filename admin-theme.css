@@ -3021,3 +3021,8 @@ input.site-picker-input { cursor: pointer; direction: ltr; text-align: start; fo
 .home-row { display: grid; gap: 8px; padding: 10px; border: 1px dashed #cfd9d2; border-radius: 10px; }
 .home-actions { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
 @media (max-width: 1000px) { .home-editor-layout { grid-template-columns: 1fr; } .home-preview-wrap { position: static; } }
+
+/* Home page editor: section header controls (show, move up and down) */
+.home-eye { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; cursor: pointer; }
+.home-moves { display: inline-flex; gap: 6px; }
+.home-move { min-width: 34px; min-height: 34px; padding: 0 8px; }

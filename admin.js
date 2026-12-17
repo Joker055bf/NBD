@@ -1592,6 +1592,8 @@ function openInitiativeEdit(item) {
   form.elements.location.value = initiative.location || "";
   form.elements.hours.value = initiative.hours ?? "";
   form.elements.time.value = initiative.time || "";
+  form.elements.startDate.value = initiative.startDate || "";
+  form.elements.endDate.value = initiative.endDate || "";
   form.elements.requiredVolunteers.value = initiative.requiredVolunteers || "";
   if (form.elements.teamId) form.elements.teamId.value = initiative.teamId || "";
   dialog.showModal();
@@ -1629,6 +1631,8 @@ document.getElementById("initiativeEditForm").addEventListener("submit", async (
   }
   const updates = { title, description, category, date, location, hours };
   updates.time = form.elements.time.value || "";
+  updates.startDate = form.elements.startDate.value || "";
+  updates.endDate = form.elements.endDate.value || "";
   const requiredVolunteers = Number(form.elements.requiredVolunteers.value) || 0;
   if (requiredVolunteers > 0) updates.requiredVolunteers = Math.round(requiredVolunteers);
   const teamId = form.elements.teamId?.value || "";
@@ -3409,6 +3413,8 @@ async function createApprovedInitiative(item, { quiet = false } = {}) {
       requiredVolunteers: request.requiredVolunteers,
       tasks: request.tasks,
       attachments: request.attachments || [],
+      ...(request.startDate ? { startDate: request.startDate } : {}),
+      ...(request.endDate ? { endDate: request.endDate } : {}),
       approvedRequestId: item.id
     });
     if (!quiet) {
@@ -4206,6 +4212,8 @@ document.getElementById("initiativeForm").addEventListener("submit", async (even
   const hours = Number(document.getElementById("initiativeHours").value);
   const teamId = document.getElementById("initiativeTeam").value;
   const time = document.getElementById("initiativeTime").value;
+  const startDate = document.getElementById("initiativeStartDate")?.value || "";
+  const endDate = document.getElementById("initiativeEndDate")?.value || "";
   const requiredVolunteers = Number(document.getElementById("initiativeRequired").value) || 0;
   if (title.length < 2 || title.length > 160
     || description.length < 10 || description.length > 4000
@@ -4248,6 +4256,8 @@ document.getElementById("initiativeForm").addEventListener("submit", async (even
     };
     if (team.data().leaderUid) payload.leaderUid = team.data().leaderUid;
     if (time) payload.time = time;
+    if (startDate) payload.startDate = startDate;
+    if (endDate) payload.endDate = endDate;
     const coverFile = document.getElementById("initiativeCover")?.files?.[0];
     if (coverFile) payload.coverImage = await compressCoverImage(coverFile);
     if (requiredVolunteers > 0) payload.requiredVolunteers = Math.round(requiredVolunteers);
@@ -4304,6 +4314,8 @@ document.getElementById("leaderInitiativeRequestForm").addEventListener("submit"
     leaderName: signedInProfile.displayName || signedInAdmin.email,
     date: String(data.get("date")),
     time: String(data.get("time")),
+    ...(data.get("startDate") ? { startDate: String(data.get("startDate")) } : {}),
+    ...(data.get("endDate") ? { endDate: String(data.get("endDate")) } : {}),
     location: String(data.get("location")).trim(),
     requiredVolunteers: Number(data.get("requiredVolunteers")),
     tasks,

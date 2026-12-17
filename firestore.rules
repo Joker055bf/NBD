@@ -297,7 +297,7 @@ service cloud.firestore {
         && request.resource.data.keys().hasOnly([
           'title', 'description', 'teamId', 'teamName', 'leaderUid', 'leaderName',
           'date', 'time', 'location', 'requiredVolunteers', 'tasks', 'hours',
-          'status', 'attachments', 'createdAt'
+          'status', 'attachments', 'createdAt', 'startDate', 'endDate'
         ])
         && request.resource.data.teamName
           == get(/databases/$(database)/documents/teams/$(request.resource.data.teamId)).data.name
@@ -326,7 +326,7 @@ service cloud.firestore {
           && request.resource.data.status == 'pending'
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
             'title', 'description', 'date', 'time', 'location', 'requiredVolunteers',
-            'tasks', 'hours', 'attachments', 'status'
+            'tasks', 'hours', 'attachments', 'status', 'startDate', 'endDate'
           ])
         );
       allow delete: if isAdmin();
@@ -366,7 +366,7 @@ service cloud.firestore {
           'title', 'description', 'category', 'date', 'location', 'hours',
           'status', 'published', 'createdBy', 'createdAt', 'teamId', 'teamName',
           'leaderUid', 'requiredVolunteers', 'tasks', 'attachments',
-          'approvedRequestId', 'time', 'coverImage', 'coverVideo'
+          'approvedRequestId', 'time', 'coverImage', 'coverVideo', 'startDate', 'endDate'
         ])
         && validCoverImage(request.resource.data)
         || (
@@ -380,7 +380,7 @@ service cloud.firestore {
             'title', 'description', 'category', 'date', 'location', 'hours',
             'status', 'published', 'createdBy', 'createdAt', 'teamId', 'teamName',
             'leaderUid', 'requiredVolunteers', 'tasks', 'attachments',
-            'approvedRequestId', 'time'
+            'approvedRequestId', 'time', 'startDate', 'endDate'
           ])
           && request.resource.data.createdBy == request.auth.uid
           && request.resource.data.status == 'approved'
@@ -394,7 +394,7 @@ service cloud.firestore {
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
             'title', 'description', 'category', 'date', 'location', 'hours',
             'status', 'published', 'teamId', 'teamName', 'leaderUid',
-            'requiredVolunteers', 'tasks', 'attachments', 'time', 'coverImage', 'coverVideo'
+            'requiredVolunteers', 'tasks', 'attachments', 'time', 'coverImage', 'coverVideo', 'startDate', 'endDate'
           ])
           && validCoverImage(request.resource.data)
         )
