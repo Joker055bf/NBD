@@ -813,3 +813,6 @@ html { scroll-behavior: smooth; scroll-padding-top: 104px; }
 .site .header-badge { display: inline-grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: #fbf3dd; border: 1px solid #efd9a0; font-size: 20px; line-height: 1; }
 .site .header-badge[hidden] { display: none; }
 .site .header-badge img { width: 28px; height: 28px; border-radius: 50%; object-fit: cover; }
+
+/* Bigger honor picture above its card */
+.site .honor-slot .honor-avatar.has-image { width: min(100%, 320px); height: auto; aspect-ratio: 16 / 9; border-radius: 10px; }
