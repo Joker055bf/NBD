@@ -27,7 +27,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="styles.css?v=3" />
-    <link rel="stylesheet" href="admin-theme.css?v=46" />
+    <link rel="stylesheet" href="admin-theme.css?v=47" />
     <script defer src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
     <script defer src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
     <script defer src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
@@ -38,7 +38,7 @@
     <script defer src="certificate-pdf.js?v=4"></script>
     <link rel="stylesheet" href="toast.css?v=1" />
     <script defer src="toast.js?v=1"></script>
-    <script defer src="admin.js?v=32"></script>
+    <script defer src="admin.js?v=33"></script>
     <script defer src="admin-extras.js?v=13"></script>
     <script defer src="admin-founder.js?v=3"></script>
     <script defer src="admin-honors.js?v=3"></script>
@@ -46,7 +46,8 @@
     <script defer src="admin-badges.js?v=6"></script>
     <script defer src="admin-pickers.js?v=1"></script>
     <script defer src="admin-messages.js?v=7"></script>
-    <script defer src="admin-team-images.js?v=1"></script>
+    <script defer src="admin-team-images.js?v=2"></script>
+    <script defer src="admin-home-content.js?v=1"></script>
     <script defer src="admin-inbox.js?v=3"></script>
     <script defer src="certificate-designer.js?v=1"></script>
     <script defer src="admin-certdesign.js?v=1"></script>
@@ -101,7 +102,7 @@
                 <button type="button" data-admin-section="initiatives"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M8 3v4M16 3v4M4 10h16"/></svg><span class="admin-nav-label">المبادرات</span></button>
                 <button type="button" data-admin-section="addInitiative"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M12 8v8M8 12h8"/></svg><span class="admin-nav-label">إضافة مبادرة</span></button>
                 <button type="button" data-admin-section="teams"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3 20a6 6 0 0 1 12 0M16 5a3 3 0 0 1 0 6M18 20a6 6 0 0 0-3-5"/></svg><span class="admin-nav-label">الفرق</span></button>
-                <button type="button" data-admin-section="teamimages"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-8 8"/></svg><span class="admin-nav-label">صور الفرق</span></button>
+                <button type="button" data-admin-section="teamimages"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-8 8"/></svg><span class="admin-nav-label">صور الفرق</span></button><button type="button" data-admin-section="homecontent"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg><span>الصفحة الرئيسية</span></button>
                 <button type="button" data-admin-section="requests"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v12H4z"/><path d="M4 13h5l1 2h4l1-2h5"/></svg><span class="admin-nav-label">الطلبات</span></button>
               </div>
               <div class="admin-nav-row" role="group" aria-label="التقارير والشهادات">
@@ -345,6 +346,7 @@
               <label class="field-label">اسم الفريق<input class="dialog-input" name="name" required maxlength="160" /></label>
               <label class="field-label">قائد الفريق<select class="dialog-input" name="leaderUid" id="staffTeamLeader" required></select></label>
               <label class="field-label">وصف الفريق<textarea class="dialog-input" name="description" rows="3" maxlength="2000"></textarea></label>
+              <div class="team-picture-field"><span class="field-label-text">صورة الفريق</span><div class="team-picture-row"><img class="team-picture-preview" id="staffTeamCreatePreview" alt="" hidden /><input type="file" accept="image/*" id="staffTeamCreateImage" aria-label="صورة الفريق" /><button type="button" class="secondary-button" id="staffTeamCreateRemove">إزالة الصورة</button></div><p class="field-hint">تتحول الصورة تلقائيًا إلى مستطيل مناسب للبطاقة.</p></div>
               <button class="primary-button auth-submit" type="submit">إنشاء الفريق</button>
             </form>
             <div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>الفريق</th><th>القائد</th><th>الوصف</th><th>الإجراء</th></tr></thead><tbody id="staffTeamRows"></tbody></table><p class="admin-empty" id="staffTeamsEmpty">لا توجد فرق.</p></div>
@@ -507,6 +509,7 @@
           <label class="field-label" for="staffTeamEditLeader">قائد الفريق<select class="dialog-input" id="staffTeamEditLeader" name="leaderUid"></select></label>
           <p class="field-hint">اختر قائدًا من الحسابات المسجلة؛ إن كان قائدًا لفريق آخر سيُنقل إلى هذا الفريق وتعود رتبة فريقه السابق إلى متطوع.</p>
           <label class="field-label" for="staffTeamEditDescription">وصف الفريق<textarea class="dialog-input" id="staffTeamEditDescription" name="description" rows="3" maxlength="2000"></textarea></label>
+          <div class="team-picture-field"><span class="field-label-text">صورة الفريق</span><div class="team-picture-row"><img class="team-picture-preview" id="staffTeamEditPreview" alt="" hidden /><input type="file" accept="image/*" id="staffTeamEditImage" aria-label="صورة الفريق" /><button type="button" class="secondary-button" id="staffTeamEditRemove">إزالة الصورة</button></div><p class="field-hint">تتحول الصورة تلقائيًا إلى مستطيل مناسب للبطاقة.</p></div>
           <div class="admin-dialog-actions">
             <button type="button" class="secondary-button" data-team-dialog-close>إلغاء</button>
             <button type="submit" class="primary-button">حفظ التعديلات</button>

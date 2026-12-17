@@ -816,3 +816,26 @@ html { scroll-behavior: smooth; scroll-padding-top: 104px; }
 
 /* Bigger honor picture above its card */
 .site .honor-slot .honor-avatar.has-image { width: min(100%, 320px); height: auto; aspect-ratio: 16 / 9; border-radius: 10px; }
+
+/* Rolling column of words and sentences above the hero eyebrow: moves up continuously */
+.site .hero-roller { height: 28px; overflow: hidden; margin-bottom: 10px; }
+.site .hero-roller-track { display: flex; flex-direction: column; animation: heroRoller 12s linear infinite; }
+.site .hero-roller-track span { display: block; height: 28px; line-height: 28px; font-size: 15px; font-weight: 600; color: #c9e8a0; white-space: nowrap; }
+@keyframes heroRoller {
+  from { transform: translateY(0); }
+  to { transform: translateY(-140px); }
+}
+/* Each line's words slide in from the right to the left when the line reaches the middle */
+.site .hero-roller-track span { animation: heroWordIn 12s linear infinite; }
+.site .hero-roller-track span:nth-child(1) { animation-delay: 0s; }
+.site .hero-roller-track span:nth-child(2) { animation-delay: 2.4s; }
+.site .hero-roller-track span:nth-child(3) { animation-delay: 4.8s; }
+.site .hero-roller-track span:nth-child(4) { animation-delay: 7.2s; }
+.site .hero-roller-track span:nth-child(5) { animation-delay: 9.6s; }
+.site .hero-roller-track span:nth-child(6) { animation-delay: 12s; }
+@keyframes heroWordIn {
+  0% { transform: translateX(28px); opacity: 0; }
+  6% { transform: translateX(0); opacity: 1; }
+  100% { transform: translateX(0); opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) { .site .hero-roller-track, .site .hero-roller-track span { animation: none; } }

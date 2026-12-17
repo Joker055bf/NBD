@@ -150,7 +150,7 @@
     refresh();
   }
 
-  window.NabdTeamImages = { reload: () => load(true) };
+  window.NabdTeamImages = { reload: () => load(true), shrink: shrinkTeamImage };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
   else init();
 })();

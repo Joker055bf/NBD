@@ -2529,3 +2529,92 @@ document.getElementById("volunteerSignupForm")?.addEventListener("submit", async
   close?.addEventListener("click", () => dialog.close());
   dialog.addEventListener("click", (event) => { if (event.target === dialog) dialog.close(); });
 })();
+
+// ---------- Home page content (edited by the founder in the admin panel) ----------
+const HOME_ICONS = ["i-sprout", "i-users", "i-clipboard", "i-award", "i-heart", "i-plus", "i-shield", "i-leaf", "i-check", "i-bell"];
+(async function applyHomeContent() {
+  if (!db) return;
+  let content;
+  try {
+    const snapshot = await db.collection("siteContent").doc("home").get();
+    if (!snapshot.exists) return;
+    content = snapshot.data();
+  } catch (error) {
+    console.warn("Home page content could not be loaded.", error);
+    return;
+  }
+  const iconFor = (name) => (HOME_ICONS.includes(name) ? name : HOME_ICONS[0]);
+  const visible = (item) => item && !item.hidden && typeof item.title === "string" && item.title.trim() !== "";
+
+  // Sections the founder hid stay hidden; the others keep their own logic.
+  const hiddenSections = content.hidden || {};
+  document.querySelectorAll("[data-cms-section]").forEach((element) => {
+    if (hiddenSections[element.dataset.cmsSection] === true) element.hidden = true;
+  });
+
+  // Texts.
+  const texts = content.texts || {};
+  document.querySelectorAll("[data-cms]").forEach((element) => {
+    const value = texts[element.dataset.cms];
+    if (typeof value === "string" && value.trim()) element.textContent = value.trim();
+  });
+
+  // Features.
+  if (Array.isArray(content.features)) {
+    const strip = document.querySelector(".feature-strip");
+    const items = content.features.filter(visible);
+    if (strip) strip.replaceChildren(...items.map((item, index) => {
+      const feature = document.createElement("div");
+      feature.className = "feature";
+      const heading = document.createElement("div");
+      heading.className = "feature-heading";
+      heading.innerHTML = `<svg class="i"><use href="#${iconFor(item.icon)}"/></svg><span class="feature-number">${String(index + 1).padStart(2, "0")}</span>`;
+      const title = document.createElement("h3");
+      title.textContent = item.title;
+      const text = document.createElement("p");
+      text.textContent = item.text || "";
+      feature.append(heading, title, text);
+      return feature;
+    }));
+  }
+
+  // Steps.
+  if (Array.isArray(content.steps)) {
+    const grid = document.querySelector(".steps-grid");
+    const items = content.steps.filter(visible);
+    if (grid) grid.replaceChildren(...items.map((item, index) => {
+      const step = document.createElement("article");
+      step.className = "step";
+      const top = document.createElement("div");
+      top.className = "step-top";
+      top.innerHTML = `<span class="step-icon"><svg class="i"><use href="#${iconFor(item.icon)}"/></svg></span><span class="step-number">${String(index + 1).padStart(2, "0")}</span>`;
+      const title = document.createElement("h3");
+      title.textContent = item.title;
+      const text = document.createElement("p");
+      text.textContent = item.text || "";
+      const footer = document.createElement("span");
+      footer.className = "step-footer";
+      footer.textContent = item.footer || "";
+      footer.insertAdjacentHTML("beforeend", '<svg class="i"><use href="#i-arrow-left"/></svg>');
+      step.append(top, title, text, footer);
+      return step;
+    }));
+  }
+
+  // Questions.
+  if (Array.isArray(content.faqs)) {
+    const list = document.querySelector(".faq-list");
+    const items = content.faqs.filter((item) => item && !item.hidden && typeof item.question === "string" && item.question.trim());
+    if (list) list.replaceChildren(...items.map((item, index) => {
+      const details = document.createElement("details");
+      details.className = "faq-item";
+      if (index === 0) details.open = true;
+      const summary = document.createElement("summary");
+      summary.textContent = item.question;
+      const answer = document.createElement("p");
+      answer.textContent = item.answer || "";
+      details.append(summary, answer);
+      return details;
+    }));
+  }
+})();

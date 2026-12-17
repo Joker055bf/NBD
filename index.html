@@ -24,7 +24,7 @@
     />
     <link rel="stylesheet" href="styles.css?v=20261217aa" />
     <link rel="stylesheet" href="public-theme.css?v=20261215a" />
-    <link rel="stylesheet" href="landing.css?v=20261217o" />
+    <link rel="stylesheet" href="landing.css?v=20261217q" />
     <script defer src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
     <script defer src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
     <script defer src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
@@ -34,7 +34,7 @@
     <script defer src="certificate-pdf.js?v=20261216b"></script>
     <link rel="stylesheet" href="toast.css?v=1" />
     <script defer src="toast.js?v=1"></script>
-    <script defer src="public.js?v=20261217m"></script>
+    <script defer src="public.js?v=20261217n"></script>
   </head>
   <body>
     <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
@@ -85,18 +85,19 @@
       </header>
 
       <main id="home">
-        <section class="hero">
+        <section data-cms-section="hero" class="hero">
           <div class="hero-grain"></div><div class="hero-corner-circle"></div>
           <div class="hero-inner">
             <div class="hero-copy">
-              <span class="hero-eyebrow"><span class="status-dot"></span> منصة وحدة التطوع <span class="eyebrow-line"></span></span>
+<div class="hero-roller" aria-hidden="true"><div class="hero-roller-track"><span>تطوّع اليوم</span><span>شارك وأثّر</span><span>كل يد تصنع فرقًا</span><span>فرصتك تبدأ هنا</span><span>ابدأ أثرًا يدوم</span><span>تطوّع اليوم</span></div></div>
+                            <span class="hero-eyebrow"><span class="status-dot"></span> منصة وحدة التطوع <span class="eyebrow-line"></span></span>
               <h1>وقتك يصنع <span class="word-difference">فرقًا<svg viewBox="0 0 190 18" aria-hidden="true"><path d="M3 12C45 1 129 1 185 8"/></svg></span>.<br /><span class="hero-highlight">ابدأ أثرًا يدوم.</span></h1>
-              <p>مكان واحد يجمع الفرص التطوعية والفرق والمبادرات.<br class="desktop-break" /> اختر ما يناسبك، وساهم بخبرتك ووقتك في خدمة مجتمعك.</p>
+              <p data-cms="heroText">مكان واحد يجمع الفرص التطوعية والفرق والمبادرات.<br class="desktop-break" /> اختر ما يناسبك، وساهم بخبرتك ووقتك في خدمة مجتمعك.</p>
               <div class="hero-actions">
                 <button class="button button-lime" type="button" data-auth="register" id="heroPrimaryCta">ابدأ رحلتك التطوعية <svg class="i"><use href="#i-arrow-left"/></svg></button>
                 <a href="#opportunities" class="hero-explore">استكشف المبادرات <svg class="i"><use href="#i-arrow-down"/></svg></a>
               </div>
-              <div class="hero-trust"><svg class="i"><use href="#i-shield"/></svg><span>تسجيل آمن، وحساب المتطوع يبدأ بصلاحيات محدودة.</span></div>
+              <div class="hero-trust"><svg class="i"><use href="#i-shield"/></svg><span data-cms="heroTrust">تسجيل آمن، وحساب المتطوع يبدأ بصلاحيات محدودة.</span></div>
             </div>
             <div class="plant-scene" aria-hidden="true">
               <div class="orbit orbit-one"></div><div class="orbit orbit-two"></div><div class="orbit orbit-three"></div>
@@ -127,21 +128,21 @@
           <div class="hero-bottom"><span>بوقتك، بمهارتك، بقلبك.</span><a href="#opportunities" aria-label="انتقل إلى الفرص التطوعية"><svg class="i"><use href="#i-arrow-down"/></svg></a><span>العطاء يبدأ بخطوة</span></div>
         </section>
 
-        <section class="feature-strip container" aria-label="مزايا المنصة">
+        <section data-cms-section="features" class="feature-strip container" aria-label="مزايا المنصة">
           <div class="feature"><div class="feature-heading"><svg class="i"><use href="#i-sprout"/></svg><span class="feature-number">01</span></div><h3>فرص معتمدة</h3><p>تفاصيل واضحة قبل التسجيل</p></div>
           <div class="feature"><div class="feature-heading"><svg class="i"><use href="#i-users"/></svg><span class="feature-number">02</span></div><h3>فرق تطوعية</h3><p>مجتمع يشاركك الاهتمام</p></div>
           <div class="feature"><div class="feature-heading"><svg class="i"><use href="#i-clipboard"/></svg><span class="feature-number">03</span></div><h3>متابعة منظمة</h3><p>حالة طلبك في مكان واحد</p></div>
           <div class="feature"><div class="feature-heading"><svg class="i"><use href="#i-award"/></svg><span class="feature-number">04</span></div><h3>توثيق للأثر</h3><p>ساعات وشهادات المشاركة</p></div>
         </section>
 
-        <section class="impact-strip container" id="impactStrip" hidden aria-label="أثر المنصة">
+        <section data-cms-section="impact" class="impact-strip container" id="impactStrip" hidden aria-label="أثر المنصة">
           <div><strong data-impact="hours">0</strong><span>ساعة تطوعية موثقة</span></div>
           <div><strong data-impact="volunteers">0</strong><span>متطوع ومتطوعة</span></div>
           <div><strong data-impact="initiatives">0</strong><span>مبادرة</span></div>
           <div><strong data-impact="teams">0</strong><span>فريق تطوعي</span></div>
         </section>
 
-        <section class="public-teams container" id="publicTeams" hidden aria-labelledby="publicTeamsHeading">
+        <section data-cms-section="publicTeams" class="public-teams container" id="publicTeams" hidden aria-labelledby="publicTeamsHeading">
           <div class="section-heading">
             <div><span class="kicker"><span></span> الفرق التطوعية</span><h2 id="publicTeamsHeading">اختر <span>فريقك</span></h2><p>سجّل في الفريق اللي يناسبك، وقائد الفريق يراجع طلبك.</p></div>
           </div>
@@ -149,9 +150,9 @@
           <p class="public-teams-note" id="publicTeamsNote" hidden></p>
         </section>
 
-        <section class="opportunities section container reveal" id="opportunities">
+        <section data-cms-section="opportunities" class="opportunities section container reveal" id="opportunities">
           <div class="section-heading">
-            <div><span class="kicker"><span></span> فرصتك تبدأ من هنا</span><h2>فرص صغيرة. <span>أثر كبير.</span></h2><p>اكتشف المبادرات المعتمدة، واختر الفرصة الأقرب لاهتماماتك.</p></div>
+            <div><span class="kicker"><span></span> فرصتك تبدأ من هنا</span><h2>فرص صغيرة. <span>أثر كبير.</span></h2><p data-cms="opportunitiesText">اكتشف المبادرات المعتمدة، واختر الفرصة الأقرب لاهتماماتك.</p></div>
             <button type="button" class="section-label browse-all-button" id="browseAllButton" aria-expanded="false" hidden>عرض جميع المبادرات</button>
           </div>
           <div class="opportunity-filters" id="opportunityFilters" hidden>
@@ -171,11 +172,11 @@
           </div>
         </section>
 
-        <section class="steps-section" id="how-it-works" aria-labelledby="howItWorksHeading">
+        <section data-cms-section="steps" class="steps-section" id="how-it-works" aria-labelledby="howItWorksHeading">
           <div class="container reveal">
             <div class="section-heading">
               <div><span class="kicker"><span></span> خطوات بسيطة، بداية مختلفة</span><h2 id="howItWorksHeading">رحلتك إلى الأثر، <span>أوضح مما تتخيّل.</span></h2></div>
-              <p class="heading-side-text">من اختيار الفرصة حتى توثيق مشاركتك،<br />نرافقك في كل خطوة.</p>
+              <p class="heading-side-text" data-cms="stepsText">من اختيار الفرصة حتى توثيق مشاركتك،<br />نرافقك في كل خطوة.</p>
             </div>
             <div class="steps-grid">
               <article class="step"><div class="step-top"><span class="step-icon"><svg class="i"><use href="#i-plus"/></svg></span><span class="step-number">01</span></div><h3>أنشئ حسابك</h3><p>سجّل كمتطوع، وعرّفنا باهتماماتك ومهاراتك. كل رحلة تبدأ بالتعارف.</p><span class="step-footer">البداية منك<svg class="i"><use href="#i-arrow-left"/></svg></span></article>
@@ -185,7 +186,7 @@
           </div>
         </section>
 
-        <section class="teams-section section container reveal" id="teamJoinSection" aria-labelledby="teamJoinHeading">
+        <section data-cms-section="teamJoin" class="teams-section section container reveal" id="teamJoinSection" aria-labelledby="teamJoinHeading">
           <div class="teams-grid">
             <div class="teams-intro">
               <span class="kicker"><span></span> العطاء يجمعنا</span>
@@ -254,14 +255,14 @@
           </div>
         </section>
 
-        <section class="honors-section section container" id="honors" hidden aria-labelledby="honorsHeading">
+        <section data-cms-section="honors" class="honors-section section container" id="honors" hidden aria-labelledby="honorsHeading">
           <div class="section-heading">
             <div><span class="kicker"><span></span> تقديرًا للعطاء</span><h2 id="honorsHeading">لوحة <span>الشرف</span></h2><p>نحتفي بالفرق والمتطوعين اللي صنعوا فرقًا. <span id="honorsPeriodText"></span></p></div>
           </div>
           <div class="honors-cards" id="honorsCards"></div>
         </section>
 
-        <section class="gallery-section section container" id="gallery" hidden aria-labelledby="galleryHeading">
+        <section data-cms-section="gallery" class="gallery-section section container" id="gallery" hidden aria-labelledby="galleryHeading">
           <div class="section-heading">
             <div><span class="kicker"><span></span> من الميدان</span><h2 id="galleryHeading">معرض <span>المبادرات</span></h2><p>لقطات مختارة من مبادراتنا وفعالياتنا التطوعية.</p></div>
           </div>
@@ -269,9 +270,9 @@
           <button type="button" class="section-label browse-all-button gallery-more" id="galleryMore" hidden>عرض صور أكثر</button>
         </section>
 
-        <section class="help-section section container" id="help" aria-labelledby="helpHeading">
+        <section data-cms-section="help" class="help-section section container" id="help" aria-labelledby="helpHeading">
           <div class="section-heading">
-            <div><span class="kicker"><span></span> عندك سؤال؟</span><h2 id="helpHeading">أسئلة <span>شائعة</span></h2><p>إجابات سريعة عن أكثر الأشياء اللي يسأل عنها المتطوعين.</p></div>
+            <div><span class="kicker"><span></span> عندك سؤال؟</span><h2 id="helpHeading">أسئلة <span>شائعة</span></h2><p data-cms="faqText">إجابات سريعة عن أكثر الأشياء اللي يسأل عنها المتطوعين.</p></div>
           </div>
           <div class="help-layout">
             <div class="faq-list">
@@ -302,7 +303,7 @@
             </div>
             <form class="contact-card" id="contactForm" novalidate>
               <h3>تواصل معنا</h3>
-              <p>اكتب سؤالك أو اقتراحك، ونرد عليك على إيميلك.</p>
+              <p data-cms="faqContactText">اكتب سؤالك أو اقتراحك، ونرد عليك على إيميلك.</p>
               <label class="field-label" for="contactName">الاسم</label>
               <input class="dialog-input" id="contactName" maxlength="80" autocomplete="name" required />
               <label class="field-label" for="contactEmail">البريد الإلكتروني</label>
@@ -323,18 +324,18 @@
           <button type="button" class="lightbox-nav lightbox-next" id="galleryNext" aria-label="الصورة التالية">‹</button>
         </dialog>
 
-        <section class="community-section container reveal" id="about">
+        <section data-cms-section="community" class="community-section container reveal" id="about">
           <div class="community-star" aria-hidden="true">✳</div>
           <div>
             <span class="hero-eyebrow">مكانك بيننا</span>
             <h2>العطاء أجمل<br />حين نعيشه <span>معًا.</span></h2>
-            <p>مهما كانت مهارتك، ومهما كان وقتك، هناك مكان لأثرك.<br />انضم إلى مجتمع وحدة التطوع، وابدأ حكايتك معنا.</p>
+            <p data-cms="communityText">مهما كانت مهارتك، ومهما كان وقتك، هناك مكان لأثرك.<br />انضم إلى مجتمع وحدة التطوع، وابدأ حكايتك معنا.</p>
             <button class="button button-lime" type="button" data-auth="register" id="bannerPrimaryCta">كن جزءًا من الأثر <svg class="i"><use href="#i-arrow-up-left"/></svg></button>
           </div>
-          <span class="community-caption">كل يدٍ معطاءة، تصنع فرقًا.</span>
+          <span class="community-caption" data-cms="communityCaption">كل يدٍ معطاءة، تصنع فرقًا.</span>
         </section>
 
-        <section class="partners-section section container" id="partners" hidden aria-labelledby="partnersHeading">
+        <section data-cms-section="partners" class="partners-section section container" id="partners" hidden aria-labelledby="partnersHeading">
           <div class="section-heading">
             <div><span class="kicker"><span></span> معًا نصنع الأثر</span><h2 id="partnersHeading">شركاء <span>النجاح</span></h2><p>نشكر الجهات اللي تدعم مبادراتنا وتؤمن بالعمل التطوعي.</p></div>
           </div>

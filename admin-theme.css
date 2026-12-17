@@ -3000,3 +3000,10 @@ input.site-picker-input { cursor: pointer; direction: ltr; text-align: start; fo
 /* Excel export button: one line, never squeezed into a tall box */
 .table-tools-export { white-space: nowrap; flex: 0 0 auto; }
 .table-tools-export span { white-space: nowrap; }
+
+/* Team picture: thumbnail in the teams list and picker in the team forms */
+.team-thumb { width: 48px; height: 27px; object-fit: cover; border-radius: 6px; margin-inline-end: 8px; vertical-align: middle; }
+.team-picture-field { display: grid; gap: 6px; }
+.team-picture-field .field-label-text { font-size: 13px; font-weight: 600; }
+.team-picture-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.team-picture-preview { width: 144px; height: 81px; object-fit: cover; border-radius: 8px; border: 1px solid #dfe7e1; }

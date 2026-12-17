@@ -194,6 +194,7 @@ const adminNavigationTargets = {
     partners: "#partnersPanel",
     messages: "#staffMessagesPanel",
     teamimages: "#teamImagesPanel",
+    homecontent: "#homeContentPanel",
     badges: "#manualBadgesPanel",
     inbox: "#contactInboxPanel",
     feedback: "#feedbackPanel"
@@ -256,6 +257,7 @@ const adminNavigationLabels = {
     partners: "شركاء النجاح",
     messages: "الرسائل الداخلية",
     teamimages: "صور الفرق",
+    homecontent: "الصفحة الرئيسية",
     badges: "الأوسمة اليدوية",
     inbox: "رسائل التواصل",
     feedback: "تقييمات الفرص"
@@ -3091,6 +3093,45 @@ function renderStaffOpportunities(initiatives) {
   });
 }
 
+// Team picture picker. state.value: undefined = unchanged, null = remove, string = new JPEG data URL.
+function bindTeamPicture(inputId, previewId, removeId) {
+  const input = document.getElementById(inputId);
+  const preview = document.getElementById(previewId);
+  const remove = document.getElementById(removeId);
+  const picture = { state: { value: undefined } };
+  const show = (src) => {
+    preview.hidden = !src;
+    if (src) preview.src = src;
+    else preview.removeAttribute("src");
+  };
+  input.addEventListener("change", async () => {
+    const file = input.files?.[0];
+    if (!file) return;
+    try {
+      picture.state.value = await window.NabdTeamImages.shrink(file);
+      show(picture.state.value);
+    } catch (error) {
+      input.value = "";
+      picture.state.value = undefined;
+      showToast("تعذر تجهيز الصورة. جرّب صورة ثانية.");
+    }
+  });
+  remove.addEventListener("click", () => {
+    picture.state.value = null;
+    input.value = "";
+    show("");
+  });
+  picture.reset = (current) => {
+    picture.state.value = undefined;
+    input.value = "";
+    show(current || "");
+  };
+  return picture;
+}
+const editTeamPicture = bindTeamPicture("staffTeamEditImage", "staffTeamEditPreview", "staffTeamEditImageRemove");
+const createTeamPicture = bindTeamPicture("staffTeamCreateImage", "staffTeamCreatePreview", "staffTeamCreateImageRemove");
+const TEAM_IMAGE_PATTERN = /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/;
+
 function renderStaffTeams(teams) {
   const rows = document.getElementById("staffTeamRows");
   rows.replaceChildren();
@@ -3098,7 +3139,16 @@ function renderStaffTeams(teams) {
   teams.forEach((item) => {
     const team = item.data();
     const row = document.createElement("tr");
-    rowCell(row, team.name);
+    const nameCell = document.createElement("td");
+    if (typeof team.image === "string" && TEAM_IMAGE_PATTERN.test(team.image)) {
+      const thumb = document.createElement("img");
+      thumb.className = "team-thumb";
+      thumb.alt = "";
+      thumb.src = team.image;
+      nameCell.append(thumb);
+    }
+    nameCell.append(document.createTextNode(team.name || "—"));
+    row.append(nameCell);
     rowCell(row, team.leaderUid ? profileLabel(staffVolunteers, team.leaderUid) : "بدون قائد");
     rowCell(row, team.description);
     const action = document.createElement("td");
@@ -3120,6 +3170,7 @@ function openStaffTeamDialog(item) {
   const form = document.getElementById("staffTeamEditForm");
   form.elements.name.value = team.name || "";
   form.elements.description.value = team.description || "";
+  editTeamPicture.reset(team.image);
   const leaderSelect = form.elements.leaderUid;
   leaderSelect.replaceChildren();
   const emptyOption = document.createElement("option");
@@ -3193,10 +3244,10 @@ document.getElementById("staffTeamEditForm").addEventListener("submit", async (e
         teamId: firebase.firestore.FieldValue.delete()
       });
     }
-    await editingStaffTeam.ref.update({
-      name,
-      description: form.elements.description.value.trim()
-    });
+    const update = { name, description: form.elements.description.value.trim() };
+    if (editTeamPicture.state.value === null) update.image = firebase.firestore.FieldValue.delete();
+    else if (typeof editTeamPicture.state.value === "string") update.image = editTeamPicture.state.value;
+    await editingStaffTeam.ref.update(update);
     staffTeamDialog.close();
     showToast("تم تحديث بيانات الفريق.");
     await loadStaffDashboard();
@@ -4787,8 +4838,10 @@ document.getElementById("staffTeamForm").addEventListener("submit", async (event
     };
     const description = String(data.get("description")).trim();
     if (description) team.description = description;
+    if (typeof createTeamPicture.state.value === "string") team.image = createTeamPicture.state.value;
     await db.collection("teams").add(team);
     form.reset();
+    createTeamPicture.reset("");
     showToast(`تم إنشاء فريق «${team.name}» بنجاح.`);
     await loadStaffDashboard();
   } catch (error) {
