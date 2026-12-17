@@ -204,7 +204,6 @@ const adminNavigationTargets = {
     reports: "#leaderReportsPanel",
     certificates: "#leaderCertificatesPanel",
     letters: "#leaderLettersPanel",
-    designs: "#certDesignPanel",
     honors: "#honorsPanel",
     messages: "#staffMessagesPanel"
   },
@@ -265,7 +264,6 @@ const adminNavigationLabels = {
     reports: "تقارير الإغلاق",
     certificates: "شهاداتي",
     letters: "خطاباتي",
-    designs: "تصميم الشهادات",
     honors: "لوحة الشرف",
     messages: "الرسائل الداخلية"
   },

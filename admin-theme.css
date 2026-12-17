@@ -2976,3 +2976,9 @@ input.site-picker-input { cursor: pointer; direction: ltr; text-align: start; fo
 #staffCertificatesPanel .admin-table tr { display: table-row; }
 #staffCertificatesPanel .admin-table td,
 #staffCertificatesPanel .admin-table th { display: table-cell; }
+
+/* Admin panels take the full width of the page instead of a narrow half-column */
+@media (min-width: 901px) {
+  .admin-grid { grid-template-columns: minmax(0, 1fr); }
+  .admin-grid > .admin-panel { min-width: 0; width: 100%; }
+}

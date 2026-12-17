@@ -932,7 +932,7 @@ service cloud.firestore {
 
     // Certificate designs: a background picture the name is written on.
     function canDesignCertificates() {
-      return isAdmin() || isVolunteerWorkStaff() || isExecutive() || isTeamLeader();
+      return isAdmin() || isVolunteerWorkStaff() || isExecutive();
     }
     function canReviewCertificates() {
       return isAdmin() || isExecutive();
