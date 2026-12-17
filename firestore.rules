@@ -1086,6 +1086,7 @@ service cloud.firestore {
           (resource.data.toRole == 'admin' && isAdmin())
           || (resource.data.toRole == 'executive' && isExecutive())
           || (resource.data.toRole == 'leader' && isTeamLeader())
+          || (resource.data.toRole == 'staff' && isVolunteerWorkStaff())
         ))
       );
       allow create: if signedIn()
@@ -1094,8 +1095,9 @@ service cloud.firestore {
         && request.resource.data.fromUid == request.auth.uid
         && ((request.resource.data.fromRole == 'admin' && isAdmin())
           || (request.resource.data.fromRole == 'executive' && isExecutive())
-          || (request.resource.data.fromRole == 'leader' && isTeamLeader()))
-        && request.resource.data.toRole in ['admin', 'executive', 'leader']
+          || (request.resource.data.fromRole == 'leader' && isTeamLeader())
+          || (request.resource.data.fromRole == 'staff' && isVolunteerWorkStaff()))
+        && request.resource.data.toRole in ['admin', 'executive', 'leader', 'staff']
         && request.resource.data.toUid is string
         && request.resource.data.toUid.size() <= 128
         && request.resource.data.fromName is string && request.resource.data.fromName.size() >= 1 && request.resource.data.fromName.size() <= 120

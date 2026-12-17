@@ -4,7 +4,8 @@
   const GROUPS = {
     admin: { label: "المؤسس", targets: [["executive", "الإدارة التنفيذية"], ["leader", "كل القادة"], ["person", "شخص محدد"]] },
     executive: { label: "الإدارة التنفيذية", targets: [["admin", "المؤسس"], ["leader", "كل القادة"], ["person", "شخص محدد"]] },
-    leader: { label: "القادة", targets: [["admin", "المؤسس"]] }
+    leader: { label: "القادة", targets: [["admin", "المؤسس"], ["management", "إدارة العمل التطوعي"]] },
+    staff: { label: "إدارة العمل التطوعي", targets: [["admin", "المؤسس"], ["executive", "الإدارة التنفيذية"], ["leader", "كل القادة"], ["person", "شخص محدد"]] }
   };
   let loadedFor = "";
   let myName = "";
@@ -69,16 +70,18 @@
       const button = element.querySelector("[data-message-send]");
       button.disabled = true;
       try {
-        await db.collection("staffMessages").add({
+        // "إدارة العمل التطوعي" means the founder and the executive team: the same message goes to both groups.
+        const recipients = target.toRole === "management" ? ["admin", "executive", "staff"] : [target.toRole];
+        await Promise.all(recipients.map((toRole) => db.collection("staffMessages").add({
           fromUid: signedInAdmin.uid,
           fromName: myName || "مستخدم",
           fromRole: role(),
-          toRole: target.toRole,
+          toRole,
           toUid: target.toUid,
           subject,
           body,
           createdAt: stamp()
-        });
+        })));
         element.querySelector("#messageSubject").value = "";
         element.querySelector("#messageBody").value = "";
         setReply(null);
@@ -187,7 +190,7 @@
         myName = own.data()?.displayName || own.data()?.email || "";
       }
       // Admin and executive can see leaders and executives to pick one person.
-      if (role() === "admin" || role() === "executive") {
+      if (role() === "admin" || role() === "executive" || role() === "staff") {
         const peopleSnap = await db.collection("volunteers").where("role", "in", ["leader", "executive"]).get();
         people = peopleSnap.docs
           .map((item) => ({ uid: item.id, role: item.data().role, name: item.data().displayName || item.data().email || "" }))

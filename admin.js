@@ -220,6 +220,7 @@ const adminNavigationTargets = {
     honors: "#honorsPanel",
     partners: "#partnersPanel",
     inbox: "#contactInboxPanel",
+    messages: "#staffMessagesPanel",
     feedback: "#feedbackPanel"
   },
   executive: {
@@ -280,6 +281,7 @@ const adminNavigationLabels = {
     honors: "لوحة الشرف",
     partners: "شركاء النجاح",
     inbox: "رسائل التواصل",
+    messages: "الرسائل الداخلية",
     feedback: "تقييمات الفرص"
   },
   executive: {
