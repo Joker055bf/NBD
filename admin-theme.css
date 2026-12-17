@@ -2982,3 +2982,17 @@ input.site-picker-input { cursor: pointer; direction: ltr; text-align: start; fo
   .admin-grid { grid-template-columns: minmax(0, 1fr); }
   .admin-grid > .admin-panel { min-width: 0; width: 100%; }
 }
+
+/* Leader and staff dashboards: each panel uses the full width, so team tables are readable */
+@media (min-width: 901px) {
+  .role-dashboard-grid[data-role-panel="leader"] > .admin-panel,
+  .role-dashboard-grid[data-role-panel="staff"] > .admin-panel { grid-column: 1 / -1; min-width: 0; width: 100%; }
+}
+
+/* Wide screens: every dashboard stacks panels at full width, and tables fill their panel without a sideways scrollbar */
+@media (min-width: 901px) {
+  .role-dashboard-grid { grid-template-columns: minmax(0, 1fr) !important; }
+  .role-dashboard-grid > * { grid-column: 1 / -1; min-width: 0; width: 100%; }
+  .admin-grid > * { min-width: 0; width: 100%; }
+  .admin-table-wrap > .admin-table { min-width: 0; width: 100%; }
+}
