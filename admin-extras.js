@@ -49,24 +49,38 @@
   function exportTable(wrap) {
     const table = wrap.querySelector("table");
     const headings = [...table.querySelectorAll("thead th")].map((th) => th.textContent.trim());
-    const keep = headings.map((label) => label !== "الإجراء" && label !== "إجراء");
+    // Button-only columns (action, profile link) are not exported.
+    const skip = ["الإجراء", "إجراء", "الملف"];
+    // Preferred order for volunteer tables: name, status, rank, team, email, phone. Other columns keep their place after these.
+    const ORDER = { "الاسم": 1, "المتطوع": 1, "الحالة": 2, "الرتبة": 3, "الدور": 3, "الفريق": 4, "البريد": 5, "البريد الإلكتروني": 5, "الرقم": 6, "رقم الجوال": 6, "الجوال": 6 };
+    const rank = (label) => ORDER[label] ?? 99;
+    const columns = headings
+      .map((label, index) => ({ label, index }))
+      .filter((column) => !skip.includes(column.label))
+      .sort((a, b) => rank(a.label) - rank(b.label) || a.index - b.index);
     const rows = [...table.querySelectorAll("tbody tr")].filter((row) => !row.hidden);
     if (!rows.length) {
       if (typeof showToast === "function") showToast("لا توجد بيانات لتصديرها.");
       return;
     }
-    const lines = [headings.filter((_, i) => keep[i]).map(csvValue).join(",")];
-    rows.forEach((row) => {
-      lines.push([...row.cells].filter((_, i) => keep[i] !== false).map((cell) => {
-        const control = cell.querySelector("select");
-        return csvValue(control ? control.options[control.selectedIndex]?.text || "" : cell.textContent);
-      }).join(","));
-    });
-    const blob = new Blob(["﻿" + lines.join("\r\n")], { type: "text/csv;charset=utf-8" });
+    // Excel reads an HTML table saved as .xls with every cell in its own column,
+    // whatever the computer's list separator is (the CSV version put a whole row in one cell).
+    const escape = (value) => String(value).replace(/\s+/g, " ").trim()
+      .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    const cellText = (cell) => {
+      if (!cell) return "";
+      const control = cell.querySelector("select");
+      return control ? control.options[control.selectedIndex]?.text || "" : cell.textContent;
+    };
+    const headerCells = columns.map((column) => `<th>${escape(column.label)}</th>`).join("");
+    const bodyRows = rows.map((row) => `<tr>${columns
+      .map((column) => `<td>${escape(cellText(row.cells[column.index]))}</td>`).join("")}</tr>`).join("");
+    const html = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="utf-8"></head><body dir="rtl"><table><thead><tr>${headerCells}</tr></thead><tbody>${bodyRows}</tbody></table></body></html>`;
+    const blob = new Blob(["\ufeff" + html], { type: "application/vnd.ms-excel;charset=utf-8" });
     const link = document.createElement("a");
     const date = new Date().toISOString().slice(0, 10);
     link.href = URL.createObjectURL(blob);
-    link.download = `${panelTitle(wrap)} ${date}.csv`.replace(/[\\/:*?"<>|]/g, "-");
+    link.download = `${panelTitle(wrap)} ${date}.xls`.replace(/[\\/:*?"<>|]/g, "-");
     document.body.append(link);
     link.click();
     link.remove();

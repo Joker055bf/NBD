@@ -3432,10 +3432,14 @@ function renderStaffVolunteers(volunteers) {
   volunteers.forEach((item) => {
     const user = item.data();
     const row = document.createElement("tr");
+    // Status: whether the volunteer has at least one accepted participation.
+    const participates = staffParticipation.some((request) => request.data().volunteerUid === item.id && request.data().status === "accepted");
     rowCell(row, user.displayName);
-    rowCell(row, user.email);
-    rowCell(row, user.teamId ? teamLabel(staffTeams, user.teamId) : "بدون فريق");
+    rowCell(row, participates ? "مشارك" : "غير مشارك");
     rowCell(row, roleLabels[user.role] || "متطوع");
+    rowCell(row, user.teamId ? teamLabel(staffTeams, user.teamId) : "بدون فريق");
+    rowCell(row, user.email);
+    rowCell(row, user.phone);
     const profileCell = document.createElement("td");
     profileCell.className = "table-action-cell";
     const profileButton = document.createElement("button");
