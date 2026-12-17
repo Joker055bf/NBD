@@ -2532,38 +2532,34 @@ document.getElementById("volunteerSignupForm")?.addEventListener("submit", async
 
 // ---------- Home page content (edited by the founder in the admin panel) ----------
 const HOME_ICONS = ["i-sprout", "i-users", "i-clipboard", "i-award", "i-heart", "i-plus", "i-shield", "i-leaf", "i-check", "i-bell"];
-(async function applyHomeContent() {
-  if (!db) return;
-  let content;
-  try {
-    const snapshot = await db.collection("siteContent").doc("home").get();
-    if (!snapshot.exists) return;
-    content = snapshot.data();
-  } catch (error) {
-    console.warn("Home page content could not be loaded.", error);
-    return;
-  }
+
+// Applies the founder's content to this page. Calling it again with new content (preview) restores what was changed before.
+function applyHomeContent(content) {
   const iconFor = (name) => (HOME_ICONS.includes(name) ? name : HOME_ICONS[0]);
   const visible = (item) => item && !item.hidden && typeof item.title === "string" && item.title.trim() !== "";
-
-  // Sections the founder hid stay hidden; the others keep their own logic.
   const hiddenSections = content.hidden || {};
+
   document.querySelectorAll("[data-cms-section]").forEach((element) => {
-    if (hiddenSections[element.dataset.cmsSection] === true) element.hidden = true;
+    if (element.dataset.cmsOrig === undefined) element.dataset.cmsOrig = element.hidden ? "1" : "0";
+    if (hiddenSections[element.dataset.cmsSection] === true) {
+      element.dataset.cmsHidden = "1";
+      element.hidden = true;
+    } else if (element.dataset.cmsHidden === "1") {
+      element.dataset.cmsHidden = "";
+      element.hidden = element.dataset.cmsOrig === "1";
+    }
   });
 
-  // Texts.
   const texts = content.texts || {};
   document.querySelectorAll("[data-cms]").forEach((element) => {
+    if (element.dataset.cmsOrig === undefined) element.dataset.cmsOrig = element.innerHTML;
     const value = texts[element.dataset.cms];
+    element.innerHTML = typeof value === "string" && value.trim() ? "" : element.dataset.cmsOrig;
     if (typeof value === "string" && value.trim()) element.textContent = value.trim();
   });
 
-  // Features.
-  if (Array.isArray(content.features)) {
-    const strip = document.querySelector(".feature-strip");
-    const items = content.features.filter(visible);
-    if (strip) strip.replaceChildren(...items.map((item, index) => {
+  const lists = [
+    [".feature-strip", "features", (items) => items.map((item, index) => {
       const feature = document.createElement("div");
       feature.className = "feature";
       const heading = document.createElement("div");
@@ -2575,14 +2571,8 @@ const HOME_ICONS = ["i-sprout", "i-users", "i-clipboard", "i-award", "i-heart", 
       text.textContent = item.text || "";
       feature.append(heading, title, text);
       return feature;
-    }));
-  }
-
-  // Steps.
-  if (Array.isArray(content.steps)) {
-    const grid = document.querySelector(".steps-grid");
-    const items = content.steps.filter(visible);
-    if (grid) grid.replaceChildren(...items.map((item, index) => {
+    })],
+    [".steps-grid", "steps", (items) => items.map((item, index) => {
       const step = document.createElement("article");
       step.className = "step";
       const top = document.createElement("div");
@@ -2598,14 +2588,8 @@ const HOME_ICONS = ["i-sprout", "i-users", "i-clipboard", "i-award", "i-heart", 
       footer.insertAdjacentHTML("beforeend", '<svg class="i"><use href="#i-arrow-left"/></svg>');
       step.append(top, title, text, footer);
       return step;
-    }));
-  }
-
-  // Questions.
-  if (Array.isArray(content.faqs)) {
-    const list = document.querySelector(".faq-list");
-    const items = content.faqs.filter((item) => item && !item.hidden && typeof item.question === "string" && item.question.trim());
-    if (list) list.replaceChildren(...items.map((item, index) => {
+    })],
+    [".faq-list", "faqs", (items) => items.map((item, index) => {
       const details = document.createElement("details");
       details.className = "faq-item";
       if (index === 0) details.open = true;
@@ -2615,6 +2599,39 @@ const HOME_ICONS = ["i-sprout", "i-users", "i-clipboard", "i-award", "i-heart", 
       answer.textContent = item.answer || "";
       details.append(summary, answer);
       return details;
-    }));
+    })]
+  ];
+  lists.forEach(([selector, key, build]) => {
+    const container = document.querySelector(selector);
+    if (!container) return;
+    if (container.dataset.cmsOrig === undefined) container.dataset.cmsOrig = container.innerHTML;
+    if (Array.isArray(content[key])) {
+      container.dataset.cmsChanged = "1";
+      container.replaceChildren(...build(content[key].filter(key === "faqs"
+        ? (item) => item && !item.hidden && typeof item.question === "string" && item.question.trim()
+        : visible)));
+    } else if (container.dataset.cmsChanged === "1") {
+      container.dataset.cmsChanged = "";
+      container.innerHTML = container.dataset.cmsOrig;
+    }
+  });
+}
+
+(async function loadHomeContent() {
+  const preview = new URLSearchParams(location.search).get("preview") === "1";
+  if (preview) {
+    // Founder's live preview inside the admin panel: content arrives by message, nothing is read from the database here.
+    window.addEventListener("message", (event) => {
+      if (event.data && event.data.type === "nabd-home-preview") applyHomeContent(event.data.content || {});
+    });
+    document.body.classList.add("is-home-preview");
+    return;
+  }
+  if (!db) return;
+  try {
+    const snapshot = await db.collection("siteContent").doc("home").get();
+    if (snapshot.exists) applyHomeContent(snapshot.data() || {});
+  } catch (error) {
+    console.warn("Home page content could not be loaded.", error);
   }
 })();

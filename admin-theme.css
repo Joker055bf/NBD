@@ -3007,3 +3007,17 @@ input.site-picker-input { cursor: pointer; direction: ltr; text-align: start; fo
 .team-picture-field .field-label-text { font-size: 13px; font-weight: 600; }
 .team-picture-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
 .team-picture-preview { width: 144px; height: 81px; object-fit: cover; border-radius: 8px; border: 1px solid #dfe7e1; }
+
+/* Home page editor: section cards on one side, live preview on the other */
+.home-editor-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+.home-editor-cards { display: grid; gap: 12px; }
+.home-card { border: 1px solid #dfe7e1; border-radius: 14px; padding: 14px; background: #fff; display: grid; gap: 10px; }
+.home-card-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.home-card-title { margin: 0; font-size: 16px; }
+.home-preview-wrap { position: sticky; top: 12px; }
+.home-preview-title { margin: 0 0 6px; font-weight: 600; font-size: 13px; }
+.home-preview-frame { width: 100%; height: 720px; border: 1px solid #dfe7e1; border-radius: 14px; background: #fff; }
+.home-list { display: grid; gap: 8px; }
+.home-row { display: grid; gap: 8px; padding: 10px; border: 1px dashed #cfd9d2; border-radius: 10px; }
+.home-actions { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+@media (max-width: 1000px) { .home-editor-layout { grid-template-columns: 1fr; } .home-preview-wrap { position: static; } }

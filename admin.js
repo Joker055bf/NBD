@@ -193,7 +193,7 @@ const adminNavigationTargets = {
     honors: "#honorsPanel",
     partners: "#partnersPanel",
     messages: "#staffMessagesPanel",
-    teamimages: "#teamImagesPanel",
+    
     homecontent: "#homeContentPanel",
     badges: "#manualBadgesPanel",
     inbox: "#contactInboxPanel",
@@ -222,7 +222,7 @@ const adminNavigationTargets = {
     partners: "#partnersPanel",
     inbox: "#contactInboxPanel",
     messages: "#staffMessagesPanel",
-    teamimages: "#teamImagesPanel",
+    
     feedback: "#feedbackPanel"
   },
   executive: {

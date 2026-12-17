@@ -1,24 +1,33 @@
-// Home page editor for the founder: show or hide sections, edit texts, and add, edit, delete or hide the lists
-// (features, steps, questions). The public page reads siteContent/home and applies it.
+// Home page editor for the founder. Each section has its own card (show or hide, texts, lists),
+// and a live preview of the public home page on the side updates while editing.
 (function () {
   const ROLES = ["admin"];
+  const PREVIEW_URL = "https://nbda-1ee36.web.app/index.html?preview=1";
   const SECTIONS = [
-    ["hero", "البداية (الصفحة الأولى)"], ["features", "المزايا"], ["impact", "أثر المنصة"],
-    ["publicTeams", "الفرق للمتطوعين"], ["opportunities", "الفرص التطوعية"], ["steps", "خطوات الرحلة"],
-    ["teamJoin", "قسم الفرق والتسجيل"], ["honors", "لوحة الشرف"], ["gallery", "معرض الصور"],
-    ["help", "الأسئلة الشائعة"], ["community", "مكانك بيننا"], ["partners", "شركاء النجاح"]
+    { key: "hero", label: "البداية (الصفحة الأولى)", texts: ["heroText", "heroTrust"] },
+    { key: "features", label: "المزايا (البطاقات الأربع)", list: "features" },
+    { key: "impact", label: "أثر المنصة" },
+    { key: "publicTeams", label: "الفرق للمتطوعين" },
+    { key: "opportunities", label: "الفرص التطوعية", texts: ["opportunitiesText"] },
+    { key: "steps", label: "خطوات الرحلة", texts: ["stepsText"], list: "steps" },
+    { key: "teamJoin", label: "قسم الفرق والتسجيل" },
+    { key: "honors", label: "لوحة الشرف" },
+    { key: "gallery", label: "معرض الصور" },
+    { key: "help", label: "الأسئلة الشائعة", texts: ["faqText", "faqContactText"], list: "faqs" },
+    { key: "community", label: "مكانك بيننا", texts: ["communityText", "communityCaption"] },
+    { key: "partners", label: "شركاء النجاح" }
   ];
-  const TEXTS = [
-    ["heroText", "نص البداية", true], ["heroTrust", "سطر الثقة تحت الأزرار", false],
-    ["opportunitiesText", "نص قسم الفرص", true], ["stepsText", "نص قسم الخطوات", true],
-    ["faqText", "نص قسم الأسئلة", true], ["faqContactText", "نص تحت الأسئلة", true],
-    ["communityText", "نص مكانك بيننا", true], ["communityCaption", "عبارة أسفل مكانك بيننا", false]
-  ];
+  const TEXT_LABELS = {
+    heroText: ["نص البداية", true], heroTrust: ["سطر الثقة تحت الأزرار", false],
+    opportunitiesText: ["نص قسم الفرص", true], stepsText: ["نص قسم الخطوات", true],
+    faqText: ["نص قسم الأسئلة", true], faqContactText: ["نص تحت الأسئلة", true],
+    communityText: ["نص مكانك بيننا", true], communityCaption: ["عبارة أسفل مكانك بيننا", false]
+  };
   const ICONS = ["i-sprout", "i-users", "i-clipboard", "i-award", "i-heart", "i-plus", "i-shield", "i-leaf", "i-check", "i-bell"];
   const LISTS = {
-    features: { label: "المزايا (البطاقات الأربع)", fields: [["icon", "أيقونة", "icon"], ["title", "العنوان", "input"], ["text", "الوصف", "input"]] },
-    steps: { label: "خطوات الرحلة", fields: [["icon", "أيقونة", "icon"], ["title", "العنوان", "input"], ["text", "الوصف", "textarea"], ["footer", "النص أسفل الخطوة", "input"]] },
-    faqs: { label: "الأسئلة الشائعة", fields: [["question", "السؤال", "input"], ["answer", "الجواب", "textarea"]] }
+    features: { label: "البطاقات", main: "title", fields: [["icon", "أيقونة", "icon"], ["title", "العنوان", "input"], ["text", "الوصف", "input"]] },
+    steps: { label: "الخطوات", main: "title", fields: [["icon", "أيقونة", "icon"], ["title", "العنوان", "input"], ["text", "الوصف", "textarea"], ["footer", "النص أسفل الخطوة", "input"]] },
+    faqs: { label: "الأسئلة", main: "question", fields: [["question", "السؤال", "input"], ["answer", "الجواب", "textarea"]] }
   };
   const DEFAULTS = {
   "heroText": "مكان واحد يجمع الفرص التطوعية والفرق والمبادرات. اختر ما يناسبك، وساهم بخبرتك ووقتك في خدمة مجتمعك.",
@@ -98,8 +107,8 @@
     }
   ]
 };
-  let loaded = null;
   let loadedFor = "";
+  let previewTimer = null;
 
   const failure = (error) => (typeof errorMessage === "function" ? errorMessage(error) : String(error?.message || error));
   const db_ = () => (typeof db !== "undefined" ? db : null);
@@ -119,54 +128,88 @@
     element.id = "homeContentPanel";
     element.hidden = true;
     element.innerHTML = `
-      <div class="admin-panel-heading"><div><h2>الصفحة الرئيسية</h2><p>تحكّم في أقسام الموقع الرئيسي ونصوصه وقوائمه: أظهر أو أخفِ، وعدّل، وأضف، واحذف.</p></div></div>
-      <h3 class="home-sub">الأقسام</h3>
-      <div class="home-sections" data-home-sections></div>
-      <h3 class="home-sub">النصوص</h3>
-      <div class="home-texts" data-home-texts></div>
-      <div data-home-lists></div>
+      <div class="admin-panel-heading"><div><h2>الصفحة الرئيسية</h2><p>عدّل كل قسم في بطاقته، وشوف النتيجة مباشرة في المعاينة على اليسار. التعديل ما ينحفظ على الموقع إلا لما تضغط «حفظ».</p></div></div>
+      <div class="home-editor-layout">
+        <div class="home-editor-cards" data-home-cards></div>
+        <aside class="home-preview-wrap">
+          <p class="home-preview-title">معاينة الصفحة الرئيسية</p>
+          <iframe class="home-preview-frame" title="معاينة الصفحة الرئيسية" data-home-preview></iframe>
+        </aside>
+      </div>
       <div class="home-actions">
         <button type="button" class="primary-button" data-home-save>حفظ التغييرات</button>
         <button type="button" class="secondary-button" data-home-reset>استعادة الافتراضي</button>
       </div>`;
-    const anchor = document.getElementById("teamImagesPanel") || document.getElementById("partnersPanel") || document.getElementById("hoursStatsPanel") || document.getElementById("accountTypeCard");
+    const anchor = document.getElementById("partnersPanel") || document.getElementById("hoursStatsPanel") || document.getElementById("accountTypeCard");
     anchor?.after(element);
     element.querySelector("[data-home-save]").addEventListener("click", save);
     element.querySelector("[data-home-reset]").addEventListener("click", resetToDefaults);
+    element.querySelector("[data-home-preview]").addEventListener("load", sendPreview);
+    element.addEventListener("input", schedulePreview);
+    element.addEventListener("change", schedulePreview);
     return element;
   }
 
-  function fillSections(hidden) {
-    const box = panel().querySelector("[data-home-sections]");
-    box.replaceChildren(...SECTIONS.map(([key, label]) => {
-      const row = el("label", "home-check");
-      const input = el("input");
-      input.type = "checkbox";
-      input.dataset.section = key;
-      input.checked = hidden[key] !== true;
-      row.append(input, document.createTextNode(` ${label}`));
-      return row;
-    }));
+  function schedulePreview() {
+    clearTimeout(previewTimer);
+    previewTimer = setTimeout(sendPreview, 150);
   }
 
-  function fillTexts(texts) {
-    const box = panel().querySelector("[data-home-texts]");
-    box.replaceChildren(...TEXTS.map(([key, label, multiline]) => {
-      const row = el("label", "field-label");
-      row.append(document.createTextNode(label));
-      const input = el(multiline ? "textarea" : "input", "dialog-input");
-      if (multiline) input.rows = 2;
-      input.dataset.text = key;
-      input.value = typeof texts[key] === "string" ? texts[key] : DEFAULTS[key];
-      row.append(input);
-      return row;
-    }));
+  function sendPreview() {
+    const frame = panel().querySelector("[data-home-preview]");
+    if (!frame.contentWindow) return;
+    if (!frame.getAttribute("src")) frame.src = PREVIEW_URL;
+    frame.contentWindow.postMessage({ type: "nabd-home-preview", content: collect() }, "*");
+  }
+
+  function sectionCard(section, data) {
+    const card = el("section", "home-card");
+    card.dataset.section = section.key;
+    const head = el("div", "home-card-head");
+    const toggle = el("label", "home-check");
+    const input = el("input");
+    input.type = "checkbox";
+    input.dataset.section = section.key;
+    input.checked = (data.hidden || {})[section.key] !== true;
+    toggle.append(input, document.createTextNode(" ظاهر في الموقع"));
+    head.append(el("h3", "home-card-title", section.label), toggle);
+    card.append(head);
+    if (!section.texts && !section.list) {
+      card.append(el("p", "field-hint", "هذا القسم يُدار من مكانه (مثل الفرق والشركاء والمعرض)، وتقدر تخفيه أو تظهره من هنا."));
+      return card;
+    }
+    (section.texts || []).forEach((key) => {
+      const [label, multiline] = TEXT_LABELS[key];
+      const wrap = el("label", "field-label");
+      wrap.append(document.createTextNode(label));
+      const field = el(multiline ? "textarea" : "input", "dialog-input");
+      if (multiline) field.rows = 2;
+      field.dataset.text = key;
+      field.value = typeof (data.texts || {})[key] === "string" ? data.texts[key] : DEFAULTS[key];
+      wrap.append(field);
+      card.append(wrap);
+    });
+    if (section.list) card.append(listBlock(section.list, data[section.list] || DEFAULTS[section.list]));
+    return card;
+  }
+
+  function listBlock(listKey, items) {
+    const schema = LISTS[listKey];
+    const block = el("div", "home-list");
+    block.dataset.list = listKey;
+    block.append(el("h4", "home-sub", schema.label));
+    const rows = el("div", "home-rows");
+    items.forEach((item) => rows.append(rowFor(listKey, item)));
+    const add = el("button", "secondary-button", "إضافة");
+    add.type = "button";
+    add.addEventListener("click", () => { rows.append(rowFor(listKey, {})); schedulePreview(); });
+    block.append(rows, add);
+    return block;
   }
 
   function rowFor(listKey, item) {
-    const schema = LISTS[listKey];
     const row = el("div", "home-row");
-    schema.fields.forEach(([field, label, type]) => {
+    LISTS[listKey].fields.forEach(([field, label, type]) => {
       const wrap = el("label", "field-label");
       wrap.append(document.createTextNode(label));
       let input;
@@ -191,50 +234,44 @@
     hideInput.type = "checkbox";
     hideInput.dataset.hidden = "1";
     hideInput.checked = item.hidden === true;
-    hide.append(hideInput, document.createTextNode(" مخفي"));
+    hide.append(hideInput, document.createTextNode(" مخفي من الموقع"));
     const remove = el("button", "role-save-button is-danger", "حذف");
     remove.type = "button";
-    remove.addEventListener("click", () => row.remove());
+    remove.addEventListener("click", () => { row.remove(); schedulePreview(); });
     row.append(hide, remove);
     return row;
   }
 
-  function fillLists(content) {
-    const box = panel().querySelector("[data-home-lists]");
-    box.replaceChildren(...Object.keys(LISTS).map((listKey) => {
-      const block = el("div", "home-list");
-      block.dataset.list = listKey;
-      block.append(el("h3", "home-sub", LISTS[listKey].label));
-      const rows = el("div", "home-rows");
-      const items = Array.isArray(content[listKey]) ? content[listKey] : DEFAULTS[listKey];
-      items.forEach((item) => rows.append(rowFor(listKey, item)));
-      const add = el("button", "secondary-button", "إضافة");
-      add.type = "button";
-      add.addEventListener("click", () => rows.append(rowFor(listKey, {})));
-      block.append(rows, add);
-      return block;
-    }));
+  function fill(content) {
+    const cards = panel().querySelector("[data-home-cards]");
+    cards.replaceChildren(...SECTIONS.map((section) => sectionCard(section, content)));
+    schedulePreview();
   }
 
   function readList(listKey) {
     const block = panel().querySelector(`[data-list="${listKey}"]`);
     const items = [];
+    if (!block) return items;
     block.querySelectorAll(".home-row").forEach((row) => {
       const item = {};
       row.querySelectorAll("[data-field]").forEach((input) => { item[input.dataset.field] = input.value.trim(); });
       item.hidden = row.querySelector("[data-hidden]").checked;
-      const main = LISTS[listKey].fields[listKey === "faqs" ? 0 : 1][0];
-      if (item[main]) items.push(item);
+      if (item[LISTS[listKey].main]) items.push(item);
     });
     return items;
   }
 
-  function fill(content) {
-    const current = content || {};
-    fillSections(current.hidden || {});
-    fillTexts(current.texts || {});
-    fillLists(current);
-    loaded = current;
+  // Everything the editor currently shows, in the same shape the public page reads.
+  function collect() {
+    const element = panel();
+    const hidden = {};
+    element.querySelectorAll("[data-section]").forEach((input) => { if (!input.checked) hidden[input.dataset.section] = true; });
+    const texts = {};
+    element.querySelectorAll("[data-text]").forEach((input) => {
+      const value = input.value.trim();
+      if (value && value !== DEFAULTS[input.dataset.text]) texts[input.dataset.text] = value;
+    });
+    return { hidden, texts, features: readList("features"), steps: readList("steps"), faqs: readList("faqs") };
   }
 
   async function load(force = false) {
@@ -258,18 +295,7 @@
   async function save() {
     const element = panel();
     const button = element.querySelector("[data-home-save]");
-    const hidden = {};
-    element.querySelectorAll("[data-section]").forEach((input) => { if (!input.checked) hidden[input.dataset.section] = true; });
-    const texts = {};
-    element.querySelectorAll("[data-text]").forEach((input) => { const value = input.value.trim(); if (value) texts[input.dataset.text] = value; });
-    const payload = {
-      hidden,
-      texts,
-      features: readList("features"),
-      steps: readList("steps"),
-      faqs: readList("faqs"),
-      updatedAt: firebase.firestore.FieldValue.serverTimestamp()
-    };
+    const payload = { ...collect(), updatedAt: firebase.firestore.FieldValue.serverTimestamp() };
     button.disabled = true;
     try {
       await db_().collection("siteContent").doc("home").set(payload);
